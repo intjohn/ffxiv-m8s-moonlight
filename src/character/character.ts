@@ -19,6 +19,9 @@ export class Character {
   private isDown: boolean;
   private markType: MarkType;
   private labelSprite: THREE.Sprite | null = null;
+  private hpBarSprite: THREE.Sprite | null = null;
+  private hpBarCanvas: HTMLCanvasElement | null = null;
+  private hpBarTexture: THREE.CanvasTexture | null = null;
 
   constructor(role: PartyRoleName, initialPosition: CharacterPosition) {
     this.group = new THREE.Group();
@@ -28,6 +31,7 @@ export class Character {
     this.markType = null;
     this.createMesh(PARTY_ROLES[role].color, initialPosition);
     this.createLabel();
+    this.createHpBar();
   }
 
   private createMesh(color: number, position: CharacterPosition) {
@@ -74,6 +78,55 @@ export class Character {
     this.labelSprite.position.y = 2.8;
     this.labelSprite.scale.set(1.5, 0.75, 1);
     this.group.add(this.labelSprite);
+  }
+
+  private createHpBar() {
+    this.hpBarCanvas = document.createElement('canvas');
+    this.hpBarCanvas.width = 64;
+    this.hpBarCanvas.height = 8;
+    this.updateHpBarCanvas();
+
+    this.hpBarTexture = new THREE.CanvasTexture(this.hpBarCanvas);
+    const material = new THREE.SpriteMaterial({ map: this.hpBarTexture, transparent: true });
+    this.hpBarSprite = new THREE.Sprite(material);
+    this.hpBarSprite.position.y = 3.2;
+    this.hpBarSprite.scale.set(1.2, 0.15, 1);
+    this.hpBarSprite.visible = false;
+    this.group.add(this.hpBarSprite);
+  }
+
+  private updateHpBarCanvas() {
+    if (!this.hpBarCanvas) return;
+    const ctx = this.hpBarCanvas.getContext('2d')!;
+    const w = this.hpBarCanvas.width;
+    const h = this.hpBarCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    ctx.fillRect(0, 0, w, h);
+
+    const fillWidth = (this.hp / MAX_HP) * w;
+    if (fillWidth > 0) {
+      ctx.fillStyle = '#26ae34';
+      ctx.fillRect(0, 0, fillWidth, h);
+    }
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+  }
+
+  private updateHpVisual() {
+    if (!this.hpBarSprite || !this.hpBarTexture) return;
+
+    if (this.hp >= MAX_HP) {
+      this.hpBarSprite.visible = false;
+      return;
+    }
+
+    this.hpBarSprite.visible = true;
+    this.updateHpBarCanvas();
+    this.hpBarTexture.needsUpdate = true;
   }
 
   getGroup(): THREE.Group {
@@ -170,6 +223,7 @@ export class Character {
   takeDamage(amount: number) {
     if (this.isDown) return;
     this.hp = Math.max(0, this.hp - amount);
+    this.updateHpVisual();
     if (this.hp <= 0) {
       this.knockDown();
     }
@@ -178,11 +232,13 @@ export class Character {
   heal(amount: number) {
     if (this.isDown) return;
     this.hp = Math.min(MAX_HP, this.hp + amount);
+    this.updateHpVisual();
   }
 
   knockDown() {
     this.isDown = true;
     this.hp = 0;
+    this.updateHpVisual();
     this.group.rotation.z = Math.PI / 2;
     this.group.position.y = 0.3;
   }

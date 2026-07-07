@@ -107,11 +107,8 @@ export class Game {
         const info = data as { safeNormal: THREE.Vector3 };
         this.arena.showSafeHalfHighlight(info.safeNormal);
       }
-      if (event === 'damageResolved') {
-        this.updatePlayerHud();
-      }
-      if (event === 'heal') {
-        this.updatePlayerHud();
+      if (event === 'damageResolved' || event === 'heal') {
+        this.updatePartyHud();
       }
     });
 
@@ -204,7 +201,8 @@ export class Game {
 
     this.mechanic.setCharacters(this.allCharacters);
     this.npcAI = new NpcStrategyAI(this.npcs, this.mechanic);
-    this.updatePlayerHud();
+    this.hud.initPartyList(playerRole);
+    this.updatePartyHud();
   }
 
   private addPlayerArrow(char: Character) {
@@ -266,10 +264,14 @@ export class Game {
     if (this.player.getIsDown()) {
       this.rhythm.setEnabled(false);
     }
-    this.updatePlayerHud();
   }
 
-  private updatePlayerHud() {
+  private updatePartyHud() {
+    const hpByRole = {} as Record<PartyRoleName, number>;
+    for (const char of this.allCharacters) {
+      hpByRole[char.getRole()] = char.getHp();
+    }
+    this.hud.updatePartyHealth(hpByRole, this.playerRole);
     this.hud.updateHealth(this.player.getHp(), this.playerRole);
     if (this.player.getIsDown()) {
       this.rhythm.setEnabled(false);
@@ -295,6 +297,7 @@ export class Game {
     this.isPlaying = false;
     this.rhythm.stop();
     this.arena.hideSafeHalfHighlight();
+    this.hud.hidePartyList();
 
     const stats = this.rhythm.getStats();
     const accuracy = this.rhythm.getAccuracy();
@@ -308,6 +311,7 @@ export class Game {
       this.updatePlayer();
       this.npcAI?.update();
       applyDeadZone(this.npcs);
+      this.updatePartyHud();
       this.updateCamera();
     }
 

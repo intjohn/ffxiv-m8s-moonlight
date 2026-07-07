@@ -1,5 +1,11 @@
-import { MAX_HP } from '../constants.ts';
+import { ALL_ROLES, MAX_HP, type PartyRoleName } from '../constants.ts';
 import type { RhythmStats } from '../rhythm/rhythmSystem.ts';
+
+interface PartyRowElements {
+  row: HTMLDivElement;
+  fill: HTMLDivElement;
+  hpText: HTMLDivElement;
+}
 
 export class Hud {
   private scoreEl = document.getElementById('score')!;
@@ -7,6 +13,10 @@ export class Hud {
   private healthEl = document.getElementById('health')!;
   private phaseEl = document.getElementById('phase')!;
   private countdownEl = document.getElementById('countdown')!;
+  private partyListEl = document.getElementById('partyList')!;
+
+  private partyRows = new Map<PartyRoleName, PartyRowElements>();
+  private partyListInitialized = false;
 
   updateRhythm(stats: RhythmStats) {
     this.scoreEl.textContent = `Score: ${stats.score}`;
@@ -21,6 +31,79 @@ export class Hud {
     this.phaseEl.textContent = `Phase: ${phase}`;
   }
 
+  initPartyList(playerRole: PartyRoleName) {
+    this.partyListEl.innerHTML = '';
+    this.partyRows.clear();
+
+    for (const role of ALL_ROLES) {
+      const row = document.createElement('div');
+      row.className = 'party-row';
+      if (role === playerRole) {
+        row.classList.add('is-player');
+      }
+      row.dataset.role = role;
+
+      const main = document.createElement('div');
+      main.className = 'party-row-main';
+
+      const barWrap = document.createElement('div');
+      barWrap.className = 'party-bar-wrap';
+
+      const fill = document.createElement('div');
+      fill.className = 'party-bar-fill';
+      barWrap.appendChild(fill);
+
+      const roleLabel = document.createElement('span');
+      roleLabel.className = 'party-role';
+      roleLabel.textContent = role;
+
+      main.appendChild(barWrap);
+      main.appendChild(roleLabel);
+
+      const hpText = document.createElement('div');
+      hpText.className = 'party-hp-text';
+      hpText.textContent = `${MAX_HP} / ${MAX_HP}`;
+
+      row.appendChild(main);
+      row.appendChild(hpText);
+      this.partyListEl.appendChild(row);
+
+      this.partyRows.set(role, { row, fill, hpText });
+    }
+
+    this.partyListEl.style.display = 'block';
+    this.partyListInitialized = true;
+    this.reorderPartyList(playerRole);
+  }
+
+  updatePartyHealth(hpByRole: Record<PartyRoleName, number>, playerRole: PartyRoleName) {
+    if (!this.partyListInitialized) {
+      this.initPartyList(playerRole);
+    }
+
+    for (const role of ALL_ROLES) {
+      const elements = this.partyRows.get(role);
+      if (!elements) continue;
+
+      const hp = hpByRole[role];
+      const pct = Math.max(0, Math.min(100, (hp / MAX_HP) * 100));
+      elements.fill.style.width = `${pct}%`;
+      elements.hpText.textContent = `${hp} / ${MAX_HP}`;
+    }
+
+    this.reorderPartyList(playerRole);
+  }
+
+  hidePartyList() {
+    this.partyListEl.style.display = 'none';
+  }
+
+  showPartyList() {
+    if (this.partyListInitialized) {
+      this.partyListEl.style.display = 'block';
+    }
+  }
+
   showCountdown(seconds: number) {
     this.countdownEl.style.display = 'block';
     this.countdownEl.textContent = String(seconds);
@@ -28,5 +111,19 @@ export class Hud {
 
   hideCountdown() {
     this.countdownEl.style.display = 'none';
+  }
+
+  private reorderPartyList(playerRole: PartyRoleName) {
+    const order: PartyRoleName[] = [
+      playerRole,
+      ...ALL_ROLES.filter((role) => role !== playerRole),
+    ];
+
+    for (const role of order) {
+      const elements = this.partyRows.get(role);
+      if (elements) {
+        this.partyListEl.appendChild(elements.row);
+      }
+    }
   }
 }

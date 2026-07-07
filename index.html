@@ -30,7 +30,54 @@
       border-radius: 8px;
       border: 1px solid #4ecdc4;
     }
-    #ui div { margin-bottom: 6px; }
+    #ui > div { margin-bottom: 6px; }
+    #partyList {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(78, 205, 196, 0.4);
+      display: none;
+    }
+    .party-row {
+      margin-bottom: 6px;
+    }
+    .party-row-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .party-bar-wrap {
+      flex: 1;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+      overflow: hidden;
+      min-width: 100px;
+    }
+    .party-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(to right, #26ae34, #4ecdc4);
+      border-radius: 3px;
+      transition: width 0.2s ease;
+    }
+    .party-row.is-player .party-bar-fill {
+      background: linear-gradient(to right, #4ecdc4, #44a08d);
+    }
+    .party-role {
+      font-size: 13px;
+      font-weight: bold;
+      min-width: 24px;
+      color: #ddd;
+    }
+    .party-row.is-player .party-role {
+      color: #4ecdc4;
+    }
+    .party-hp-text {
+      font-size: 10px;
+      color: #aaa;
+      margin-top: 1px;
+      padding-left: 2px;
+    }
     #countdown {
       position: absolute;
       top: 50%;
@@ -140,6 +187,7 @@
       <div id="combo">Combo: 0</div>
       <div id="health">HP: 10000</div>
       <div id="phase">Phase: —</div>
+      <div id="partyList"></div>
     </div>
 
     <div id="countdown"></div>
