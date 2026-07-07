@@ -33,12 +33,14 @@ import { createPinkCircleMark, createStackMark } from '../scene/arena.ts';
 import {
   CLEAVE_DURATION,
   CLEAVE_INTERVAL,
+  CLEAVE_START_DELAY,
   CLONE_SPAWN_DURATION,
   CLONE_SPAWN_INTERVAL,
   END_DELAY,
   HEAL_DELAY,
   MARK_PATCH1_DELAY,
   RESOLVE_PATCH1_DELAY,
+  RESOLVE_PATCH2_DELAY,
 } from './timing.ts';
 
 export type MechanicPhase =
@@ -275,12 +277,12 @@ export class BeckonMoonlightMechanic {
     this.state.phase = 'cleaveSequence';
     this.state.cleaveIndex = 0;
     this.emit('phaseChange', 'cleaveSequence');
-    this.executeCleave(0);
+    this.timers.push(setTimeout(() => this.executeCleave(0), CLEAVE_START_DELAY));
   }
 
   private executeCleave(index: number) {
     if (index >= this.state.clones.length) {
-      this.resolvePatch2();
+      this.timers.push(setTimeout(() => this.resolvePatch2(), RESOLVE_PATCH2_DELAY));
       return;
     }
 
