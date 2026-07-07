@@ -1,0 +1,317 @@
+import * as THREE from 'three';
+import { Character } from './character/character.ts';
+import {
+  ALL_ROLES,
+  DEFAULT_CAMERA_DISTANCE,
+  DEFAULT_CAMERA_HORIZONTAL_ANGLE,
+  DEFAULT_CAMERA_VERTICAL_ANGLE,
+  DEFAULT_ROLE_POSITIONS,
+  PC_MOVE_SPEED,
+  PC_ROTATE_SPEED,
+  type PartyRoleName,
+} from './constants.ts';
+import { KeyboardMouseController, loadRhythmKey } from './controls/keyboardMouseController.ts';
+import { Arena } from './scene/arena.ts';
+import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
+import { applyDeadZone } from './mechanics/damage.ts';
+import { COUNTDOWN_DURATION } from './mechanics/timing.ts';
+import { NpcStrategyAI } from './ai/npcStrategy.ts';
+import { RhythmSystem } from './rhythm/rhythmSystem.ts';
+import { Hud } from './ui/hud.ts';
+import { showRoleSelect, showResults } from './ui/roleSelect.ts';
+
+export class Game {
+  private scene!: THREE.Scene;
+  private camera!: THREE.PerspectiveCamera;
+  private renderer!: THREE.WebGLRenderer;
+  private arena!: Arena;
+  private player!: Character;
+  private npcs: Character[] = [];
+  private allCharacters: Character[] = [];
+  private controller!: KeyboardMouseController;
+  private mechanic!: BeckonMoonlightMechanic;
+  private npcAI!: NpcStrategyAI;
+  private rhythm!: RhythmSystem;
+  private hud = new Hud();
+
+  private cameraAngle = {
+    horizontal: DEFAULT_CAMERA_HORIZONTAL_ANGLE,
+    vertical: DEFAULT_CAMERA_VERTICAL_ANGLE,
+  };
+
+  private isPlaying = false;
+  private movementEnabled = false;
+  private playerRole: PartyRoleName = 'MT';
+
+  private btnUp = false;
+  private btnDown = false;
+  private btnLeft = false;
+  private btnRight = false;
+  private btnUpLeft = false;
+  private btnUpRight = false;
+  private btnAutoMove = false;
+  private btnMainRotate = false;
+  private btnSubRotate = false;
+
+  constructor() {
+    this.initThree();
+    showRoleSelect((role) => this.startGame(role));
+    this.animate();
+  }
+
+  private initThree() {
+    const container = document.getElementById('gameContainer')!;
+
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x1a1a2e);
+
+    this.camera = new THREE.PerspectiveCamera(
+      35,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      1000
+    );
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(this.renderer.domElement);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+    this.scene.add(ambient);
+    const dir = new THREE.DirectionalLight(0xffffff, 1.2);
+    dir.position.set(10, 20, 10);
+    dir.castShadow = true;
+    this.scene.add(dir);
+
+    this.arena = new Arena(this.scene);
+    this.mechanic = new BeckonMoonlightMechanic(this.scene);
+    this.rhythm = new RhythmSystem('rhythmBar');
+
+    this.controller = new KeyboardMouseController(this.renderer.domElement);
+    this.setupControls();
+
+    this.rhythm.onStatsUpdate((stats) => this.hud.updateRhythm(stats));
+
+    this.mechanic.onEvent((event, data) => {
+      if (event === 'phaseChange') {
+        this.hud.updatePhase(String(data));
+        if (data === 'complete') this.endGame();
+      }
+      if (event === 'marksAssigned') {
+        const patchData = data as { patch: number };
+        this.npcAI?.onMarksAssigned(patchData.patch as 1 | 2);
+      }
+      if (event === 'safeHalf') {
+        const info = data as { safeNormal: THREE.Vector3 };
+        this.arena.showSafeHalfHighlight(info.safeNormal);
+      }
+      if (event === 'damageResolved') {
+        this.updatePlayerHud();
+      }
+      if (event === 'heal') {
+        this.updatePlayerHud();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      this.camera.aspect = window.innerWidth / window.innerHeight;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  }
+
+  private setupControls() {
+    this.controller.subscribeBtnUpPressed(() => { this.btnUp = true; });
+    this.controller.subscribeBtnUpReleased(() => { this.btnUp = false; });
+    this.controller.subscribeBtnDownPressed(() => { this.btnDown = true; });
+    this.controller.subscribeBtnDownReleased(() => { this.btnDown = false; });
+    this.controller.subscribeBtnLeftPressed(() => { this.btnLeft = true; });
+    this.controller.subscribeBtnLeftReleased(() => { this.btnLeft = false; });
+    this.controller.subscribeBtnRightPressed(() => { this.btnRight = true; });
+    this.controller.subscribeBtnRightReleased(() => { this.btnRight = false; });
+    this.controller.subscribeBtnUpLeftPressed(() => { this.btnUpLeft = true; });
+    this.controller.subscribeBtnUpLeftReleased(() => { this.btnUpLeft = false; });
+    this.controller.subscribeBtnUpRightPressed(() => { this.btnUpRight = true; });
+    this.controller.subscribeBtnUpRightReleased(() => { this.btnUpRight = false; });
+    this.controller.subscribeBtnAutoMovePressed(() => { this.btnAutoMove = true; });
+    this.controller.subscribeBtnAutoMoveReleased(() => { this.btnAutoMove = false; });
+    this.controller.subscribeBtnMainRotatePressed(() => { this.btnMainRotate = true; });
+    this.controller.subscribeBtnMainRotateReleased(() => { this.btnMainRotate = false; });
+    this.controller.subscribeBtnSubRotatePressed(() => { this.btnSubRotate = true; });
+    this.controller.subscribeBtnSubRotateReleased(() => { this.btnSubRotate = false; });
+
+    this.controller.subscribeMainRotation((r) => {
+      if (this.btnMainRotate) {
+        this.cameraAngle.horizontal -= r.x * 0.003;
+        this.cameraAngle.vertical = Math.max(
+          0.1,
+          Math.min(Math.PI / 2.5, this.cameraAngle.vertical + r.y * 0.003)
+        );
+      }
+    });
+
+    this.controller.subscribeSubRotation((r) => {
+      if (this.btnSubRotate && this.movementEnabled) {
+        this.player.rotate(-r.x * PC_ROTATE_SPEED);
+        this.cameraAngle.vertical = Math.max(
+          0.1,
+          Math.min(Math.PI / 2.5, this.cameraAngle.vertical + r.y * 0.003)
+        );
+      }
+    });
+
+    this.controller.subscribeBtnAttackPressed(() => {
+      if (this.isPlaying && !this.player.getIsDown()) {
+        this.rhythm.hitBeat();
+      }
+    });
+
+    const rhythmKey = loadRhythmKey();
+    this.controller.configureRhythmKey(rhythmKey);
+    this.controller.setRhythmMouseEnabled(true, () => {
+      if (this.isPlaying && !this.player.getIsDown() && loadRhythmKey() === 'Mouse0') {
+        this.rhythm.hitBeat();
+      }
+    });
+  }
+
+  private startGame(role: PartyRoleName) {
+    this.playerRole = role;
+    const rhythmKey = (localStorage.getItem('rhythmKey') || 'Space') as 'Space' | 'Digit1' | 'Mouse0';
+    this.controller.configureRhythmKey(rhythmKey);
+    this.spawnCharacters(role);
+    this.isPlaying = true;
+    this.runCountdown();
+  }
+
+  private spawnCharacters(playerRole: PartyRoleName) {
+    for (const r of ALL_ROLES) {
+      const pos = DEFAULT_ROLE_POSITIONS[r];
+      const char = new Character(r, { x: pos.x, y: 0, z: pos.z });
+      char.placeAt(new THREE.Vector3(pos.x, 0, pos.z), pos.rotation);
+      char.addToScene(this.scene);
+
+      if (r === playerRole) {
+        this.player = char;
+        this.addPlayerArrow(char);
+      } else {
+        this.npcs.push(char);
+      }
+      this.allCharacters.push(char);
+    }
+
+    this.mechanic.setCharacters(this.allCharacters);
+    this.npcAI = new NpcStrategyAI(this.npcs, this.mechanic);
+    this.updatePlayerHud();
+  }
+
+  private addPlayerArrow(char: Character) {
+    const arrowShape = new THREE.Shape();
+    arrowShape.moveTo(0, -1.5);
+    arrowShape.lineTo(-0.8, 0.8);
+    arrowShape.lineTo(-0.3, 0.3);
+    arrowShape.lineTo(0.3, 0.3);
+    arrowShape.lineTo(0.8, 0.8);
+    arrowShape.lineTo(0, -1.5);
+
+    const arrow = new THREE.Mesh(
+      new THREE.ShapeGeometry(arrowShape),
+      new THREE.MeshLambertMaterial({ color: 0xffff00, side: THREE.DoubleSide })
+    );
+    arrow.rotation.x = -Math.PI / 2;
+    arrow.position.y = 0.05;
+    char.addEffect(arrow);
+  }
+
+  private runCountdown() {
+    let remaining = COUNTDOWN_DURATION / 1000;
+    this.hud.showCountdown(remaining);
+    const interval = setInterval(() => {
+      remaining--;
+      if (remaining > 0) {
+        this.hud.showCountdown(remaining);
+      } else {
+        clearInterval(interval);
+        this.hud.hideCountdown();
+        this.movementEnabled = true;
+        this.rhythm.start();
+        this.mechanic.start();
+      }
+    }, 1000);
+  }
+
+  private updatePlayer() {
+    if (!this.movementEnabled || this.player.getIsDown()) return;
+
+    let forward = 0;
+    let right = 0;
+    if (this.btnUp || this.btnAutoMove) forward += PC_MOVE_SPEED;
+    if (this.btnDown) forward -= PC_MOVE_SPEED * 0.5;
+    if (this.btnUpLeft) { forward += PC_MOVE_SPEED * 0.7; right -= PC_MOVE_SPEED * 0.7; }
+    if (this.btnUpRight) { forward += PC_MOVE_SPEED * 0.7; right += PC_MOVE_SPEED * 0.7; }
+    if (this.btnLeft) {
+      if (this.btnSubRotate) right -= PC_MOVE_SPEED;
+      else this.player.rotate(PC_ROTATE_SPEED);
+    }
+    if (this.btnRight) {
+      if (this.btnSubRotate) right += PC_MOVE_SPEED;
+      else this.player.rotate(-PC_ROTATE_SPEED);
+    }
+
+    this.player.move(forward, right);
+
+    applyDeadZone([this.player]);
+    if (this.player.getIsDown()) {
+      this.rhythm.setEnabled(false);
+    }
+    this.updatePlayerHud();
+  }
+
+  private updatePlayerHud() {
+    this.hud.updateHealth(this.player.getHp(), this.playerRole);
+    if (this.player.getIsDown()) {
+      this.rhythm.setEnabled(false);
+    }
+  }
+
+  private updateCamera() {
+    const playerPos = this.player.getPosition();
+    const dist = DEFAULT_CAMERA_DISTANCE;
+    const h = this.cameraAngle.horizontal;
+    const v = this.cameraAngle.vertical;
+
+    const targetX = playerPos.x + Math.sin(h) * Math.cos(v) * dist;
+    const targetY = Math.sin(v) * dist + 2;
+    const targetZ = playerPos.z + Math.cos(h) * Math.cos(v) * dist;
+
+    this.camera.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.1);
+    this.camera.lookAt(playerPos.x, 1, playerPos.z);
+  }
+
+  private endGame() {
+    this.movementEnabled = false;
+    this.isPlaying = false;
+    this.rhythm.stop();
+    this.arena.hideSafeHalfHighlight();
+
+    const stats = this.rhythm.getStats();
+    const accuracy = this.rhythm.getAccuracy();
+    showResults(stats, accuracy, this.player.getHp(), !this.player.getIsDown());
+  }
+
+  private animate() {
+    requestAnimationFrame(() => this.animate());
+
+    if (this.isPlaying) {
+      this.updatePlayer();
+      this.npcAI?.update();
+      applyDeadZone(this.npcs);
+      this.updateCamera();
+    }
+
+    this.arena.updateWaymarks(this.camera);
+    this.renderer.render(this.scene, this.camera);
+  }
+}

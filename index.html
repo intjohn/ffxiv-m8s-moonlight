@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beckon Moonlight - Rhythm Raid</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    #gameContainer {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+    #ui {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: white;
+      z-index: 100;
+      font-size: 16px;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid #4ecdc4;
+    }
+    #ui div { margin-bottom: 6px; }
+    #countdown {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 72px;
+      color: #4ecdc4;
+      z-index: 150;
+      display: none;
+      text-shadow: 0 0 20px #4ecdc4;
+    }
+    #rhythmBar {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 400px;
+      height: 100px;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #fff;
+      border-radius: 10px;
+      z-index: 100;
+      overflow: hidden;
+    }
+    .beat {
+      position: absolute;
+      width: 20px;
+      height: 60px;
+      background: linear-gradient(to top, #ff6b6b, #ff8e8e);
+      border-radius: 10px;
+      bottom: 20px;
+    }
+    .beat.active {
+      background: linear-gradient(to top, #4ecdc4, #44a08d);
+      transform: scale(1.2);
+    }
+    .hitZone {
+      position: absolute;
+      width: 40px;
+      height: 80px;
+      background: rgba(255, 255, 255, 0.3);
+      border: 2px solid #fff;
+      border-radius: 10px;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    #instructions, #results {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      text-align: center;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.9);
+      padding: 30px 40px;
+      border-radius: 12px;
+      border: 2px solid #4ecdc4;
+      max-width: 480px;
+    }
+    #results { display: none; }
+    h2 { color: #4ecdc4; margin-top: 0; }
+    select {
+      padding: 8px 12px;
+      font-size: 14px;
+      border: 2px solid #4ecdc4;
+      border-radius: 5px;
+      background: #222;
+      color: white;
+      margin: 8px 0;
+      width: 100%;
+    }
+    button {
+      background: #4ecdc4;
+      color: #111;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+    button:hover { background: #44a08d; }
+    .controls-hint {
+      text-align: left;
+      font-size: 13px;
+      color: #aaa;
+      margin: 12px 0;
+      line-height: 1.6;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+      font-size: 18px;
+    }
+    .result-label { color: #aaa; }
+    .result-value { color: #4ecdc4; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div id="gameContainer">
+    <div id="ui">
+      <div id="score">Score: 0</div>
+      <div id="combo">Combo: 0</div>
+      <div id="health">HP: 10000</div>
+      <div id="phase">Phase: —</div>
+    </div>
+
+    <div id="countdown"></div>
+
+    <div id="rhythmBar">
+      <div class="hitZone"></div>
+    </div>
+
+    <div id="instructions">
+      <h2>Beckon Moonlight</h2>
+      <p>M8S rhythm raid simulator — dodge mechanics while keeping the beat!</p>
+      <div class="controls-hint">
+        WASD — Move &nbsp;|&nbsp; Mouse — Camera<br>
+        Q/E — Strafe &nbsp;|&nbsp; Rhythm key — Hit beats
+      </div>
+      <label for="roleSelect"><strong>Select your role:</strong></label>
+      <select id="roleSelect">
+        <option value="MT">MT (Main Tank)</option>
+        <option value="ST">ST (Sub Tank)</option>
+        <option value="H1">H1 (Healer 1)</option>
+        <option value="H2">H2 (Healer 2)</option>
+        <option value="D1">D1 (DPS 1)</option>
+        <option value="D2">D2 (DPS 2)</option>
+        <option value="D3">D3 (DPS 3)</option>
+        <option value="D4">D4 (DPS 4)</option>
+      </select>
+      <label for="rhythmKeySelect"><strong>Rhythm key:</strong></label>
+      <select id="rhythmKeySelect">
+        <option value="Space">SPACE</option>
+        <option value="Digit1">1</option>
+        <option value="Mouse0">Left Mouse</option>
+      </select>
+      <br>
+      <button id="startButton">Start Game</button>
+    </div>
+
+    <div id="results">
+      <h2>Results</h2>
+      <div class="result-row"><span class="result-label">Rhythm Score</span><span class="result-value" id="resultScore">0</span></div>
+      <div class="result-row"><span class="result-label">Max Combo</span><span class="result-value" id="resultCombo">0</span></div>
+      <div class="result-row"><span class="result-label">Accuracy</span><span class="result-value" id="resultAccuracy">0%</span></div>
+      <div class="result-row"><span class="result-label">Final HP</span><span class="result-value" id="resultHp">0</span></div>
+      <div class="result-row"><span class="result-label">Status</span><span class="result-value" id="resultStatus">—</span></div>
+      <button id="restartButton">Play Again</button>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

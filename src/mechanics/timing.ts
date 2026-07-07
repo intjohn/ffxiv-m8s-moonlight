@@ -1,0 +1,9 @@
+export const CLONE_SPAWN_INTERVAL = 1500;
+export const CLONE_SPAWN_DURATION = 1200;
+export const MARK_PATCH1_DELAY = 0;
+export const RESOLVE_PATCH1_DELAY = 3000;
+export const HEAL_DELAY = 1000;
+export const CLEAVE_INTERVAL = 1500;
+export const CLEAVE_DURATION = 800;
+export const END_DELAY = 3000;
+export const COUNTDOWN_DURATION = 3000;

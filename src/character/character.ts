@@ -1,0 +1,196 @@
+import * as THREE from 'three';
+import {
+  MAX_HP,
+  PARTY_ROLES,
+  type MarkType,
+  type PartyRoleName,
+} from '../constants.ts';
+
+export interface CharacterPosition {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export class Character {
+  private group: THREE.Group;
+  private role: PartyRoleName;
+  private hp: number;
+  private isDown: boolean;
+  private markType: MarkType;
+  private labelSprite: THREE.Sprite | null = null;
+
+  constructor(role: PartyRoleName, initialPosition: CharacterPosition) {
+    this.group = new THREE.Group();
+    this.role = role;
+    this.hp = MAX_HP;
+    this.isDown = false;
+    this.markType = null;
+    this.createMesh(PARTY_ROLES[role].color, initialPosition);
+    this.createLabel();
+  }
+
+  private createMesh(color: number, position: CharacterPosition) {
+    const bodyGeometry = new THREE.CylinderGeometry(0.5, 0.5, 1, 8);
+    const bodyMaterial = new THREE.MeshLambertMaterial({ color });
+    const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+    body.position.y = 1;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    this.group.add(body);
+
+    const headGeometry = new THREE.SphereGeometry(0.5, 8, 6);
+    const headMaterial = new THREE.MeshLambertMaterial({ color });
+    const head = new THREE.Mesh(headGeometry, headMaterial);
+    head.position.y = 1.75;
+    head.castShadow = true;
+    this.group.add(head);
+
+    const legMat = new THREE.MeshLambertMaterial({ color });
+    for (const x of [-0.35, 0.35]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 6), legMat);
+      leg.position.set(x, 0.25, 0);
+      leg.castShadow = true;
+      this.group.add(leg);
+    }
+
+    const { x, y, z } = position;
+    this.group.position.set(x, y, z);
+  }
+
+  private createLabel() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 32;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 20px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(this.role, 32, 22);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    const material = new THREE.SpriteMaterial({ map: texture, transparent: true });
+    this.labelSprite = new THREE.Sprite(material);
+    this.labelSprite.position.y = 2.8;
+    this.labelSprite.scale.set(1.5, 0.75, 1);
+    this.group.add(this.labelSprite);
+  }
+
+  getGroup(): THREE.Group {
+    return this.group;
+  }
+
+  getPosition(): THREE.Vector3 {
+    return this.group.position.clone();
+  }
+
+  getRotation(): number {
+    return this.group.rotation.y;
+  }
+
+  getRole(): PartyRoleName {
+    return this.role;
+  }
+
+  getHp(): number {
+    return this.hp;
+  }
+
+  getIsDown(): boolean {
+    return this.isDown;
+  }
+
+  getMarkType(): MarkType {
+    return this.markType;
+  }
+
+  setMarkType(mark: MarkType) {
+    this.markType = mark;
+  }
+
+  addEffect(effect: THREE.Object3D) {
+    this.group.add(effect);
+  }
+
+  removeEffect(effect: THREE.Object3D) {
+    this.group.remove(effect);
+  }
+
+  addToScene(scene: THREE.Scene) {
+    if (!scene.children.includes(this.group)) {
+      scene.add(this.group);
+    }
+  }
+
+  rotate(delta: number) {
+    if (this.isDown) return;
+    this.group.rotation.y += delta;
+  }
+
+  placeAt(position: THREE.Vector3, rotation?: number) {
+    this.group.position.set(position.x, position.y, position.z);
+    if (rotation !== undefined) {
+      this.group.rotation.y = rotation;
+    }
+  }
+
+  move(forward: number, right: number) {
+    if (this.isDown) return;
+    if (forward) {
+      this.group.position.x += Math.sin(this.group.rotation.y) * forward;
+      this.group.position.z += Math.cos(this.group.rotation.y) * forward;
+    }
+    if (right) {
+      this.group.position.x += Math.cos(this.group.rotation.y) * right;
+      this.group.position.z -= Math.sin(this.group.rotation.y) * right;
+    }
+  }
+
+  moveToward(target: THREE.Vector3, speed: number): boolean {
+    if (this.isDown) return true;
+    const pos = this.group.position;
+    const dx = target.x - pos.x;
+    const dz = target.z - pos.z;
+    const dist = Math.sqrt(dx * dx + dz * dz);
+    if (dist < 0.15) {
+      pos.x = target.x;
+      pos.z = target.z;
+      return true;
+    }
+    pos.x += (dx / dist) * speed;
+    pos.z += (dz / dist) * speed;
+    this.group.rotation.y = Math.atan2(dx, dz);
+    return false;
+  }
+
+  faceTo(targetPosition: THREE.Vector3) {
+    this.group.lookAt(targetPosition.x, 0, targetPosition.z);
+  }
+
+  takeDamage(amount: number) {
+    if (this.isDown) return;
+    this.hp = Math.max(0, this.hp - amount);
+    if (this.hp <= 0) {
+      this.knockDown();
+    }
+  }
+
+  heal(amount: number) {
+    if (this.isDown) return;
+    this.hp = Math.min(MAX_HP, this.hp + amount);
+  }
+
+  knockDown() {
+    this.isDown = true;
+    this.hp = 0;
+    this.group.rotation.z = Math.PI / 2;
+    this.group.position.y = 0.3;
+  }
+
+  isInDangerZone(dangerRadius: number): boolean {
+    const dist = Math.sqrt(
+      this.group.position.x ** 2 + this.group.position.z ** 2
+    );
+    return dist >= dangerRadius;
+  }
+}
