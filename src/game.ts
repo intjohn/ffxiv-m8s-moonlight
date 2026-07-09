@@ -6,6 +6,9 @@ import {
   DEFAULT_CAMERA_HORIZONTAL_ANGLE,
   DEFAULT_CAMERA_VERTICAL_ANGLE,
   DEFAULT_ROLE_POSITIONS,
+  PC_BACKOFF_SPEED,
+  PC_MOVE_DIAGONAL_BACKOFF_SPEED,
+  PC_MOVE_DIAGONAL_SPEED,
   PC_MOVE_SPEED,
   PC_ROTATE_SPEED,
   type PartyRoleName,
@@ -40,6 +43,7 @@ export class Game {
   };
 
   private isPlaying = false;
+  private controlEnabled = false;
   private movementEnabled = false;
   private playerRole: PartyRoleName = 'MT';
 
@@ -117,9 +121,15 @@ export class Game {
   }
 
   private setupControls() {
-    this.controller.subscribeBtnUpPressed(() => { this.btnUp = true; });
+    this.controller.subscribeBtnUpPressed(() => {
+      this.btnUp = true;
+      this.btnAutoMove = false;
+    });
     this.controller.subscribeBtnUpReleased(() => { this.btnUp = false; });
-    this.controller.subscribeBtnDownPressed(() => { this.btnDown = true; });
+    this.controller.subscribeBtnDownPressed(() => {
+      this.btnDown = true;
+      this.btnAutoMove = false;
+    });
     this.controller.subscribeBtnDownReleased(() => { this.btnDown = false; });
     this.controller.subscribeBtnLeftPressed(() => { this.btnLeft = true; });
     this.controller.subscribeBtnLeftReleased(() => { this.btnLeft = false; });
@@ -129,11 +139,20 @@ export class Game {
     this.controller.subscribeBtnUpLeftReleased(() => { this.btnUpLeft = false; });
     this.controller.subscribeBtnUpRightPressed(() => { this.btnUpRight = true; });
     this.controller.subscribeBtnUpRightReleased(() => { this.btnUpRight = false; });
-    this.controller.subscribeBtnAutoMovePressed(() => { this.btnAutoMove = true; });
-    this.controller.subscribeBtnAutoMoveReleased(() => { this.btnAutoMove = false; });
-    this.controller.subscribeBtnMainRotatePressed(() => { this.btnMainRotate = true; });
+    this.controller.subscribeBtnAutoMovePressed(() => { this.btnAutoMove = !this.btnAutoMove; });
+    this.controller.subscribeBtnMainRotatePressed(() => {
+      this.btnMainRotate = true;
+      if (this.btnSubRotate) {
+        this.btnAutoMove = false;
+      }
+    });
     this.controller.subscribeBtnMainRotateReleased(() => { this.btnMainRotate = false; });
-    this.controller.subscribeBtnSubRotatePressed(() => { this.btnSubRotate = true; });
+    this.controller.subscribeBtnSubRotatePressed(() => {
+      this.btnSubRotate = true;
+      if (this.btnMainRotate) {
+        this.btnAutoMove = false;
+      }
+    });
     this.controller.subscribeBtnSubRotateReleased(() => { this.btnSubRotate = false; });
 
     this.controller.subscribeMainRotation((r) => {
@@ -147,12 +166,13 @@ export class Game {
     });
 
     this.controller.subscribeSubRotation((r) => {
-      if (this.btnSubRotate && this.movementEnabled) {
-        this.player.rotate(-r.x * PC_ROTATE_SPEED);
+      if (this.btnSubRotate && this.controlEnabled) {
+        this.cameraAngle.horizontal -= r.x * 0.003;
         this.cameraAngle.vertical = Math.max(
           0.1,
           Math.min(Math.PI / 2.5, this.cameraAngle.vertical + r.y * 0.003)
         );
+        this.player.rotateTo(this.cameraAngle.horizontal - Math.PI);
       }
     });
 
@@ -177,6 +197,7 @@ export class Game {
     this.controller.configureRhythmKey(rhythmKey);
     this.spawnCharacters(role);
     this.isPlaying = true;
+    this.controlEnabled = true;
     this.runCountdown();
   }
 
@@ -238,24 +259,69 @@ export class Game {
   }
 
   private updatePlayer() {
-    if (!this.movementEnabled || this.player.getIsDown()) return;
+    if (!this.controlEnabled || this.player.getIsDown()) return;
 
     let forward = 0;
     let right = 0;
-    if (this.btnUp || this.btnAutoMove) forward += PC_MOVE_SPEED;
-    if (this.btnDown) forward -= PC_MOVE_SPEED * 0.5;
-    if (this.btnUpLeft) { forward += PC_MOVE_SPEED * 0.7; right -= PC_MOVE_SPEED * 0.7; }
-    if (this.btnUpRight) { forward += PC_MOVE_SPEED * 0.7; right += PC_MOVE_SPEED * 0.7; }
-    if (this.btnLeft) {
-      if (this.btnSubRotate) right -= PC_MOVE_SPEED;
-      else this.player.rotate(PC_ROTATE_SPEED);
-    }
-    if (this.btnRight) {
-      if (this.btnSubRotate) right += PC_MOVE_SPEED;
-      else this.player.rotate(-PC_ROTATE_SPEED);
+
+    if (this.btnUp) {
+      if (!this.btnDown) {
+        forward = 1;
+      }
+    } else if (this.btnDown) {
+      forward = -1;
     }
 
-    this.player.move(forward, right);
+    if (this.btnUpLeft) {
+      if (!this.btnUpRight) {
+        right = -1;
+      }
+    } else if (this.btnUpRight) {
+      right = 1;
+    }
+
+    if (this.btnAutoMove) {
+      forward = 1;
+    }
+
+    if (this.btnSubRotate) {
+      if (forward !== 1 && this.btnMainRotate) {
+        forward += 1;
+      }
+      if (this.btnLeft) {
+        if (!this.btnRight) {
+          right = -1;
+        }
+      } else if (this.btnRight) {
+        right = 1;
+      }
+    } else {
+      if (this.btnLeft) {
+        if (!this.btnRight) {
+          this.player.rotate(PC_ROTATE_SPEED);
+        }
+      } else if (this.btnRight) {
+        this.player.rotate(-PC_ROTATE_SPEED);
+      }
+    }
+
+    if (!this.movementEnabled) return;
+
+    if (forward === 1) {
+      if (right) {
+        this.player.move(PC_MOVE_DIAGONAL_SPEED, right * PC_MOVE_DIAGONAL_SPEED);
+      } else {
+        this.player.move(PC_MOVE_SPEED, 0);
+      }
+    } else if (forward === -1) {
+      if (right) {
+        this.player.move(-PC_MOVE_DIAGONAL_BACKOFF_SPEED, right * PC_MOVE_DIAGONAL_BACKOFF_SPEED);
+      } else {
+        this.player.move(-PC_BACKOFF_SPEED, 0);
+      }
+    } else if (right) {
+      this.player.move(0, right * PC_MOVE_SPEED);
+    }
 
     applyDeadZone([this.player]);
     if (this.player.getIsDown()) {
@@ -290,6 +356,7 @@ export class Game {
   }
 
   private endGame() {
+    this.controlEnabled = false;
     this.movementEnabled = false;
     this.isPlaying = false;
     this.rhythm.stop();

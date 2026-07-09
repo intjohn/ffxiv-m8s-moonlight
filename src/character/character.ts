@@ -178,6 +178,11 @@ export class Character {
   rotate(delta: number) {
     if (this.isDown) return;
     this.group.rotation.y += delta;
+    console.log(this.group.rotation.y);
+  }
+
+  rotateTo(target: number) {
+    this.group.rotation.y = target;
   }
 
   placeAt(position: THREE.Vector3, rotation?: number) {
@@ -194,8 +199,8 @@ export class Character {
       this.group.position.z += Math.cos(this.group.rotation.y) * forward;
     }
     if (right) {
-      this.group.position.x += Math.cos(this.group.rotation.y) * right;
-      this.group.position.z -= Math.sin(this.group.rotation.y) * right;
+      this.group.position.x -= Math.cos(this.group.rotation.y) * right;
+      this.group.position.z += Math.sin(this.group.rotation.y) * right;
     }
   }
 

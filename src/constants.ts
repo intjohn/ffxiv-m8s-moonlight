@@ -10,7 +10,9 @@ export const DANGER_ZONE_RADIUS = FIELD_RADIUS - DANGER_ZONE_WIDTH;
 
 // Movement
 export const PC_MOVE_SPEED = 0.12;
+export const PC_MOVE_DIAGONAL_SPEED = PC_MOVE_SPEED * Math.SQRT1_2;
 export const PC_BACKOFF_SPEED = 0.06;
+export const PC_MOVE_DIAGONAL_BACKOFF_SPEED = PC_BACKOFF_SPEED * Math.SQRT1_2;
 export const PC_ROTATE_SPEED = 0.05;
 export const NPC_MOVE_SPEED = 0.1;
 
