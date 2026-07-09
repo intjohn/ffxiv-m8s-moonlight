@@ -14,6 +14,8 @@ export interface CharacterPosition {
 
 export class Character {
   private group: THREE.Group;
+  private bodyGroup: THREE.Group;
+  private groundGroup: THREE.Group;
   private role: PartyRoleName;
   private hp: number;
   private isDown: boolean;
@@ -25,6 +27,10 @@ export class Character {
 
   constructor(role: PartyRoleName, initialPosition: CharacterPosition) {
     this.group = new THREE.Group();
+    this.bodyGroup = new THREE.Group();
+    this.groundGroup = new THREE.Group();
+    this.group.add(this.bodyGroup);
+    this.group.add(this.groundGroup);
     this.role = role;
     this.hp = MAX_HP;
     this.isDown = false;
@@ -41,21 +47,21 @@ export class Character {
     body.position.y = 1;
     body.castShadow = true;
     body.receiveShadow = true;
-    this.group.add(body);
+    this.bodyGroup.add(body);
 
     const headGeometry = new THREE.SphereGeometry(0.5, 8, 6);
     const headMaterial = new THREE.MeshLambertMaterial({ color });
     const head = new THREE.Mesh(headGeometry, headMaterial);
     head.position.y = 1.75;
     head.castShadow = true;
-    this.group.add(head);
+    this.bodyGroup.add(head);
 
     const legMat = new THREE.MeshLambertMaterial({ color });
     for (const x of [-0.35, 0.35]) {
       const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 6), legMat);
       leg.position.set(x, 0.25, 0);
       leg.castShadow = true;
-      this.group.add(leg);
+      this.bodyGroup.add(leg);
     }
 
     const { x, y, z } = position;
@@ -162,11 +168,11 @@ export class Character {
   }
 
   addEffect(effect: THREE.Object3D) {
-    this.group.add(effect);
+    this.groundGroup.add(effect);
   }
 
   removeEffect(effect: THREE.Object3D) {
-    this.group.remove(effect);
+    this.groundGroup.remove(effect);
   }
 
   addToScene(scene: THREE.Scene) {
@@ -244,8 +250,10 @@ export class Character {
     this.isDown = true;
     this.hp = 0;
     this.updateHpVisual();
-    this.group.rotation.z = Math.PI / 2;
+    this.bodyGroup.rotation.z = Math.PI / 2;
     this.group.position.y = 0.3;
+    if (this.labelSprite) this.labelSprite.position.y = 1.2;
+    if (this.hpBarSprite) this.hpBarSprite.position.y = 1.5;
   }
 
   isInDangerZone(dangerRadius: number): boolean {
