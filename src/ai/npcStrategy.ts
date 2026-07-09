@@ -1,15 +1,18 @@
 import * as THREE from 'three';
 import type { Character } from '../character/character.ts';
-import { DANGER_ZONE_RADIUS, NPC_MOVE_SPEED, type PartyRoleName } from '../constants.ts';
+import { DANGER_ZONE_RADIUS, FIELD_RADIUS, NPC_MOVE_SPEED, type PartyRoleName } from '../constants.ts';
 import type { BeckonMoonlightMechanic } from '../mechanics/beckonMoonlight.ts';
-import type { MechanicPhase } from '../mechanics/beckonMoonlight.ts';
+// import type { MechanicPhase } from '../mechanics/beckonMoonlight.ts';
+import { getSafeHalfFromCleave, computeSpreadPosition, computeStackPosition } from '../mechanics/positions.ts';
 
 export type NpcState = 'wait' | 'spread' | 'stack' | 'hold' | 'reposition';
 
 export class NpcStrategyAI {
   private npcStates = new Map<PartyRoleName, NpcState>();
   private targets = new Map<PartyRoleName, THREE.Vector3>();
-  private currentPatch: 1 | 2 = 1;
+  // private currentPatch: 1 | 2 = 1;
+  private spreadRoles: PartyRoleName[] = [];
+  private stackRole: PartyRoleName | null = null;
 
   constructor(
     private npcs: Character[],
@@ -21,8 +24,8 @@ export class NpcStrategyAI {
   }
 
   update() {
-    const phase = this.mechanic.getPhase();
-    this.updatePhase(phase);
+    // const phase = this.mechanic.getPhase();
+    // this.updatePhase(phase);
 
     for (const npc of this.npcs) {
       if (npc.getIsDown()) continue;
@@ -47,59 +50,110 @@ export class NpcStrategyAI {
     }
   }
 
-  onMarksAssigned(patch: 1 | 2) {
-    this.currentPatch = patch;
-    this.assignTargets(patch);
-  }
+  // onMarksAssigned(patch: 1 | 2) {
+  //   this.currentPatch = patch;
+  //   this.assignTargets(patch);
+  // }
 
-  private updatePhase(phase: MechanicPhase) {
-    if (phase === 'markPatch1') {
-      this.currentPatch = 1;
-      this.assignTargets(1);
-    } else if (phase === 'markPatch2') {
-      this.currentPatch = 2;
-      this.assignTargets(2);
-      for (const npc of this.npcs) {
-        const role = npc.getRole();
-        if (this.mechanic.isPinkRole(role, 2) || this.mechanic.isStackRole(role, 2)) {
-          this.npcStates.set(role, 'reposition');
-        }
+  onMechanicEvent(event: string, _data?: unknown) {
+    if (event === 'marksAssigned') {
+      const {
+        patch,
+        pink: spreadRoles,
+        stack: stackRole
+      } = _data as { patch: 1 | 2; pink: PartyRoleName[]; stack: PartyRoleName | null };
+      this.spreadRoles = spreadRoles;
+      this.stackRole = stackRole;
+      if (patch === 1) {
+        this.spreadAndStack(0);
       }
-    } else if (phase === 'cleaveSequence' && this.mechanic.getState().cleaveIndex >= 1 && this.currentPatch === 1) {
-      this.currentPatch = 2;
-      this.assignTargets(2);
-      for (const npc of this.npcs) {
-        const role = npc.getRole();
-        if (this.mechanic.isPinkRole(role, 2) || this.mechanic.isStackRole(role, 2)) {
-          this.npcStates.set(role, 'reposition');
+    }
+    else if (event === 'damageResolved') {
+      const {
+        patch,
+        index,
+      } = _data as { patch: 1 | 2 | 'cleave'; index?: number };
+      if (patch === 1) {
+        this.avoidCleave(0);
+      } else if (patch === 'cleave') {
+        if (index === 0 || index === 1) {
+          this.avoidCleave(index + 1);
+        } else if (index === 2) {
+          this.spreadAndStack(3);
         }
       }
     }
   }
 
-  private assignTargets(patch: 1 | 2) {
-    const stackPos = this.mechanic.getStackTarget(patch);
-    const stackRole = patch === 1
-      ? this.mechanic.getState().patch1StackRole
-      : this.mechanic.getState().patch2StackRole;
+  private avoidCleave(cleaveIndex: number) {
+    const stackPos = this.getStackTarget(cleaveIndex);
+    if (stackPos) {
+      for (const npc of this.npcs) {
+        if (npc.getIsDown()) continue;
+        const role = npc.getRole();
+        this.targets.set(role, this.getRandomStackTarget(stackPos, Math.PI * 0.5));
+        this.npcStates.set(role, 'stack');
+      }
+    }
+  }
 
+  private spreadAndStack(cleaveIndex: 0 | 3) {
+    const stackPos = this.getStackTarget(cleaveIndex);
     for (const npc of this.npcs) {
       const role = npc.getRole();
       if (npc.getIsDown()) continue;
 
-      if (this.mechanic.isPinkRole(role, patch)) {
-        const pos = this.mechanic.getSpreadTarget(role, patch);
+      if (this.spreadRoles.includes(role)) {
+        const pos = this.getSpreadTarget(role, cleaveIndex);
         if (pos) {
           this.targets.set(role, pos);
-          this.npcStates.set(role, patch === 1 ? 'spread' : 'reposition');
+          this.npcStates.set(role, 'spread');
         }
-      } else if (stackPos) {
-        const offset = role === stackRole
-          ? new THREE.Vector3(0, 0, 0)
-          : new THREE.Vector3((Math.random() - 0.5) * 1.2, 0, (Math.random() - 0.5) * 1.2);
-        this.targets.set(role, stackPos.clone().add(offset));
-        this.npcStates.set(role, patch === 1 ? 'stack' : 'reposition');
+      } else if (this.stackRole && stackPos) {
+        this.targets.set(role, role === this.stackRole ? stackPos : this.getRandomStackTarget(stackPos));
+        this.npcStates.set(role, 'stack');
       }
     }
+  }
+
+  private getSpreadTarget(role: PartyRoleName, cleaveIndex: number): THREE.Vector3 | null {
+    const {
+      patch1PinkRoles,
+      patch2PinkRoles,
+      clones,
+    } = this.mechanic.getState();
+
+    const patch = cleaveIndex < 2 ? 1 : 2;
+    const pinkRoles = patch === 1 ? patch1PinkRoles : patch2PinkRoles;
+    if (!pinkRoles.includes(role) || !clones) return null;
+
+    const safeHalf = getSafeHalfFromCleave(clones[cleaveIndex]);
+    return computeSpreadPosition(role, pinkRoles, safeHalf.safeNormal);
+  }
+
+  private getStackTarget(cleaveIndex: number): THREE.Vector3 | null {
+    const cleaveNormal = this.mechanic.getCleaveNormal(cleaveIndex);
+    if (!cleaveNormal) return null;
+
+    const nextCleaveNormal = this.mechanic.getCleaveNormal(cleaveIndex + 1);
+    const safeNormal = cleaveNormal.clone().negate();
+
+    if (!nextCleaveNormal) {
+      return safeNormal.clone().multiplyScalar(FIELD_RADIUS * 0.15);
+    }
+
+    const nextSafeNormal = nextCleaveNormal.clone().negate();
+    return new THREE.Vector3().addVectors(safeNormal, nextSafeNormal).normalize().multiplyScalar(FIELD_RADIUS * 0.15);
+  }
+
+  private getRandomStackTarget(stackTarget: THREE.Vector3, range: number = Math.PI): THREE.Vector3 {
+    const centerAngle = Math.atan2(stackTarget.x, stackTarget.z);
+    const randomAngle = centerAngle + (Math.random() - 0.5) * range;
+    const randomRadius = Math.random() * FIELD_RADIUS * 0.1;
+    return new THREE.Vector3(
+      stackTarget.x + Math.sin(randomAngle) * randomRadius,
+      0,
+      stackTarget.z + Math.cos(randomAngle) * randomRadius
+    );
   }
 }

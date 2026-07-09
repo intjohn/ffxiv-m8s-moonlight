@@ -99,10 +99,6 @@ export class Game {
         this.hud.updatePhase(String(data));
         if (data === 'complete') this.endGame();
       }
-      if (event === 'marksAssigned') {
-        const patchData = data as { patch: number };
-        this.npcAI?.onMarksAssigned(patchData.patch as 1 | 2);
-      }
       if (event === 'safeHalf') {
         const info = data as { safeNormal: THREE.Vector3 };
         this.arena.showSafeHalfHighlight(info.safeNormal);
@@ -110,6 +106,7 @@ export class Game {
       if (event === 'damageResolved' || event === 'heal') {
         this.updatePartyHud();
       }
+      this.npcAI?.onMechanicEvent(event, data);
     });
 
     window.addEventListener('resize', () => {

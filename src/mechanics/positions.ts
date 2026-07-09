@@ -28,7 +28,7 @@ export function getDamagedHalfNormal(clone: CloneData): THREE.Vector3 {
   return clone.swordSide === 'left' ? left : left.clone().negate();
 }
 
-export function getSafeHalfFromFirstCleave(clone: CloneData): SafeHalfInfo {
+export function getSafeHalfFromCleave(clone: CloneData): SafeHalfInfo {
   const damaged = getDamagedHalfNormal(clone);
   return {
     damagedNormal: damaged.clone(),

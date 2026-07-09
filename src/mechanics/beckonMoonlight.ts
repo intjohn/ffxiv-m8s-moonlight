@@ -16,10 +16,8 @@ import {
   type DamageEvent,
 } from './damage.ts';
 import {
-  computeSpreadPosition,
-  computeStackPosition,
   getCardinalFromIndex,
-  getSafeHalfFromFirstCleave,
+  getSafeHalfFromCleave,
   type CloneData,
   type SafeHalfInfo,
 } from './positions.ts';
@@ -118,6 +116,11 @@ export class BeckonMoonlightMechanic {
 
   getPhase(): MechanicPhase {
     return this.state.phase;
+  }
+
+  getCleaveNormal(cleaveIndex: number): THREE.Vector3 | null {
+    if (cleaveIndex >= this.state.clones.length) return null;
+    return getCleaveDamagedNormal(this.state.clones[cleaveIndex]);
   }
 
   start() {
@@ -220,7 +223,7 @@ export class BeckonMoonlightMechanic {
     this.state.patch1StackRole = stackCandidates[Math.floor(Math.random() * stackCandidates.length)] ?? null;
 
     if (this.state.clones.length > 0) {
-      this.state.safeHalf = getSafeHalfFromFirstCleave(this.state.clones[0]);
+      this.state.safeHalf = getSafeHalfFromCleave(this.state.clones[0]);
     }
 
     const timer = setTimeout(() => this.assignPatch1Marks(), MARK_PATCH1_DELAY);
@@ -409,19 +412,6 @@ export class BeckonMoonlightMechanic {
       this.markMeshes.delete(stackRole);
       this.markMeshes.delete(`p2_${stackRole}`);
     }
-  }
-
-  getSpreadTarget(role: PartyRoleName, patch: 1 | 2): THREE.Vector3 | null {
-    const pinkRoles = patch === 1 ? this.state.patch1PinkRoles : this.state.patch2PinkRoles;
-    if (!pinkRoles.includes(role) || !this.state.safeHalf) return null;
-    return computeSpreadPosition(role, pinkRoles, this.state.safeHalf.safeNormal);
-  }
-
-  getStackTarget(patch: 1 | 2): THREE.Vector3 | null {
-    if (!this.state.safeHalf) return null;
-    const stackRole = patch === 1 ? this.state.patch1StackRole : this.state.patch2StackRole;
-    if (!stackRole) return null;
-    return computeStackPosition(this.state.safeHalf.safeNormal);
   }
 
   isStackRole(role: PartyRoleName, patch: 1 | 2): boolean {
