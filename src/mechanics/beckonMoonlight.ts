@@ -23,8 +23,10 @@ import {
 } from './positions.ts';
 import {
   animateCloneRush,
+  BOSS_CLONE_MESH_SCALE,
   createBossCloneMesh,
   createCleaveOverlay,
+  fadeOutCloneMesh,
   getCleaveDamagedNormal,
 } from './cleave.ts';
 import { createPinkCircleMark, createStackMark, updateStackMark } from '../scene/arena.ts';
@@ -32,6 +34,7 @@ import {
   CLEAVE_DURATION,
   CLEAVE_INTERVAL,
   CLEAVE_START_DELAY,
+  CLONE_FADE_DURATION,
   CLONE_SPAWN_DURATION,
   CLONE_SPAWN_INTERVAL,
   END_DELAY,
@@ -190,7 +193,7 @@ export class BeckonMoonlightMechanic {
       mesh.position.x = targetPos.x * eased;
       mesh.position.z = targetPos.z * eased;
       mesh.lookAt(0, 0, 0);
-      mesh.scale.setScalar(0.5 + eased * 0.5);
+      mesh.scale.setScalar(BOSS_CLONE_MESH_SCALE * (0.5 + eased * 0.5));
       if (t < 1) requestAnimationFrame(animate);
     };
     animate();
@@ -301,6 +304,8 @@ export class BeckonMoonlightMechanic {
     animateCloneRush(mesh, clone.cardinal, CLEAVE_DURATION, () => {
       const events = resolveCleave(this.characters, damagedNormal);
       this.emit('damageResolved', { patch: 'cleave', index, events });
+
+      fadeOutCloneMesh(mesh, CLONE_FADE_DURATION);
 
       setTimeout(() => {
         this.scene.remove(overlay);

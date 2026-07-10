@@ -3,40 +3,11 @@ import {
   CARDINAL_POSITIONS,
   FIELD_RADIUS,
   type Cardinal,
-  type SwordSide,
 } from '../constants.ts';
 import type { CloneData } from './positions.ts';
 import { getDamagedHalfNormal } from './positions.ts';
 
-export function createBossCloneMesh(swordSide: SwordSide): THREE.Group {
-  const group = new THREE.Group();
-
-  const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.6, 0.6, 1.5, 8),
-    new THREE.MeshLambertMaterial({ color: 0x333366 })
-  );
-  body.position.y = 1.5;
-  body.castShadow = true;
-  group.add(body);
-
-  const head = new THREE.Mesh(
-    new THREE.SphereGeometry(0.5, 8, 6),
-    new THREE.MeshLambertMaterial({ color: 0x444477 })
-  );
-  head.position.y = 2.5;
-  group.add(head);
-
-  const swordOffset = swordSide === 'left' ? -0.8 : 0.8;
-  const sword = new THREE.Mesh(
-    new THREE.BoxGeometry(0.15, 0.15, 2.5),
-    new THREE.MeshLambertMaterial({ color: 0x88ccff, emissive: 0x4488ff, emissiveIntensity: 0.5 })
-  );
-  sword.position.set(swordOffset, 1.5, 1);
-  sword.rotation.x = -Math.PI / 6;
-  group.add(sword);
-
-  return group;
-}
+export { createBossCloneMesh, BOSS_CLONE_MESH_SCALE } from './bossCloneMesh.ts';
 
 export function createCleaveOverlay(
   damagedNormal: THREE.Vector3,
@@ -86,6 +57,42 @@ export function animateCloneRush(
       requestAnimationFrame(step);
     } else {
       onComplete();
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+export function fadeOutCloneMesh(
+  cloneGroup: THREE.Group,
+  duration: number,
+  onComplete?: () => void
+): void {
+  const materials: THREE.Material[] = [];
+  cloneGroup.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const mat of mats) {
+      mat.transparent = true;
+      mat.depthWrite = false;
+      materials.push(mat);
+    }
+  });
+
+  const startTime = performance.now();
+
+  function step() {
+    const t = Math.min((performance.now() - startTime) / duration, 1);
+    const opacity = 1 - t;
+    for (const mat of materials) {
+      mat.opacity = opacity;
+    }
+
+    if (t < 1) {
+      requestAnimationFrame(step);
+    } else {
+      cloneGroup.parent?.remove(cloneGroup);
+      onComplete?.();
     }
   }
   requestAnimationFrame(step);
