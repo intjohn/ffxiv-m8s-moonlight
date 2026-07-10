@@ -28,6 +28,10 @@ import { Arena } from './scene/arena.ts';
 import { Environment } from './scene/environment.ts';
 import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
 import { applyDeadZone } from './mechanics/damage.ts';
+import {
+  classifyPlayerFaults,
+  type DamageResolvedPayload,
+} from './mechanics/faults.ts';
 import { COUNTDOWN_DURATION } from './mechanics/timing.ts';
 import { NpcStrategyAI } from './ai/npcStrategy.ts';
 import { RhythmSystem } from './rhythm/rhythmSystem.ts';
@@ -70,6 +74,9 @@ export class Game {
   private btnAutoMove = false;
   private btnMainRotate = false;
   private btnSubRotate = false;
+
+  private playerFaults: string[] = [];
+  private faultsClosed = false;
 
   constructor() {
     this.initThree();
@@ -121,7 +128,11 @@ export class Game {
         const info = data as { safeNormal: THREE.Vector3 };
         this.arena.showSafeHalfHighlight(info.safeNormal);
       }
-      if (event === 'damageResolved' || event === 'heal') {
+      if (event === 'damageResolved') {
+        this.recordPlayerFaults(data as DamageResolvedPayload);
+        this.updatePartyHud();
+      }
+      if (event === 'heal') {
         this.updatePartyHud();
       }
       this.npcAI?.onMechanicEvent(event, data);
@@ -219,6 +230,8 @@ export class Game {
 
   private startGame(role: PartyRoleName) {
     this.playerRole = role;
+    this.playerFaults = [];
+    this.faultsClosed = false;
     const rhythmKey = (localStorage.getItem('rhythmKey') || 'Space') as 'Space' | 'Digit1' | 'Mouse0';
     this.controller.configureRhythmKey(rhythmKey);
     this.cameraTilt = loadTiltCamera();
@@ -354,6 +367,7 @@ export class Game {
     applyDeadZone([this.player]);
     if (this.player.getIsDown()) {
       this.rhythm.setEnabled(false);
+      this.faultsClosed = true;
     }
   }
 
@@ -385,6 +399,33 @@ export class Game {
     this.camera.lookAt(playerPos.x, focusY, playerPos.z);
   }
 
+  private recordPlayerFaults(payload: DamageResolvedPayload) {
+    if (this.faultsClosed) return;
+
+    const playerRole = this.playerRole;
+    const playerEvents = payload.events.filter((e) => e.role === playerRole);
+    const playerDownAfter = this.player.getIsDown();
+    const playerDownBefore = playerDownAfter && playerEvents.length === 0;
+
+    const state = this.mechanic.getState();
+    const pinkRoles =
+      payload.patch === 1
+        ? state.patch1PinkRoles
+        : payload.patch === 2
+          ? state.patch2PinkRoles
+          : [];
+
+    const { faults, closeRecording } = classifyPlayerFaults(
+      payload,
+      playerRole,
+      pinkRoles,
+      playerDownBefore,
+      playerDownAfter
+    );
+    this.playerFaults.push(...faults);
+    if (closeRecording) this.faultsClosed = true;
+  }
+
   private endGame() {
     this.controlEnabled = false;
     this.movementEnabled = false;
@@ -393,9 +434,17 @@ export class Game {
     this.arena.hideSafeHalfHighlight();
     this.hud.hidePartyList();
 
+    if (this.player.getIsDown()) this.faultsClosed = true;
+
     const stats = this.rhythm.getStats();
     const accuracy = this.rhythm.getAccuracy();
-    showResults(stats, accuracy, this.player.getHp(), !this.player.getIsDown());
+    showResults(
+      stats,
+      accuracy,
+      this.player.getHp(),
+      !this.player.getIsDown(),
+      this.playerFaults
+    );
   }
 
   private animate() {

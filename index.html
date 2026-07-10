@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Beckon Moonlight - Rhythm Raid</title>
   <style>
+    :root {
+      --ff-bg-deep-top: #12125a;
+      --ff-bg-deep-bot: #0a0a3a;
+      --ff-bg-mid: #1a2a8a;
+      --ff-bg-light: #2a3aa0;
+      --ff-border: #c8d0e8;
+      --ff-text: #ffffff;
+      --ff-text-muted: #a8b0c8;
+      --ff-gold: #ffcc33;
+      --ff-gold-dim: #d4a017;
+      --ff-select: #e89020;
+      --ff-fault: #ff8a80;
+      --ff-hp: #3ce05a;
+      --ff-hp-bright: #6ef58a;
+      --ff-panel-shadow: 0 0 0 1px rgba(10, 10, 40, 0.9), inset 0 1px 0 rgba(200, 208, 232, 0.35);
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -12,6 +28,7 @@
       overflow: hidden;
       background: #000;
       font-family: 'Segoe UI', Arial, sans-serif;
+      color: var(--ff-text);
     }
     #gameContainer {
       position: relative;
@@ -22,19 +39,20 @@
       position: absolute;
       top: 20px;
       left: 20px;
-      color: white;
+      color: var(--ff-text);
       z-index: 100;
       font-size: 16px;
-      background: rgba(0, 0, 0, 0.5);
+      background: linear-gradient(to bottom, rgba(18, 18, 90, 0.88), rgba(10, 10, 58, 0.92));
       padding: 12px 16px;
       border-radius: 8px;
-      border: 1px solid #4ecdc4;
+      border: 1px solid var(--ff-border);
+      box-shadow: var(--ff-panel-shadow);
     }
     #ui > div { margin-bottom: 6px; }
     #partyList {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid rgba(78, 205, 196, 0.4);
+      border-top: 1px solid rgba(200, 208, 232, 0.35);
       display: none;
     }
     .party-row {
@@ -48,7 +66,8 @@
     .party-bar-wrap {
       flex: 1;
       height: 10px;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(200, 208, 232, 0.35);
       border-radius: 3px;
       overflow: hidden;
       min-width: 100px;
@@ -56,25 +75,25 @@
     .party-bar-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(to right, #26ae34, #4ecdc4);
-      border-radius: 3px;
+      background: linear-gradient(to bottom, var(--ff-hp-bright), var(--ff-hp));
+      border-radius: 2px;
       transition: width 0.2s ease;
     }
     .party-row.is-player .party-bar-fill {
-      background: linear-gradient(to right, #4ecdc4, #44a08d);
+      background: linear-gradient(to bottom, #8fff9e, #2fd84f);
     }
     .party-role {
       font-size: 13px;
       font-weight: bold;
       min-width: 24px;
-      color: #ddd;
+      color: var(--ff-text-muted);
     }
     .party-row.is-player .party-role {
-      color: #4ecdc4;
+      color: var(--ff-gold);
     }
     .party-hp-text {
       font-size: 10px;
-      color: #aaa;
+      color: var(--ff-text-muted);
       margin-top: 1px;
       padding-left: 2px;
     }
@@ -84,10 +103,10 @@
       left: 50%;
       transform: translate(-50%, -50%);
       font-size: 72px;
-      color: #4ecdc4;
+      color: var(--ff-gold);
       z-index: 150;
       display: none;
-      text-shadow: 0 0 20px #4ecdc4;
+      text-shadow: 0 0 20px var(--ff-gold-dim);
     }
     #rhythmBar {
       position: absolute;
@@ -96,9 +115,10 @@
       transform: translateX(-50%);
       width: 400px;
       height: 100px;
-      background: rgba(0, 0, 0, 0.75);
-      border: 2px solid #fff;
+      background: linear-gradient(to bottom, rgba(18, 18, 90, 0.85), rgba(10, 10, 58, 0.9));
+      border: 2px solid var(--ff-border);
       border-radius: 10px;
+      box-shadow: var(--ff-panel-shadow);
       z-index: 100;
       overflow: hidden;
     }
@@ -111,15 +131,15 @@
       bottom: 20px;
     }
     .beat.active {
-      background: linear-gradient(to top, #4ecdc4, #44a08d);
+      background: linear-gradient(to top, var(--ff-select), var(--ff-gold));
       transform: scale(1.2);
     }
     .hitZone {
       position: absolute;
       width: 40px;
       height: 80px;
-      background: rgba(255, 255, 255, 0.3);
-      border: 2px solid #fff;
+      background: rgba(200, 208, 232, 0.25);
+      border: 2px solid var(--ff-border);
       border-radius: 10px;
       bottom: 10px;
       left: 50%;
@@ -130,26 +150,28 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      color: white;
+      color: var(--ff-text);
       text-align: center;
       z-index: 200;
-      background: rgba(0, 0, 0, 0.9);
-      padding: 30px 40px;
+      background: linear-gradient(to bottom, var(--ff-bg-deep-top), var(--ff-bg-deep-bot));
+      padding: 30px 40px 36px;
       border-radius: 12px;
-      border: 2px solid #4ecdc4;
+      border: 2px solid var(--ff-border);
+      box-shadow: var(--ff-panel-shadow), 0 8px 32px rgba(0, 0, 0, 0.55);
       max-width: 480px;
     }
     #results { display: none; }
-    h2 { color: #4ecdc4; margin-top: 0; }
+    h2 { color: var(--ff-gold); margin-top: 0; }
     select {
       padding: 8px 12px;
       font-size: 14px;
-      border: 2px solid #4ecdc4;
+      border: 1px solid var(--ff-border);
       border-radius: 5px;
-      background: #222;
-      color: white;
+      background: linear-gradient(to bottom, var(--ff-bg-light), var(--ff-bg-mid));
+      color: var(--ff-text);
       margin: 8px 0;
       width: 100%;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 0 rgba(0, 0, 40, 0.4);
     }
     .tilt-row {
       display: flex;
@@ -159,29 +181,32 @@
     }
     .tilt-row input[type="range"] {
       flex: 1;
-      accent-color: #4ecdc4;
+      accent-color: var(--ff-gold);
     }
     #tiltCameraValue {
       min-width: 1.5em;
-      color: #4ecdc4;
+      color: var(--ff-gold);
       font-weight: bold;
     }
     button {
-      background: #4ecdc4;
-      color: #111;
-      border: none;
+      background: linear-gradient(to bottom, var(--ff-bg-light), var(--ff-bg-mid));
+      color: var(--ff-text);
+      border: 1px solid var(--ff-border);
       padding: 12px 24px;
       font-size: 16px;
-      border-radius: 6px;
+      border-radius: 999px;
       cursor: pointer;
-      margin-top: 12px;
+      margin: 12px 0 4px;
       font-weight: bold;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
-    button:hover { background: #44a08d; }
+    button:hover {
+      background: linear-gradient(to bottom, #3a4ab0, var(--ff-bg-light));
+    }
     .controls-hint {
       text-align: left;
       font-size: 13px;
-      color: #aaa;
+      color: var(--ff-text-muted);
       margin: 12px 0;
       line-height: 1.6;
     }
@@ -191,8 +216,23 @@
       margin: 8px 0;
       font-size: 18px;
     }
-    .result-label { color: #aaa; }
-    .result-value { color: #4ecdc4; font-weight: bold; }
+    .result-label { color: var(--ff-text-muted); }
+    .result-value { color: var(--ff-gold); font-weight: bold; }
+    .result-faults {
+      text-align: left;
+      margin: 16px 0 8px;
+    }
+    .result-faults-title {
+      color: var(--ff-text-muted);
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .fault-item {
+      color: var(--ff-fault);
+      font-size: 15px;
+      margin: 4px 0;
+      line-height: 1.4;
+    }
   </style>
 </head>
 <body>
@@ -251,6 +291,10 @@
       <div class="result-row"><span class="result-label">Accuracy</span><span class="result-value" id="resultAccuracy">0%</span></div>
       <div class="result-row"><span class="result-label">Final HP</span><span class="result-value" id="resultHp">0</span></div>
       <div class="result-row"><span class="result-label">Status</span><span class="result-value" id="resultStatus">—</span></div>
+      <div class="result-faults">
+        <div class="result-faults-title">Faults</div>
+        <div id="resultFaults"></div>
+      </div>
       <button id="restartButton">Play Again</button>
     </div>
   </div>

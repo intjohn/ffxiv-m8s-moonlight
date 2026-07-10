@@ -42,7 +42,8 @@ export function showResults(
   rhythmStats: RhythmStats,
   accuracy: number,
   playerHp: number,
-  survived: boolean
+  survived: boolean,
+  faults: string[] = []
 ) {
   const overlay = document.getElementById('results')!;
   overlay.style.display = 'block';
@@ -52,6 +53,22 @@ export function showResults(
   document.getElementById('resultAccuracy')!.textContent = `${accuracy}%`;
   document.getElementById('resultHp')!.textContent = String(playerHp);
   document.getElementById('resultStatus')!.textContent = survived ? 'Survived!' : 'Knocked Down';
+
+  const faultsEl = document.getElementById('resultFaults')!;
+  faultsEl.replaceChildren();
+  if (faults.length === 0) {
+    const none = document.createElement('div');
+    none.className = 'fault-item';
+    none.textContent = 'None';
+    faultsEl.appendChild(none);
+  } else {
+    for (const fault of faults) {
+      const item = document.createElement('div');
+      item.className = 'fault-item';
+      item.textContent = `• ${fault}`;
+      faultsEl.appendChild(item);
+    }
+  }
 
   const restartBtn = document.getElementById('restartButton')!;
   restartBtn.onclick = () => location.reload();

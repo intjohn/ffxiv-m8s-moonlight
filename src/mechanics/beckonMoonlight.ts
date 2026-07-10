@@ -267,9 +267,10 @@ export class BeckonMoonlightMechanic {
     this.state.phase = 'resolvePatch1';
     const events: DamageEvent[] = [];
     events.push(...resolvePinkAoE(this.characters, this.state.patch1PinkRoles));
-    events.push(...resolveStack(this.characters, this.state.patch1StackRole));
+    const stack = resolveStack(this.characters, this.state.patch1StackRole);
+    events.push(...stack.events);
     this.clearPatchMarks(this.state.patch1PinkRoles, this.state.patch1StackRole);
-    this.emit('damageResolved', { patch: 1, events });
+    this.emit('damageResolved', { patch: 1, events, stackInRange: stack.inRangeRoles });
 
     const healTimer = setTimeout(() => {
       applyHeal(this.characters);
@@ -403,9 +404,10 @@ export class BeckonMoonlightMechanic {
     this.state.phase = 'resolvePatch2';
     const events: DamageEvent[] = [];
     events.push(...resolvePinkAoE(this.characters, this.state.patch2PinkRoles));
-    events.push(...resolveStack(this.characters, this.state.patch2StackRole));
+    const stack = resolveStack(this.characters, this.state.patch2StackRole);
+    events.push(...stack.events);
     this.clearPatchMarks(this.state.patch2PinkRoles, this.state.patch2StackRole);
-    this.emit('damageResolved', { patch: 2, events });
+    this.emit('damageResolved', { patch: 2, events, stackInRange: stack.inRangeRoles });
 
     this.state.phase = 'ending';
     const endTimer = setTimeout(() => {

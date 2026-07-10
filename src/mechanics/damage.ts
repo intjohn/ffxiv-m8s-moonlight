@@ -16,6 +16,13 @@ export interface DamageEvent {
   role: string;
   amount: number;
   source: string;
+  fromRole?: string;
+  shareCount?: number;
+}
+
+export interface StackResolveResult {
+  events: DamageEvent[];
+  inRangeRoles: string[];
 }
 
 export function applyDeadZone(characters: Character[]): DamageEvent[] {
@@ -37,12 +44,18 @@ export function resolvePinkAoE(
   for (const marked of characters) {
     if (!markedRoles.includes(marked.getRole())) continue;
     const center = marked.getPosition();
+    const fromRole = marked.getRole();
     for (const c of characters) {
       if (c.getIsDown()) continue;
       const dist = c.getPosition().distanceTo(center);
       if (dist <= PINK_CIRCLE_RADIUS) {
         c.takeDamage(PINK_AOE_DAMAGE);
-        events.push({ role: c.getRole(), amount: PINK_AOE_DAMAGE, source: 'pink' });
+        events.push({
+          role: c.getRole(),
+          amount: PINK_AOE_DAMAGE,
+          source: 'pink',
+          fromRole,
+        });
       }
     }
   }
@@ -52,25 +65,31 @@ export function resolvePinkAoE(
 export function resolveStack(
   characters: Character[],
   stackRole: string | null
-): DamageEvent[] {
-  if (!stackRole) return [];
+): StackResolveResult {
+  if (!stackRole) return { events: [], inRangeRoles: [] };
   const events: DamageEvent[] = [];
   const stackChar = characters.find((c) => c.getRole() === stackRole);
-  if (!stackChar || stackChar.getIsDown()) return events;
+  if (!stackChar || stackChar.getIsDown()) return { events, inRangeRoles: [] };
 
   const center = stackChar.getPosition();
   const inRange = characters.filter((c) => {
     if (c.getIsDown()) return false;
     return c.getPosition().distanceTo(center) <= STACK_CIRCLE_RADIUS;
   });
+  const inRangeRoles = inRange.map((c) => c.getRole());
 
-  if (inRange.length === 0) return events;
+  if (inRange.length === 0) return { events, inRangeRoles };
   const perChar = Math.floor(STACK_TOTAL_DAMAGE / inRange.length);
   for (const c of inRange) {
     c.takeDamage(perChar);
-    events.push({ role: c.getRole(), amount: perChar, source: 'stack' });
+    events.push({
+      role: c.getRole(),
+      amount: perChar,
+      source: 'stack',
+      shareCount: inRange.length,
+    });
   }
-  return events;
+  return { events, inRangeRoles };
 }
 
 export function resolveCleave(
