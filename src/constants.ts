@@ -60,7 +60,7 @@ export const CARDINAL_POSITIONS: Record<Cardinal, { x: number; z: number }> = {
   W: { x: -FIELD_RADIUS * 0.95, z: 0 },
 };
 
-// Default starting positions from marks.png (near boss center)
+// Default starting positions (near boss center)
 export const DEFAULT_ROLE_POSITIONS: Record<PartyRoleName, { x: number; z: number; rotation: number }> = {
   MT: { x: -1.5, z: 0, rotation: Math.PI / 2 },
   ST: { x: 1.5, z: 0, rotation: -Math.PI / 2 },

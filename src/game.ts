@@ -15,6 +15,7 @@ import {
 } from './constants.ts';
 import { KeyboardMouseController, loadRhythmKey } from './controls/keyboardMouseController.ts';
 import { Arena } from './scene/arena.ts';
+import { Environment } from './scene/environment.ts';
 import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
 import { applyDeadZone } from './mechanics/damage.ts';
 import { COUNTDOWN_DURATION } from './mechanics/timing.ts';
@@ -28,6 +29,7 @@ export class Game {
   private camera!: THREE.PerspectiveCamera;
   private renderer!: THREE.WebGLRenderer;
   private arena!: Arena;
+  private environment!: Environment;
   private player!: Character;
   private npcs: Character[] = [];
   private allCharacters: Character[] = [];
@@ -67,7 +69,6 @@ export class Game {
     const container = document.getElementById('gameContainer')!;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x1a1a2e);
 
     this.camera = new THREE.PerspectiveCamera(
       35,
@@ -82,13 +83,14 @@ export class Game {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(this.renderer.domElement);
 
-    const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+    const ambient = new THREE.AmbientLight(0xd4e8ff, 0.9);
     this.scene.add(ambient);
-    const dir = new THREE.DirectionalLight(0xffffff, 1.2);
-    dir.position.set(10, 20, 10);
+    const dir = new THREE.DirectionalLight(0xfff8ee, 1.3);
+    dir.position.set(5, 30, 8);
     dir.castShadow = true;
     this.scene.add(dir);
 
+    this.environment = new Environment(this.scene);
     this.arena = new Arena(this.scene);
     this.mechanic = new BeckonMoonlightMechanic(this.scene);
     this.rhythm = new RhythmSystem('rhythmBar');
@@ -380,6 +382,7 @@ export class Game {
     }
 
     this.arena.updateWaymarks(this.camera);
+    this.environment.update();
     this.renderer.render(this.scene, this.camera);
   }
 }

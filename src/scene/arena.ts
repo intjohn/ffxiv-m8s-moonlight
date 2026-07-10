@@ -5,6 +5,7 @@ import {
   DANGER_ZONE_WIDTH,
   FIELD_RADIUS,
 } from '../constants.ts';
+import { createArenaFloorTexture } from './arenaTexture.ts';
 
 const WAYMARK_DEFS = [
   { label: 'A', color: '#cc2222', x: 0, z: -1, angle: -Math.PI / 2 },
@@ -25,42 +26,53 @@ export class Arena {
 
   constructor(private scene: THREE.Scene) {
     this.createFloor();
-    this.createDangerZone();
+    this.createEdgeGlow();
     this.createWaymarks();
     this.createCenterBoss();
   }
 
   private createFloor() {
-    const loader = new THREE.TextureLoader();
-    loader.load('/marks.png', (texture) => {
-      texture.wrapS = THREE.ClampToEdgeWrapping;
-      texture.wrapT = THREE.ClampToEdgeWrapping;
-      const ground = new THREE.Mesh(
-        new THREE.CircleGeometry(this.fieldRadius, 64),
-        new THREE.MeshLambertMaterial({ map: texture })
-      );
-      ground.rotation.x = -Math.PI / 2;
-      ground.receiveShadow = true;
-      this.scene.add(ground);
-    });
-
-    const fallback = new THREE.Mesh(
-      new THREE.CircleGeometry(this.fieldRadius, 64),
-      new THREE.MeshLambertMaterial({ color: 0x5a4a3a })
+    const texture = createArenaFloorTexture();
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(this.fieldRadius, 96),
+      new THREE.MeshStandardMaterial({
+        map: texture,
+        roughness: 0.82,
+        metalness: 0.08,
+        transparent: true,
+      })
     );
-    fallback.rotation.x = -Math.PI / 2;
-    fallback.receiveShadow = true;
-    this.scene.add(fallback);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    this.scene.add(ground);
   }
 
-  private createDangerZone() {
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(this.dangerZoneRadius, this.fieldRadius, 64),
-      new THREE.MeshLambertMaterial({ color: 0x2266cc, transparent: true, opacity: 0.6 })
+  private createEdgeGlow() {
+    const innerGlow = new THREE.Mesh(
+      new THREE.RingGeometry(this.dangerZoneRadius - 0.05, this.dangerZoneRadius + 0.05, 96),
+      new THREE.MeshBasicMaterial({
+        color: 0x55ddff,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+      })
     );
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = 0.02;
-    this.scene.add(ring);
+    innerGlow.rotation.x = -Math.PI / 2;
+    innerGlow.position.y = 0.03;
+    this.scene.add(innerGlow);
+
+    const outerGlow = new THREE.Mesh(
+      new THREE.RingGeometry(this.fieldRadius - 0.12, this.fieldRadius + 0.02, 96),
+      new THREE.MeshBasicMaterial({
+        color: 0x66eeff,
+        transparent: true,
+        opacity: 0.7,
+        depthWrite: false,
+      })
+    );
+    outerGlow.rotation.x = -Math.PI / 2;
+    outerGlow.position.y = 0.04;
+    this.scene.add(outerGlow);
   }
 
   private createWaymarks() {
