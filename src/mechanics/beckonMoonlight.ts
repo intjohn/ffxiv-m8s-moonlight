@@ -285,7 +285,6 @@ export class BeckonMoonlightMechanic {
 
   private executeCleave(index: number) {
     if (index >= this.state.clones.length) {
-      this.timers.push(setTimeout(() => this.resolvePatch2(), RESOLVE_PATCH2_DELAY));
       return;
     }
 
@@ -309,6 +308,10 @@ export class BeckonMoonlightMechanic {
         (overlay.material as THREE.Material).dispose();
         this.cleaveOverlays = this.cleaveOverlays.filter((o) => o !== overlay);
       }, 400);
+
+      if (index === this.state.clones.length - 1) {
+        this.timers.push(setTimeout(() => this.resolvePatch2(), RESOLVE_PATCH2_DELAY));
+      }
 
       this.state.cleaveIndex = index + 1;
       const nextTimer = setTimeout(() => this.executeCleave(index + 1), CLEAVE_INTERVAL - CLEAVE_DURATION);

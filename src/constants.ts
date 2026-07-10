@@ -22,8 +22,8 @@ export const PINK_AOE_DAMAGE = 7000;
 export const STACK_TOTAL_DAMAGE = 27000;
 export const CLEAVE_DAMAGE = 7000;
 export const POST_PATCH_HEAL = 5000;
-export const PINK_CIRCLE_RADIUS = 3.0;
-export const STACK_CIRCLE_RADIUS = 3.0;
+export const PINK_CIRCLE_RADIUS = 5.0;
+export const STACK_CIRCLE_RADIUS = 5.0;
 
 // Colors
 export const CHARACTER_COLOR_BLUE = 0x135cc4;

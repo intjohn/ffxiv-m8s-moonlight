@@ -4,6 +4,7 @@ import {
   DANGER_ZONE_RADIUS,
   DANGER_ZONE_WIDTH,
   FIELD_RADIUS,
+  PINK_CIRCLE_RADIUS,
 } from '../constants.ts';
 import { createArenaFloorTexture } from './arenaTexture.ts';
 
@@ -155,7 +156,7 @@ export class Arena {
 }
 
 export function createPinkCircleMark(): THREE.Mesh {
-  const geometry = new THREE.RingGeometry(PINK_INNER, PINK_OUTER, 32);
+  const geometry = new THREE.RingGeometry(PINK_CIRCLE_RADIUS - 0.5, PINK_CIRCLE_RADIUS, 32);
   const material = new THREE.MeshBasicMaterial({
     color: 0xff44aa,
     transparent: true,
@@ -167,9 +168,6 @@ export function createPinkCircleMark(): THREE.Mesh {
   mesh.position.y = 0.1;
   return mesh;
 }
-
-const PINK_INNER = 2.5;
-const PINK_OUTER = 3.2;
 
 export function createStackMark(): THREE.Group {
   const group = new THREE.Group();
