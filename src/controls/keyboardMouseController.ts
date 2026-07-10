@@ -133,6 +133,15 @@ export class KeyboardMouseController extends ControllerBase {
       this.onSubRotation(rotation);
     });
 
+    this.canvas.addEventListener(
+      'wheel',
+      (e: WheelEvent) => {
+        e.preventDefault();
+        this._onZoom(e.deltaY);
+      },
+      { passive: false }
+    );
+
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 

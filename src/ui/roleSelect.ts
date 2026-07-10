@@ -1,3 +1,4 @@
+import { loadTiltCamera, saveTiltCamera } from '../camera/tiltCamera.ts';
 import type { PartyRoleName } from '../constants.ts';
 import { ALL_ROLES, PARTY_ROLES } from '../constants.ts';
 import type { RhythmStats } from '../rhythm/rhythmSystem.ts';
@@ -8,6 +9,8 @@ export function showRoleSelect(onStart: (role: PartyRoleName) => void) {
 
   const select = document.getElementById('roleSelect') as HTMLSelectElement;
   const rhythmKeySelect = document.getElementById('rhythmKeySelect') as HTMLSelectElement;
+  const tiltInput = document.getElementById('tiltCameraInput') as HTMLInputElement;
+  const tiltValue = document.getElementById('tiltCameraValue')!;
   const startBtn = document.getElementById('startButton')!;
 
   const lastRole = localStorage.getItem('lastSelectedRole') as PartyRoleName | null;
@@ -18,10 +21,18 @@ export function showRoleSelect(onStart: (role: PartyRoleName) => void) {
   const lastKey = localStorage.getItem('rhythmKey');
   if (lastKey) rhythmKeySelect.value = lastKey;
 
+  const tilt = loadTiltCamera();
+  tiltInput.value = String(tilt);
+  tiltValue.textContent = String(tilt);
+  tiltInput.oninput = () => {
+    tiltValue.textContent = tiltInput.value;
+  };
+
   startBtn.onclick = () => {
     const role = select.value as PartyRoleName;
     localStorage.setItem('lastSelectedRole', role);
     localStorage.setItem('rhythmKey', rhythmKeySelect.value);
+    saveTiltCamera(Number(tiltInput.value));
     overlay.style.display = 'none';
     onStart(role);
   };

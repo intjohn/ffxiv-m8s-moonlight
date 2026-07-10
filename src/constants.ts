@@ -1,7 +1,15 @@
 // Camera
 export const DEFAULT_CAMERA_DISTANCE = 30;
+export const CAMERA_DISTANCE_MIN = 8;
+export const CAMERA_DISTANCE_MAX = 50;
+export const CAMERA_ZOOM_STEP = 1.5;
 export const DEFAULT_CAMERA_VERTICAL_ANGLE = Math.PI / 6;
 export const DEFAULT_CAMERA_HORIZONTAL_ANGLE = 0;
+export const CAMERA_LOOK_AT_Y = 1;
+export const CAMERA_HEIGHT_BIAS = 0;
+export const CAMERA_TILT_MIN = 0;
+export const CAMERA_TILT_MAX = 10;
+export const CAMERA_TILT_UNIT = 0.5;
 
 // Field
 export const FIELD_RADIUS = 14;

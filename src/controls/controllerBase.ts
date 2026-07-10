@@ -6,6 +6,7 @@ export interface ControllerRotation {
 }
 
 export type RotationSubscriber = (rotation: ControllerRotation) => void;
+export type ZoomSubscriber = (deltaY: number) => void;
 
 export class ControllerBase {
   private btnUpPressedSubscribers: BtnSubscriber[] = [];
@@ -30,6 +31,7 @@ export class ControllerBase {
   private btnSubRotateReleasedSubscribers: BtnSubscriber[] = [];
   private mainRotationSubscribers: RotationSubscriber[] = [];
   private subRotationSubscribers: RotationSubscriber[] = [];
+  private zoomSubscribers: ZoomSubscriber[] = [];
 
   constructor() {
     this._onBtnUpPressed = this._onBtnUpPressed.bind(this);
@@ -54,6 +56,7 @@ export class ControllerBase {
     this._onBtnSubRotateReleased = this._onBtnSubRotateReleased.bind(this);
     this._onMainRotation = this._onMainRotation.bind(this);
     this._onSubRotation = this._onSubRotation.bind(this);
+    this._onZoom = this._onZoom.bind(this);
   }
 
   subscribeBtnUpPressed(s: BtnSubscriber) { this.btnUpPressedSubscribers.push(s); }
@@ -78,6 +81,7 @@ export class ControllerBase {
   subscribeBtnSubRotateReleased(s: BtnSubscriber) { this.btnSubRotateReleasedSubscribers.push(s); }
   subscribeMainRotation(s: RotationSubscriber) { this.mainRotationSubscribers.push(s); }
   subscribeSubRotation(s: RotationSubscriber) { this.subRotationSubscribers.push(s); }
+  subscribeZoom(s: ZoomSubscriber) { this.zoomSubscribers.push(s); }
 
   _onBtnUpPressed() { this.btnUpPressedSubscribers.forEach(s => s()); }
   _onBtnUpReleased() { this.btnUpReleasedSubscribers.forEach(s => s()); }
@@ -101,4 +105,5 @@ export class ControllerBase {
   _onBtnSubRotateReleased() { this.btnSubRotateReleasedSubscribers.forEach(s => s()); }
   _onMainRotation(r: ControllerRotation) { this.mainRotationSubscribers.forEach(s => s(r)); }
   _onSubRotation(r: ControllerRotation) { this.subRotationSubscribers.forEach(s => s(r)); }
+  _onZoom(deltaY: number) { this.zoomSubscribers.forEach(s => s(deltaY)); }
 }

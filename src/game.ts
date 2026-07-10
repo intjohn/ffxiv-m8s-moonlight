@@ -1,7 +1,17 @@
 import * as THREE from 'three';
+import {
+  clampCameraDistance,
+  loadCameraDistance,
+  saveCameraDistance,
+} from './camera/cameraDistance.ts';
+import { loadTiltCamera } from './camera/tiltCamera.ts';
 import { Character } from './character/character.ts';
 import {
   ALL_ROLES,
+  CAMERA_HEIGHT_BIAS,
+  CAMERA_LOOK_AT_Y,
+  CAMERA_TILT_UNIT,
+  CAMERA_ZOOM_STEP,
   DEFAULT_CAMERA_DISTANCE,
   DEFAULT_CAMERA_HORIZONTAL_ANGLE,
   DEFAULT_CAMERA_VERTICAL_ANGLE,
@@ -43,6 +53,8 @@ export class Game {
     horizontal: DEFAULT_CAMERA_HORIZONTAL_ANGLE,
     vertical: DEFAULT_CAMERA_VERTICAL_ANGLE,
   };
+  private cameraTilt = 0;
+  private cameraDistance = DEFAULT_CAMERA_DISTANCE;
 
   private isPlaying = false;
   private controlEnabled = false;
@@ -180,6 +192,16 @@ export class Game {
       }
     });
 
+    this.controller.subscribeZoom((deltaY) => {
+      if (!this.isPlaying) return;
+      const direction = Math.sign(deltaY);
+      if (direction === 0) return;
+      this.cameraDistance = clampCameraDistance(
+        this.cameraDistance + direction * CAMERA_ZOOM_STEP
+      );
+      saveCameraDistance(this.cameraDistance);
+    });
+
     this.controller.subscribeBtnAttackPressed(() => {
       if (this.isPlaying && !this.player.getIsDown()) {
         this.rhythm.hitBeat();
@@ -199,6 +221,8 @@ export class Game {
     this.playerRole = role;
     const rhythmKey = (localStorage.getItem('rhythmKey') || 'Space') as 'Space' | 'Digit1' | 'Mouse0';
     this.controller.configureRhythmKey(rhythmKey);
+    this.cameraTilt = loadTiltCamera();
+    this.cameraDistance = loadCameraDistance();
     this.spawnCharacters(role);
     this.isPlaying = true;
     this.controlEnabled = true;
@@ -347,16 +371,18 @@ export class Game {
 
   private updateCamera() {
     const playerPos = this.player.getPosition();
-    const dist = DEFAULT_CAMERA_DISTANCE;
+    const dist = this.cameraDistance;
     const h = this.cameraAngle.horizontal;
     const v = this.cameraAngle.vertical;
+    const tilt = this.cameraTilt * CAMERA_TILT_UNIT;
+    const focusY = CAMERA_LOOK_AT_Y + tilt;
 
     const targetX = playerPos.x + Math.sin(h) * Math.cos(v) * dist;
-    const targetY = Math.sin(v) * dist + 2;
+    const targetY = Math.sin(v) * dist + CAMERA_HEIGHT_BIAS + tilt;
     const targetZ = playerPos.z + Math.cos(h) * Math.cos(v) * dist;
 
     this.camera.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.1);
-    this.camera.lookAt(playerPos.x, 1, playerPos.z);
+    this.camera.lookAt(playerPos.x, focusY, playerPos.z);
   }
 
   private endGame() {

@@ -151,6 +151,21 @@
       margin: 8px 0;
       width: 100%;
     }
+    .tilt-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+    }
+    .tilt-row input[type="range"] {
+      flex: 1;
+      accent-color: #4ecdc4;
+    }
+    #tiltCameraValue {
+      min-width: 1.5em;
+      color: #4ecdc4;
+      font-weight: bold;
+    }
     button {
       background: #4ecdc4;
       color: #111;
@@ -201,7 +216,7 @@
       <p>M8S rhythm raid simulator — dodge mechanics while keeping the beat!</p>
       <div class="controls-hint">
         WASD — Move &nbsp;|&nbsp; Mouse — Camera<br>
-        Q/E — Strafe &nbsp;|&nbsp; Rhythm key — Hit beats
+        Q/E — Strafe &nbsp;|&nbsp; Scroll — Zoom &nbsp;|&nbsp; Rhythm key — Hit beats
       </div>
       <label for="roleSelect"><strong>Select your role:</strong></label>
       <select id="roleSelect">
@@ -220,6 +235,11 @@
         <option value="Digit1">1</option>
         <option value="Mouse0">Left Mouse</option>
       </select>
+      <label for="tiltCameraInput"><strong>Camera tilt:</strong></label>
+      <div class="tilt-row">
+        <input type="range" id="tiltCameraInput" min="0" max="10" step="1" value="0" />
+        <span id="tiltCameraValue">0</span>
+      </div>
       <br>
       <button id="startButton">Start Game</button>
     </div>
