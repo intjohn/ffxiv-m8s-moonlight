@@ -174,7 +174,9 @@ export class Game {
           0.1,
           Math.min(Math.PI / 2.5, this.cameraAngle.vertical + r.y * 0.003)
         );
-        this.player.rotateTo(this.cameraAngle.horizontal - Math.PI);
+        if (!this.player.getIsDown()) {
+          this.player.rotateTo(this.cameraAngle.horizontal - Math.PI);
+        }
       }
     });
 
