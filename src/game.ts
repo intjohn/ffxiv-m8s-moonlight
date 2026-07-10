@@ -383,6 +383,7 @@ export class Game {
 
     this.arena.updateWaymarks(this.camera);
     this.environment.update();
+    this.mechanic.update(performance.now());
     this.renderer.render(this.scene, this.camera);
   }
 }

@@ -169,32 +169,167 @@ export function createPinkCircleMark(): THREE.Mesh {
   return mesh;
 }
 
+const STACK_MARK_COLOR = 0xffcc00;
+const STACK_RING_INNER = 3.4;
+const STACK_RING_OUTER = 3.85;
+const STACK_ARROW_RADIUS = 4.2;
+const STACK_TAIL_OFFSETS = [1.2, 2.4, 3.6];
+const STACK_TAIL_COLORS = [0xffff88, 0xffcc44, 0xff8800];
+const STACK_TAIL_OPACITIES = [0.55, 0.35, 0.2];
+const STACK_TAIL_SCALES = [0.75, 0.55, 0.4];
+
+function createGlowMaterial(color: number, opacity: number): THREE.MeshBasicMaterial {
+  return new THREE.MeshBasicMaterial({
+    color,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+}
+
+function createArrowMesh(
+  color = STACK_MARK_COLOR,
+  opacity = 0.85,
+  scale = 1
+): THREE.Mesh {
+  const arrowShape = new THREE.Shape();
+  arrowShape.moveTo(0, 2.0 * scale);
+  arrowShape.lineTo(-1.0 * scale, 0);
+  arrowShape.lineTo(1.0 * scale, 0);
+  arrowShape.lineTo(0, 2.0 * scale);
+
+  return new THREE.Mesh(
+    new THREE.ShapeGeometry(arrowShape),
+    createGlowMaterial(color, opacity)
+  );
+}
+
+function addGroundArrowWithTails(
+  group: THREE.Group,
+  x: number,
+  z: number,
+  ry: number,
+  materials: THREE.MeshBasicMaterial[],
+  animatedMeshes: THREE.Mesh[]
+): void {
+  const outwardX = x === 0 ? 0 : Math.sign(x);
+  const outwardZ = z === 0 ? 0 : Math.sign(z);
+
+  const head = createArrowMesh(0xffffaa, 0.95);
+  head.rotation.x = -Math.PI / 2;
+  head.rotation.z = ry;
+  head.position.set(x, 0.2, z);
+  group.add(head);
+  materials.push(head.material as THREE.MeshBasicMaterial);
+  animatedMeshes.push(head);
+
+  for (let i = 0; i < STACK_TAIL_OFFSETS.length; i++) {
+    const offset = STACK_TAIL_OFFSETS[i];
+    const tail = createArrowMesh(
+      STACK_TAIL_COLORS[i],
+      STACK_TAIL_OPACITIES[i],
+      STACK_TAIL_SCALES[i]
+    );
+    tail.rotation.x = -Math.PI / 2;
+    tail.rotation.z = ry;
+    tail.position.set(x + outwardX * offset, 0.15 - i * 0.02, z + outwardZ * offset);
+    group.add(tail);
+    materials.push(tail.material as THREE.MeshBasicMaterial);
+    animatedMeshes.push(tail);
+  }
+}
+
 export function createStackMark(): THREE.Group {
   const group = new THREE.Group();
-  const arrowShape = new THREE.Shape();
-  arrowShape.moveTo(0, 0.8);
-  arrowShape.lineTo(-0.4, 0);
-  arrowShape.lineTo(0.4, 0);
-  arrowShape.lineTo(0, 0.8);
+  const materials: THREE.MeshBasicMaterial[] = [];
+  const animatedMeshes: THREE.Mesh[] = [];
+
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(STACK_RING_INNER, STACK_RING_OUTER, 64),
+    createGlowMaterial(0xffffcc, 0.75)
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.12;
+  group.add(ring);
+  materials.push(ring.material as THREE.MeshBasicMaterial);
+  animatedMeshes.push(ring);
 
   const directions = [
-    { x: 0, z: -1.5, ry: 0 },
-    { x: 0, z: 1.5, ry: Math.PI },
-    { x: 1.5, z: 0, ry: Math.PI / 2 },
-    { x: -1.5, z: 0, ry: -Math.PI / 2 },
+    { x: 0, z: -STACK_ARROW_RADIUS, ry: Math.PI },
+    { x: 0, z: STACK_ARROW_RADIUS, ry: 0 },
+    { x: STACK_ARROW_RADIUS, z: 0, ry: Math.PI / 2 },
+    { x: -STACK_ARROW_RADIUS, z: 0, ry: -Math.PI / 2 },
   ];
 
   for (const dir of directions) {
-    const arrow = new THREE.Mesh(
-      new THREE.ShapeGeometry(arrowShape),
-      new THREE.MeshBasicMaterial({ color: 0xffdd00, side: THREE.DoubleSide })
-    );
-    arrow.rotation.x = -Math.PI / 2;
-    arrow.rotation.z = dir.ry;
-    arrow.position.set(dir.x, 0.15, dir.z);
-    group.add(arrow);
+    addGroundArrowWithTails(group, dir.x, dir.z, dir.ry, materials, animatedMeshes);
   }
+
+  const pillarHeight = 4.2;
+  const pillar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.12, pillarHeight, 8),
+    createGlowMaterial(0xffaa33, 0.45)
+  );
+  pillar.position.y = pillarHeight / 2 + 0.2;
+  group.add(pillar);
+  materials.push(pillar.material as THREE.MeshBasicMaterial);
+
+  for (const y of [3.2, 4.6]) {
+    const chevron = createArrowMesh(0xffff88, 0.85, 0.7);
+    chevron.rotation.x = Math.PI;
+    chevron.position.set(0, y, 0);
+    group.add(chevron);
+    materials.push(chevron.material as THREE.MeshBasicMaterial);
+    animatedMeshes.push(chevron);
+  }
+
+  const downArrow = createArrowMesh(0xffffaa, 0.95);
+  downArrow.rotation.x = Math.PI;
+  downArrow.position.set(0, 5.2, 0);
+  group.add(downArrow);
+  materials.push(downArrow.material as THREE.MeshBasicMaterial);
+  animatedMeshes.push(downArrow);
+
+  group.userData.isStackMark = true;
+  group.userData.materials = materials;
+  group.userData.baseOpacities = materials.map((m) => m.opacity);
+  group.userData.animatedMeshes = animatedMeshes;
+  group.userData.baseScales = animatedMeshes.map((m) => m.scale.clone());
+  group.userData.downArrow = downArrow;
+
   return group;
+}
+
+export function updateStackMark(
+  mark: THREE.Group,
+  timeMs: number,
+  parentRotationY: number
+): void {
+  const t = (timeMs % 1000) / 1000;
+  const pulse = 0.5 + 0.5 * Math.sin(t * Math.PI * 2);
+  const opacity = 0.5 + 0.5 * pulse;
+  const scaleFactor = 0.92 + 0.16 * pulse;
+
+  const materials = mark.userData.materials as THREE.MeshBasicMaterial[];
+  const baseOpacities = mark.userData.baseOpacities as number[] | undefined;
+  for (let i = 0; i < materials.length; i++) {
+    const base = baseOpacities?.[i] ?? 1;
+    materials[i].opacity = opacity * base;
+  }
+
+  const animatedMeshes = mark.userData.animatedMeshes as THREE.Mesh[];
+  const baseScales = mark.userData.baseScales as THREE.Vector3[];
+  animatedMeshes.forEach((mesh, i) => {
+    mesh.scale.set(
+      baseScales[i].x * scaleFactor,
+      baseScales[i].y * scaleFactor,
+      baseScales[i].z * scaleFactor
+    );
+  });
+
+  const downArrow = mark.userData.downArrow as THREE.Mesh;
+  downArrow.rotation.y = -parentRotationY;
 }
 
 export { CARDINAL_POSITIONS };

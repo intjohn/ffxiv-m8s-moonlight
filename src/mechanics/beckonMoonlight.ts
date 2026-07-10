@@ -27,7 +27,7 @@ import {
   createCleaveOverlay,
   getCleaveDamagedNormal,
 } from './cleave.ts';
-import { createPinkCircleMark, createStackMark } from '../scene/arena.ts';
+import { createPinkCircleMark, createStackMark, updateStackMark } from '../scene/arena.ts';
 import {
   CLEAVE_DURATION,
   CLEAVE_INTERVAL,
@@ -354,18 +354,26 @@ export class BeckonMoonlightMechanic {
     this.emit('marksAssigned', { patch: 2, pink: this.state.patch2PinkRoles, stack: this.state.patch2StackRole });
   }
 
+  update(timeMs: number) {
+    for (const [key, meshes] of this.markMeshes) {
+      for (const mesh of meshes) {
+        if (!(mesh instanceof THREE.Group) || !mesh.userData.isStackMark) continue;
+        const role = key.startsWith('p2_') ? (key.slice(3) as PartyRoleName) : (key as PartyRoleName);
+        const char = this.characters.find((c) => c.getRole() === role);
+        if (!char) continue;
+        updateStackMark(mesh, timeMs, char.getRotation());
+      }
+    }
+  }
+
   private startMarkBlink(
     pinkRoles: PartyRoleName[],
-    stackRole: PartyRoleName | null,
+    _stackRole: PartyRoleName | null,
     duration: number
   ) {
     const meshes: THREE.Object3D[] = [];
     for (const role of pinkRoles) {
       const m = this.markMeshes.get(role) ?? this.markMeshes.get(`p2_${role}`);
-      if (m) meshes.push(...m);
-    }
-    if (stackRole) {
-      const m = this.markMeshes.get(stackRole) ?? this.markMeshes.get(`p2_${stackRole}`);
       if (m) meshes.push(...m);
     }
 
