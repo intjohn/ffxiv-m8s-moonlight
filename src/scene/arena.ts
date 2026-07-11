@@ -83,19 +83,36 @@ export class Arena {
       canvas.width = 64;
       canvas.height = 64;
       const ctx = canvas.getContext('2d')!;
+      ctx.clearRect(0, 0, 64, 64);
+
       ctx.beginPath();
-      ctx.arc(32, 32, 28, 0, Math.PI * 2);
+      ctx.arc(32, 32, 26, 0, Math.PI * 2);
       ctx.fillStyle = def.color;
       ctx.fill();
-      ctx.fillStyle = def.label === 'B' || def.label === '2' ? '#000' : '#fff';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0a0a20';
+      ctx.stroke();
+
+      const labelColor = def.label === 'B' || def.label === '2' ? '#000' : '#fff';
       ctx.font = 'bold 28px Arial';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0a0a20';
+      ctx.strokeText(def.label, 32, 34);
+      ctx.fillStyle = labelColor;
       ctx.fillText(def.label, 32, 34);
 
       const texture = new THREE.CanvasTexture(canvas);
+      texture.premultiplyAlpha = true;
       const sprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: texture, transparent: true })
+        new THREE.SpriteMaterial({
+          map: texture,
+          transparent: true,
+          depthWrite: false,
+          alphaTest: 0.05,
+        })
       );
       const len = Math.sqrt(def.x * def.x + def.z * def.z);
       sprite.position.set(
@@ -104,6 +121,7 @@ export class Arena {
         (def.z / len) * markRadius
       );
       sprite.scale.set(1.2, 1.2, 1);
+      sprite.renderOrder = 5;
       this.scene.add(sprite);
       this.waymarkSprites.push(sprite);
     }

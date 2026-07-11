@@ -70,19 +70,32 @@ export class Character {
 
   private createLabel() {
     const canvas = document.createElement('canvas');
-    canvas.width = 64;
-    canvas.height = 32;
+    canvas.width = 128;
+    canvas.height = 64;
     const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = 'white';
-    ctx.font = 'bold 20px Arial';
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.font = 'bold 36px Arial';
     ctx.textAlign = 'center';
-    ctx.fillText(this.role, 32, 22);
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#0a0a20';
+    ctx.strokeText(this.role, 64, 34);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(this.role, 64, 34);
 
     const texture = new THREE.CanvasTexture(canvas);
-    const material = new THREE.SpriteMaterial({ map: texture, transparent: true });
+    texture.premultiplyAlpha = true;
+    const material = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthWrite: false,
+      alphaTest: 0.05,
+    });
     this.labelSprite = new THREE.Sprite(material);
     this.labelSprite.position.y = 2.8;
     this.labelSprite.scale.set(1.5, 0.75, 1);
+    this.labelSprite.renderOrder = 10;
     this.group.add(this.labelSprite);
   }
 
@@ -93,11 +106,18 @@ export class Character {
     this.updateHpBarCanvas();
 
     this.hpBarTexture = new THREE.CanvasTexture(this.hpBarCanvas);
-    const material = new THREE.SpriteMaterial({ map: this.hpBarTexture, transparent: true });
+    this.hpBarTexture.premultiplyAlpha = true;
+    const material = new THREE.SpriteMaterial({
+      map: this.hpBarTexture,
+      transparent: true,
+      depthWrite: false,
+      alphaTest: 0.05,
+    });
     this.hpBarSprite = new THREE.Sprite(material);
     this.hpBarSprite.position.y = 3.2;
     this.hpBarSprite.scale.set(1.2, 0.15, 1);
     this.hpBarSprite.visible = false;
+    this.hpBarSprite.renderOrder = 11;
     this.group.add(this.hpBarSprite);
   }
 
@@ -108,18 +128,19 @@ export class Character {
     const h = this.hpBarCanvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
-    ctx.fillRect(0, 0, w, h);
+    // Thin translucent track — avoid a solid dark plate behind the nameplate
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.fillRect(0, 2, w, h - 4);
 
     const fillWidth = (this.hp / MAX_HP) * w;
     if (fillWidth > 0) {
-      ctx.fillStyle = '#26ae34';
-      ctx.fillRect(0, 0, fillWidth, h);
+      ctx.fillStyle = '#3ce05a';
+      ctx.fillRect(0, 1, fillWidth, h - 2);
     }
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
     ctx.lineWidth = 1;
-    ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+    ctx.strokeRect(0.5, 1.5, w - 1, h - 3);
   }
 
   private updateHpVisual() {

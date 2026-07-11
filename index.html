@@ -103,10 +103,27 @@
       left: 50%;
       transform: translate(-50%, -50%);
       font-size: 72px;
-      color: var(--ff-gold);
+      font-weight: bold;
       z-index: 150;
       display: none;
-      text-shadow: 0 0 20px var(--ff-gold-dim);
+      color: #e8c547;
+      background: linear-gradient(
+        to bottom,
+        #fff4c2 0%,
+        #f0d060 18%,
+        #d4a017 45%,
+        #a67c00 70%,
+        #e6c35c 88%,
+        #c9a227 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(-2px -2px 0 #0a0a20)
+              drop-shadow(2px -2px 0 #0a0a20)
+              drop-shadow(-2px 2px 0 #0a0a20)
+              drop-shadow(2px 2px 0 #0a0a20)
+              drop-shadow(0 0 12px rgba(166, 124, 0, 0.55));
     }
     #rhythmBar {
       position: absolute;
