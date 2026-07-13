@@ -25,7 +25,7 @@ export function createCleaveOverlay(
   mesh.rotation.x = -Math.PI / 2;
 
   const angle = Math.atan2(damagedNormal.x, damagedNormal.z);
-  mesh.rotation.z = angle + Math.PI / 2;
+  mesh.rotation.z = angle + Math.PI;
   mesh.position.y = 0.05;
   scene.add(mesh);
   return mesh;

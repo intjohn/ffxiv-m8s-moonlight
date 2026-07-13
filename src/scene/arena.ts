@@ -40,7 +40,6 @@ export class Arena {
         map: texture,
         roughness: 0.82,
         metalness: 0.08,
-        transparent: true,
       })
     );
     ground.rotation.x = -Math.PI / 2;

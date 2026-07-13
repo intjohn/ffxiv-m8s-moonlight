@@ -126,7 +126,7 @@ export class Game {
       }
       if (event === 'safeHalf') {
         const info = data as { safeNormal: THREE.Vector3 };
-        this.arena.showSafeHalfHighlight(info.safeNormal);
+        // this.arena.showSafeHalfHighlight(info.safeNormal);
       }
       if (event === 'damageResolved') {
         this.recordPlayerFaults(data as DamageResolvedPayload);
