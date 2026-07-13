@@ -8,5 +8,7 @@ export const CLEAVE_INTERVAL = 2000;
 export const CLEAVE_DURATION = 500;
 export const CLONE_FADE_DURATION = 500;
 export const RESOLVE_PATCH2_DELAY = 500;
+export const PINK_RESOLVE_FLASH_MS = 350;
+export const STACK_RESOLVE_EXPLOSION_MS = 450;
 export const END_DELAY = 3000;
 export const COUNTDOWN_DURATION = 3000;

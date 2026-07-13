@@ -31,6 +31,10 @@ import {
 } from './cleave.ts';
 import { createPinkCircleMark, createStackMark, updateStackMark } from '../scene/arena.ts';
 import {
+  playPinkResolveFlash,
+  playStackResolveExplosion,
+} from '../scene/aoeResolveVfx.ts';
+import {
   CLEAVE_DURATION,
   CLEAVE_INTERVAL,
   CLEAVE_START_DELAY,
@@ -269,6 +273,7 @@ export class BeckonMoonlightMechanic {
     events.push(...resolvePinkAoE(this.characters, this.state.patch1PinkRoles));
     const stack = resolveStack(this.characters, this.state.patch1StackRole);
     events.push(...stack.events);
+    this.playResolveVfx(this.state.patch1PinkRoles, this.state.patch1StackRole);
     this.clearPatchMarks(this.state.patch1PinkRoles, this.state.patch1StackRole);
     this.emit('damageResolved', { patch: 1, events, stackInRange: stack.inRangeRoles });
 
@@ -406,6 +411,7 @@ export class BeckonMoonlightMechanic {
     events.push(...resolvePinkAoE(this.characters, this.state.patch2PinkRoles));
     const stack = resolveStack(this.characters, this.state.patch2StackRole);
     events.push(...stack.events);
+    this.playResolveVfx(this.state.patch2PinkRoles, this.state.patch2StackRole);
     this.clearPatchMarks(this.state.patch2PinkRoles, this.state.patch2StackRole);
     this.emit('damageResolved', { patch: 2, events, stackInRange: stack.inRangeRoles });
 
@@ -415,6 +421,22 @@ export class BeckonMoonlightMechanic {
       this.emit('phaseChange', 'complete');
     }, END_DELAY);
     this.timers.push(endTimer);
+  }
+
+  private playResolveVfx(pinkRoles: PartyRoleName[], stackRole: PartyRoleName | null) {
+    const pinkPositions: THREE.Vector3[] = [];
+    for (const role of pinkRoles) {
+      const c = this.characters.find((ch) => ch.getRole() === role);
+      if (c) pinkPositions.push(c.getPosition());
+    }
+    playPinkResolveFlash(this.scene, pinkPositions);
+
+    if (stackRole) {
+      const stackChar = this.characters.find((ch) => ch.getRole() === stackRole);
+      if (stackChar) {
+        playStackResolveExplosion(this.scene, stackChar.getPosition());
+      }
+    }
   }
 
   private clearPatchMarks(pinkRoles: PartyRoleName[], stackRole: PartyRoleName | null) {
