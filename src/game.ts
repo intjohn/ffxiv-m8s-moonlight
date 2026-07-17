@@ -454,6 +454,9 @@ export class Game {
     requestAnimationFrame(() => this.animate());
 
     if (this.isPlaying) {
+      const queued = this.skills.tick(performance.now());
+      if (queued !== null) this.skillBar.flash(queued);
+
       this.updatePlayer();
       this.npcAI?.update();
       applyDeadZone(this.npcs);
