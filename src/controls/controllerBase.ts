@@ -21,8 +21,14 @@ export class ControllerBase {
   private btnUpLeftReleasedSubscribers: BtnSubscriber[] = [];
   private btnUpRightPressedSubscribers: BtnSubscriber[] = [];
   private btnUpRightReleasedSubscribers: BtnSubscriber[] = [];
-  private btnAttackPressedSubscribers: BtnSubscriber[] = [];
-  private btnAttackReleasedSubscribers: BtnSubscriber[] = [];
+  private btnSkill1PressedSubscribers: BtnSubscriber[] = [];
+  private btnSkill1ReleasedSubscribers: BtnSubscriber[] = [];
+  private btnSkill2PressedSubscribers: BtnSubscriber[] = [];
+  private btnSkill2ReleasedSubscribers: BtnSubscriber[] = [];
+  private btnSkill3PressedSubscribers: BtnSubscriber[] = [];
+  private btnSkill3ReleasedSubscribers: BtnSubscriber[] = [];
+  private btnSkill4PressedSubscribers: BtnSubscriber[] = [];
+  private btnSkill4ReleasedSubscribers: BtnSubscriber[] = [];
   private btnAutoMovePressedSubscribers: BtnSubscriber[] = [];
   private btnAutoMoveReleasedSubscribers: BtnSubscriber[] = [];
   private btnMainRotatePressedSubscribers: BtnSubscriber[] = [];
@@ -46,8 +52,14 @@ export class ControllerBase {
     this._onBtnUpLeftReleased = this._onBtnUpLeftReleased.bind(this);
     this._onBtnUpRightPressed = this._onBtnUpRightPressed.bind(this);
     this._onBtnUpRightReleased = this._onBtnUpRightReleased.bind(this);
-    this._onBtnAttackPressed = this._onBtnAttackPressed.bind(this);
-    this._onBtnAttackReleased = this._onBtnAttackReleased.bind(this);
+    this._onBtnSkill1Pressed = this._onBtnSkill1Pressed.bind(this);
+    this._onBtnSkill1Released = this._onBtnSkill1Released.bind(this);
+    this._onBtnSkill2Pressed = this._onBtnSkill2Pressed.bind(this);
+    this._onBtnSkill2Released = this._onBtnSkill2Released.bind(this);
+    this._onBtnSkill3Pressed = this._onBtnSkill3Pressed.bind(this);
+    this._onBtnSkill3Released = this._onBtnSkill3Released.bind(this);
+    this._onBtnSkill4Pressed = this._onBtnSkill4Pressed.bind(this);
+    this._onBtnSkill4Released = this._onBtnSkill4Released.bind(this);
     this._onBtnAutoMovePressed = this._onBtnAutoMovePressed.bind(this);
     this._onBtnAutoMoveReleased = this._onBtnAutoMoveReleased.bind(this);
     this._onBtnMainRotatePressed = this._onBtnMainRotatePressed.bind(this);
@@ -71,8 +83,14 @@ export class ControllerBase {
   subscribeBtnUpLeftReleased(s: BtnSubscriber) { this.btnUpLeftReleasedSubscribers.push(s); }
   subscribeBtnUpRightPressed(s: BtnSubscriber) { this.btnUpRightPressedSubscribers.push(s); }
   subscribeBtnUpRightReleased(s: BtnSubscriber) { this.btnUpRightReleasedSubscribers.push(s); }
-  subscribeBtnAttackPressed(s: BtnSubscriber) { this.btnAttackPressedSubscribers.push(s); }
-  subscribeBtnAttackReleased(s: BtnSubscriber) { this.btnAttackReleasedSubscribers.push(s); }
+  subscribeBtnSkill1Pressed(s: BtnSubscriber) { this.btnSkill1PressedSubscribers.push(s); }
+  subscribeBtnSkill1Released(s: BtnSubscriber) { this.btnSkill1ReleasedSubscribers.push(s); }
+  subscribeBtnSkill2Pressed(s: BtnSubscriber) { this.btnSkill2PressedSubscribers.push(s); }
+  subscribeBtnSkill2Released(s: BtnSubscriber) { this.btnSkill2ReleasedSubscribers.push(s); }
+  subscribeBtnSkill3Pressed(s: BtnSubscriber) { this.btnSkill3PressedSubscribers.push(s); }
+  subscribeBtnSkill3Released(s: BtnSubscriber) { this.btnSkill3ReleasedSubscribers.push(s); }
+  subscribeBtnSkill4Pressed(s: BtnSubscriber) { this.btnSkill4PressedSubscribers.push(s); }
+  subscribeBtnSkill4Released(s: BtnSubscriber) { this.btnSkill4ReleasedSubscribers.push(s); }
   subscribeBtnAutoMovePressed(s: BtnSubscriber) { this.btnAutoMovePressedSubscribers.push(s); }
   subscribeBtnAutoMoveReleased(s: BtnSubscriber) { this.btnAutoMoveReleasedSubscribers.push(s); }
   subscribeBtnMainRotatePressed(s: BtnSubscriber) { this.btnMainRotatePressedSubscribers.push(s); }
@@ -95,8 +113,14 @@ export class ControllerBase {
   _onBtnUpLeftReleased() { this.btnUpLeftReleasedSubscribers.forEach(s => s()); }
   _onBtnUpRightPressed() { this.btnUpRightPressedSubscribers.forEach(s => s()); }
   _onBtnUpRightReleased() { this.btnUpRightReleasedSubscribers.forEach(s => s()); }
-  _onBtnAttackPressed() { this.btnAttackPressedSubscribers.forEach(s => s()); }
-  _onBtnAttackReleased() { this.btnAttackReleasedSubscribers.forEach(s => s()); }
+  _onBtnSkill1Pressed() { this.btnSkill1PressedSubscribers.forEach(s => s()); }
+  _onBtnSkill1Released() { this.btnSkill1ReleasedSubscribers.forEach(s => s()); }
+  _onBtnSkill2Pressed() { this.btnSkill2PressedSubscribers.forEach(s => s()); }
+  _onBtnSkill2Released() { this.btnSkill2ReleasedSubscribers.forEach(s => s()); }
+  _onBtnSkill3Pressed() { this.btnSkill3PressedSubscribers.forEach(s => s()); }
+  _onBtnSkill3Released() { this.btnSkill3ReleasedSubscribers.forEach(s => s()); }
+  _onBtnSkill4Pressed() { this.btnSkill4PressedSubscribers.forEach(s => s()); }
+  _onBtnSkill4Released() { this.btnSkill4ReleasedSubscribers.forEach(s => s()); }
   _onBtnAutoMovePressed() { this.btnAutoMovePressedSubscribers.forEach(s => s()); }
   _onBtnAutoMoveReleased() { this.btnAutoMoveReleasedSubscribers.forEach(s => s()); }
   _onBtnMainRotatePressed() { this.btnMainRotatePressedSubscribers.forEach(s => s()); }

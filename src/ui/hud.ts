@@ -1,5 +1,5 @@
 import { ALL_ROLES, MAX_HP, type PartyRoleName } from '../constants.ts';
-import type { RhythmStats } from '../rhythm/rhythmSystem.ts';
+import type { SkillStats } from '../skills/skillSystem.ts';
 
 interface PartyRowElements {
   row: HTMLDivElement;
@@ -9,7 +9,6 @@ interface PartyRowElements {
 
 export class Hud {
   private scoreEl = document.getElementById('score')!;
-  private comboEl = document.getElementById('combo')!;
   private healthEl = document.getElementById('health')!;
   private phaseEl = document.getElementById('phase')!;
   private countdownEl = document.getElementById('countdown')!;
@@ -18,9 +17,8 @@ export class Hud {
   private partyRows = new Map<PartyRoleName, PartyRowElements>();
   private partyListInitialized = false;
 
-  updateRhythm(stats: RhythmStats) {
+  updateSkills(stats: SkillStats) {
     this.scoreEl.textContent = `Score: ${stats.score}`;
-    this.comboEl.textContent = `Combo: ${stats.combo}`;
   }
 
   updateHealth(hp: number, role: string) {

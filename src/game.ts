@@ -23,7 +23,7 @@ import {
   PC_ROTATE_SPEED,
   type PartyRoleName,
 } from './constants.ts';
-import { KeyboardMouseController, loadRhythmKey } from './controls/keyboardMouseController.ts';
+import { KeyboardMouseController, loadSkillKeys, type SkillKeyBinds } from './controls/keyboardMouseController.ts';
 import { Arena } from './scene/arena.ts';
 import { Environment } from './scene/environment.ts';
 import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
@@ -34,8 +34,9 @@ import {
 } from './mechanics/faults.ts';
 import { COUNTDOWN_DURATION } from './mechanics/timing.ts';
 import { NpcStrategyAI } from './ai/npcStrategy.ts';
-import { RhythmSystem } from './rhythm/rhythmSystem.ts';
+import { SkillSystem, type SkillId } from './skills/skillSystem.ts';
 import { Hud } from './ui/hud.ts';
+import { SkillBar } from './ui/skillBar.ts';
 import { showRoleSelect, showResults } from './ui/roleSelect.ts';
 
 export class Game {
@@ -50,7 +51,8 @@ export class Game {
   private controller!: KeyboardMouseController;
   private mechanic!: BeckonMoonlightMechanic;
   private npcAI!: NpcStrategyAI;
-  private rhythm!: RhythmSystem;
+  private skills!: SkillSystem;
+  private skillBar!: SkillBar;
   private hud = new Hud();
 
   private cameraAngle = {
@@ -80,7 +82,7 @@ export class Game {
 
   constructor() {
     this.initThree();
-    showRoleSelect((role) => this.startGame(role));
+    showRoleSelect((role, skillKeys) => this.startGame(role, skillKeys));
     this.animate();
   }
 
@@ -112,12 +114,16 @@ export class Game {
     this.environment = new Environment(this.scene);
     this.arena = new Arena(this.scene);
     this.mechanic = new BeckonMoonlightMechanic(this.scene);
-    this.rhythm = new RhythmSystem('rhythmBar');
+    this.skills = new SkillSystem();
+    this.skillBar = new SkillBar('skillBar');
+    this.skillBar.setKeyLabels(loadSkillKeys());
 
     this.controller = new KeyboardMouseController(this.renderer.domElement);
     this.setupControls();
 
-    this.rhythm.onStatsUpdate((stats) => this.hud.updateRhythm(stats));
+    this.skills.onStatsUpdate((stats) => this.hud.updateSkills(stats));
+    this.skillBar.onSkillClick((skill) => this.tryExecuteSkill(skill));
+    this.skillBar.attach(this.skills);
 
     this.mechanic.onEvent((event, data) => {
       if (event === 'phaseChange') {
@@ -213,27 +219,26 @@ export class Game {
       saveCameraDistance(this.cameraDistance);
     });
 
-    this.controller.subscribeBtnAttackPressed(() => {
-      if (this.isPlaying && !this.player.getIsDown()) {
-        this.rhythm.hitBeat();
-      }
-    });
-
-    const rhythmKey = loadRhythmKey();
-    this.controller.configureRhythmKey(rhythmKey);
-    this.controller.setRhythmMouseEnabled(true, () => {
-      if (this.isPlaying && !this.player.getIsDown() && loadRhythmKey() === 'Mouse0') {
-        this.rhythm.hitBeat();
-      }
-    });
+    const trySkill = (skill: SkillId) => this.tryExecuteSkill(skill);
+    this.controller.subscribeBtnSkill1Pressed(() => trySkill(1));
+    this.controller.subscribeBtnSkill2Pressed(() => trySkill(2));
+    this.controller.subscribeBtnSkill3Pressed(() => trySkill(3));
+    this.controller.subscribeBtnSkill4Pressed(() => trySkill(4));
   }
 
-  private startGame(role: PartyRoleName) {
+  private tryExecuteSkill(skill: SkillId) {
+    if (!this.isPlaying || this.player.getIsDown()) return;
+    if (this.skills.executeSkill(skill)) {
+      this.skillBar.flash(skill);
+    }
+  }
+
+  private startGame(role: PartyRoleName, skillKeys: SkillKeyBinds) {
     this.playerRole = role;
     this.playerFaults = [];
     this.faultsClosed = false;
-    const rhythmKey = (localStorage.getItem('rhythmKey') || 'Space') as 'Space' | 'Digit1' | 'Mouse0';
-    this.controller.configureRhythmKey(rhythmKey);
+    this.controller.configureSkillKeys(skillKeys);
+    this.skillBar.setKeyLabels(skillKeys);
     this.cameraTilt = loadTiltCamera();
     this.cameraDistance = loadCameraDistance();
     this.spawnCharacters(role);
@@ -293,7 +298,7 @@ export class Game {
         clearInterval(interval);
         this.hud.hideCountdown();
         this.movementEnabled = true;
-        this.rhythm.start();
+        this.skills.start();
         this.mechanic.start();
       }
     }, 1000);
@@ -366,7 +371,7 @@ export class Game {
 
     applyDeadZone([this.player]);
     if (this.player.getIsDown()) {
-      this.rhythm.setEnabled(false);
+      this.skills.setEnabled(false);
       this.faultsClosed = true;
     }
   }
@@ -379,7 +384,7 @@ export class Game {
     this.hud.updatePartyHealth(hpByRole, this.playerRole);
     this.hud.updateHealth(this.player.getHp(), this.playerRole);
     if (this.player.getIsDown()) {
-      this.rhythm.setEnabled(false);
+      this.skills.setEnabled(false);
     }
   }
 
@@ -430,17 +435,15 @@ export class Game {
     this.controlEnabled = false;
     this.movementEnabled = false;
     this.isPlaying = false;
-    this.rhythm.stop();
+    this.skills.stop();
     this.arena.hideSafeHalfHighlight();
     this.hud.hidePartyList();
 
     if (this.player.getIsDown()) this.faultsClosed = true;
 
-    const stats = this.rhythm.getStats();
-    const accuracy = this.rhythm.getAccuracy();
+    const stats = this.skills.getStats();
     showResults(
       stats,
-      accuracy,
       this.player.getHp(),
       !this.player.getIsDown(),
       this.playerFaults

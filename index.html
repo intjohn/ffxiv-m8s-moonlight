@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Beckon Moonlight - Rhythm Raid</title>
+  <title>Beckon Moonlight - Skill Raid</title>
   <style>
     :root {
       --ff-bg-deep-top: #12125a;
@@ -125,42 +125,149 @@
               drop-shadow(2px 2px 0 #0a0a20)
               drop-shadow(0 0 12px rgba(166, 124, 0, 0.55));
     }
-    #rhythmBar {
+    #skillBar {
       position: absolute;
-      bottom: 40px;
+      bottom: 36px;
       left: 50%;
       transform: translateX(-50%);
-      width: 400px;
-      height: 100px;
-      background: linear-gradient(to bottom, rgba(18, 18, 90, 0.85), rgba(10, 10, 58, 0.9));
-      border: 2px solid var(--ff-border);
-      border-radius: 10px;
-      box-shadow: var(--ff-panel-shadow);
+      display: flex;
+      gap: 5px;
       z-index: 100;
-      overflow: hidden;
+      pointer-events: auto;
     }
-    .beat {
-      position: absolute;
-      width: 20px;
-      height: 60px;
-      background: linear-gradient(to top, #ff6b6b, #ff8e8e);
+    .skill-btn {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      padding: 0;
+      margin: 0;
+      border: none;
       border-radius: 10px;
-      bottom: 20px;
+      cursor: pointer;
+      background:
+        linear-gradient(145deg, #6a6e78 0%, #3a3e48 40%, #1e2228 100%);
+      box-shadow:
+        0 4px 5px rgba(0, 0, 0, 0.55);
+      transition: transform 0.08s ease, filter 0.08s ease;
     }
-    .beat.active {
-      background: linear-gradient(to top, var(--ff-select), var(--ff-gold));
-      transform: scale(1.2);
-    }
-    .hitZone {
+    .skill-face {
       position: absolute;
-      width: 40px;
-      height: 80px;
-      background: rgba(200, 208, 232, 0.25);
-      border: 2px solid var(--ff-border);
-      border-radius: 10px;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
+      inset: 2px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #5270a5 0%, #334a6c 100%);
+      box-shadow: inset 0 1px 0 #ffffffc1;
+      z-index: 1;
+    }
+    .skill-key {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ff-text);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      user-select: none;
+      pointer-events: none;
+    }
+    .skill-gcd {
+      position: absolute;
+      inset: 1px;
+      border-radius: 8px;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent calc((1 - var(--gcd-progress, 0)) * 360deg),
+        rgba(8, 10, 16, 0.72) calc((1 - var(--gcd-progress, 0)) * 360deg)
+      );
+    }
+    .skill-gcd.is-active {
+      opacity: 1;
+    }
+    .animated-border {
+      width: calc(100% + 4px);
+      height: calc(100% + 4px);
+      position: absolute;
+      inset: -2px -2px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .border-outer {
+      width: calc(100% - 4px);
+      height: calc(100% - 4px);
+      x: 2px;
+      y: 2px;
+      stroke: #ed632c;
+      stroke-width: 4px;
+      stroke-dasharray: 8 4;
+      animation: dash-crawl-outer .4s linear infinite;
+    }
+    .border-inner {
+      width: calc(100% - 4px);
+      height: calc(100% - 4px);
+      x: 2px;
+      y: 2px;
+      stroke: #edcd2c;
+      stroke-width: 2px;
+      stroke-dasharray: 6 6;
+      animation: dash-crawl-inner .4s linear infinite;
+    }
+    @keyframes dash-crawl-outer {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 25;
+      }
+    }
+    @keyframes dash-crawl-inner {
+      from {
+        stroke-dashoffset: 0;
+      }
+      to {
+        stroke-dashoffset: 24;
+      }
+    }
+    .skill-btn.is-pressed,
+    .skill-btn:active {
+      transform: scale(0.94);
+      filter: brightness(0.88);
+    }
+    .skill-binds {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0 4px;
+      text-align: left;
+    }
+    .skill-bind-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .skill-bind-row label {
+      min-width: 52px;
+      font-size: 13px;
+      color: var(--ff-text-muted);
+    }
+    .skill-bind-btn {
+      flex: 1;
+      padding: 8px 10px;
+      margin: 0;
+      font-size: 13px;
+      border-radius: 6px;
+      border: 1px solid var(--ff-border);
+      background: linear-gradient(to bottom, var(--ff-bg-light), var(--ff-bg-mid));
+      color: var(--ff-gold);
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .skill-bind-btn.is-listening {
+      color: var(--ff-select);
+      outline: 2px solid var(--ff-gold);
     }
     #instructions, #results {
       position: absolute;
@@ -256,7 +363,6 @@
   <div id="gameContainer">
     <div id="ui">
       <div id="score">Score: 0</div>
-      <div id="combo">Combo: 0</div>
       <div id="health">HP: 10000</div>
       <div id="phase">Phase: —</div>
       <div id="partyList"></div>
@@ -264,16 +370,14 @@
 
     <div id="countdown"></div>
 
-    <div id="rhythmBar">
-      <div class="hitZone"></div>
-    </div>
+    <div id="skillBar"></div>
 
     <div id="instructions">
       <h2>M8S「幻狼招來」模擬器</h2>
-      <p>閃躲的同時也要跟上節奏！</p>
+      <p>閃躲的同時打出技能連段！</p>
       <div class="controls-hint">
         WASD — Move &nbsp;|&nbsp; Mouse — Camera<br>
-        Q/E — Strafe &nbsp;|&nbsp; Scroll — Zoom &nbsp;|&nbsp; Rhythm key — Hit beats
+        Q/E — Strafe &nbsp;|&nbsp; Scroll — Zoom &nbsp;|&nbsp; 1–4 / Click — Skills (2.5s GCD)
       </div>
       <label for="roleSelect"><strong>Select your role:</strong></label>
       <select id="roleSelect">
@@ -286,12 +390,25 @@
         <option value="D3">D3 (DPS 3)</option>
         <option value="D4">D4 (DPS 4)</option>
       </select>
-      <label for="rhythmKeySelect"><strong>Rhythm key:</strong></label>
-      <select id="rhythmKeySelect">
-        <option value="Space">SPACE</option>
-        <option value="Digit1">1</option>
-        <option value="Mouse0">Left Mouse</option>
-      </select>
+      <strong>Skill keys:</strong>
+      <div class="skill-binds" id="skillBinds">
+        <div class="skill-bind-row">
+          <label>Skill 1</label>
+          <button type="button" class="skill-bind-btn" data-slot="skill1">1</button>
+        </div>
+        <div class="skill-bind-row">
+          <label>Skill 2</label>
+          <button type="button" class="skill-bind-btn" data-slot="skill2">2</button>
+        </div>
+        <div class="skill-bind-row">
+          <label>Skill 3</label>
+          <button type="button" class="skill-bind-btn" data-slot="skill3">3</button>
+        </div>
+        <div class="skill-bind-row">
+          <label>Skill 4</label>
+          <button type="button" class="skill-bind-btn" data-slot="skill4">4</button>
+        </div>
+      </div>
       <label for="tiltCameraInput"><strong>Camera tilt:</strong></label>
       <div class="tilt-row">
         <input type="range" id="tiltCameraInput" min="0" max="10" step="1" value="0" />
@@ -303,9 +420,8 @@
 
     <div id="results">
       <h2>Results</h2>
-      <div class="result-row"><span class="result-label">Rhythm Score</span><span class="result-value" id="resultScore">0</span></div>
-      <div class="result-row"><span class="result-label">Max Combo</span><span class="result-value" id="resultCombo">0</span></div>
-      <div class="result-row"><span class="result-label">Accuracy</span><span class="result-value" id="resultAccuracy">0%</span></div>
+      <div class="result-row"><span class="result-label">Score</span><span class="result-value" id="resultScore">0</span></div>
+      <div class="result-row"><span class="result-label">GCDs Landed</span><span class="result-value" id="resultSkillsUsed">0</span></div>
       <div class="result-row"><span class="result-label">Final HP</span><span class="result-value" id="resultHp">0</span></div>
       <div class="result-row"><span class="result-label">Status</span><span class="result-value" id="resultStatus">—</span></div>
       <div class="result-faults">
