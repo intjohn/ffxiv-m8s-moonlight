@@ -459,6 +459,9 @@ export class Game {
 
       this.updatePlayer();
       this.npcAI?.update();
+      for (const char of this.allCharacters) {
+        char.updateAnimation();
+      }
       applyDeadZone(this.npcs);
       this.updatePartyHud();
       this.updateCamera();

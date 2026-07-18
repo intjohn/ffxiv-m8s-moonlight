@@ -6,6 +6,7 @@ import {
   FIELD_RADIUS,
   PINK_CIRCLE_RADIUS,
 } from '../constants.ts';
+import { createBossCloneMesh } from '../mechanics/bossCloneMesh.ts';
 import { createArenaFloorTexture } from './arenaTexture.ts';
 
 const WAYMARK_DEFS = [
@@ -127,14 +128,7 @@ export class Arena {
   }
 
   private createCenterBoss() {
-    const boss = new THREE.Group();
-    const emblem = new THREE.Mesh(
-      new THREE.ConeGeometry(1.5, 2, 4),
-      new THREE.MeshLambertMaterial({ color: 0xccaa22 })
-    );
-    emblem.position.y = 1;
-    emblem.rotation.y = Math.PI / 4;
-    boss.add(emblem);
+    const boss = createBossCloneMesh('right');
     this.scene.add(boss);
   }
 

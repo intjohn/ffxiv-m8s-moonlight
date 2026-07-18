@@ -12,10 +12,26 @@ export interface CharacterPosition {
   z: number;
 }
 
+const LEG_SWING_MAX_AMP = 0.45;
+const LEG_PHASE_PER_MOVE = 18;
+const LEG_TURN_TO_MOVE = 0.8;
+const LEG_MOTION_EPS = 1e-4;
+const LEG_TELEPORT_EPS = 0.5;
+const LEG_AMP_LERP = 0.18;
+
+function shortestAngleDelta(from: number, to: number): number {
+  let d = to - from;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+
 export class Character {
   private group: THREE.Group;
   private bodyGroup: THREE.Group;
   private groundGroup: THREE.Group;
+  private leftLegPivot: THREE.Group;
+  private rightLegPivot: THREE.Group;
   private role: PartyRoleName;
   private hp: number;
   private isDown: boolean;
@@ -24,11 +40,19 @@ export class Character {
   private hpBarSprite: THREE.Sprite | null = null;
   private hpBarCanvas: HTMLCanvasElement | null = null;
   private hpBarTexture: THREE.CanvasTexture | null = null;
+  private prevX = 0;
+  private prevZ = 0;
+  private prevYaw = 0;
+  private walkPhase = 0;
+  private swingAmp = 0;
+  private animInitialized = false;
 
   constructor(role: PartyRoleName, initialPosition: CharacterPosition) {
     this.group = new THREE.Group();
     this.bodyGroup = new THREE.Group();
     this.groundGroup = new THREE.Group();
+    this.leftLegPivot = new THREE.Group();
+    this.rightLegPivot = new THREE.Group();
     this.group.add(this.bodyGroup);
     this.group.add(this.groundGroup);
     this.role = role;
@@ -57,15 +81,85 @@ export class Character {
     this.bodyGroup.add(head);
 
     const legMat = new THREE.MeshLambertMaterial({ color });
-    for (const x of [-0.35, 0.35]) {
+    const pivots = [
+      { pivot: this.leftLegPivot, x: -0.35 },
+      { pivot: this.rightLegPivot, x: 0.35 },
+    ];
+    for (const { pivot, x } of pivots) {
+      pivot.position.set(x, 0.5, 0);
       const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 6), legMat);
-      leg.position.set(x, 0.25, 0);
+      leg.position.y = -0.25;
       leg.castShadow = true;
-      this.bodyGroup.add(leg);
+      pivot.add(leg);
+      this.bodyGroup.add(pivot);
     }
 
     const { x, y, z } = position;
     this.group.position.set(x, y, z);
+  }
+
+  private resetLocomotionPose() {
+    this.prevX = this.group.position.x;
+    this.prevZ = this.group.position.z;
+    this.prevYaw = this.group.rotation.y;
+    this.walkPhase = 0;
+    this.swingAmp = 0;
+    this.leftLegPivot.rotation.x = 0;
+    this.rightLegPivot.rotation.x = 0;
+    this.animInitialized = true;
+  }
+
+  updateAnimation() {
+    if (this.isDown) {
+      this.leftLegPivot.rotation.x = 0;
+      this.rightLegPivot.rotation.x = 0;
+      this.swingAmp = 0;
+      this.prevX = this.group.position.x;
+      this.prevZ = this.group.position.z;
+      this.prevYaw = this.group.rotation.y;
+      return;
+    }
+
+    if (!this.animInitialized) {
+      this.resetLocomotionPose();
+      return;
+    }
+
+    const x = this.group.position.x;
+    const z = this.group.position.z;
+    const yaw = this.group.rotation.y;
+    const dx = x - this.prevX;
+    const dz = z - this.prevZ;
+    const moveSpeed = Math.hypot(dx, dz);
+    const turnSpeed = Math.abs(shortestAngleDelta(this.prevYaw, yaw));
+
+    this.prevX = x;
+    this.prevZ = z;
+    this.prevYaw = yaw;
+
+    if (moveSpeed > LEG_TELEPORT_EPS) {
+      this.resetLocomotionPose();
+      return;
+    }
+
+    const activity = moveSpeed + turnSpeed * LEG_TURN_TO_MOVE;
+    const active = activity > LEG_MOTION_EPS;
+    const targetAmp = active ? LEG_SWING_MAX_AMP : 0;
+    this.swingAmp += (targetAmp - this.swingAmp) * LEG_AMP_LERP;
+
+    if (active) {
+      this.walkPhase += LEG_PHASE_PER_MOVE;
+    }
+
+    if (this.swingAmp < 0.001) {
+      this.swingAmp = 0;
+      this.leftLegPivot.rotation.x = 0;
+      this.rightLegPivot.rotation.x = 0;
+      return;
+    }
+
+    this.leftLegPivot.rotation.x = Math.sin(this.walkPhase) * this.swingAmp;
+    this.rightLegPivot.rotation.x = Math.sin(this.walkPhase + Math.PI) * this.swingAmp;
   }
 
   private createLabel() {
@@ -217,6 +311,7 @@ export class Character {
     if (rotation !== undefined) {
       this.group.rotation.y = rotation;
     }
+    this.resetLocomotionPose();
   }
 
   move(forward: number, right: number) {
@@ -275,6 +370,7 @@ export class Character {
     this.group.position.y = 0.3;
     if (this.labelSprite) this.labelSprite.position.y = 1.2;
     if (this.hpBarSprite) this.hpBarSprite.position.y = 1.5;
+    this.resetLocomotionPose();
   }
 
   isInDangerZone(dangerRadius: number): boolean {
