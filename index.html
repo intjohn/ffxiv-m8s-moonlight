@@ -35,6 +35,18 @@
       width: 100vw;
       height: 100vh;
     }
+    #menuBlur {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: auto;
+    }
+    #menuBlur.is-hidden {
+      display: none;
+    }
     #ui {
       position: absolute;
       top: 20px;
@@ -485,6 +497,7 @@
 </head>
 <body>
   <div id="gameContainer">
+    <div id="menuBlur" aria-hidden="true"></div>
     <div id="ui">
       <div id="score">Score: 0</div>
       <div id="health">HP: 10000</div>

@@ -15,7 +15,9 @@ import { initCreditsFooter, setCreditsFooterAllowed } from './creditsFooter.ts';
 
 export function showRoleSelect(onStart: (role: PartyRoleName, skillKeys: SkillKeyBinds) => void) {
   const overlay = document.getElementById('instructions')!;
+  const menuBlur = document.getElementById('menuBlur')!;
   overlay.style.display = 'block';
+  menuBlur.classList.remove('is-hidden');
   initCreditsFooter();
   setCreditsFooterAllowed(true);
 
@@ -96,6 +98,7 @@ export function showRoleSelect(onStart: (role: PartyRoleName, skillKeys: SkillKe
     saveSkillKeys(skillKeys);
     saveTiltCamera(Number(tiltInput.value));
     overlay.style.display = 'none';
+    menuBlur.classList.add('is-hidden');
     setCreditsFooterAllowed(false);
     playBgm();
     onStart(role, skillKeys);
