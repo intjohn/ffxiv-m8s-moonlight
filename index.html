@@ -357,6 +357,130 @@
       margin: 4px 0;
       line-height: 1.4;
     }
+    .credits-footer {
+      --credits-bar-h: 32px;
+      --credits-tab-slant: 14px;
+      --credits-line: var(--ff-border);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 210;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      pointer-events: none;
+      background: transparent;
+      transform: translateY(calc(100% - var(--credits-bar-h)));
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .credits-footer[aria-expanded="true"] {
+      transform: translateY(0);
+    }
+    .credits-footer.is-hidden {
+      display: none;
+    }
+    .credits-bar {
+      display: flex;
+      align-items: flex-end;
+      height: var(--credits-bar-h);
+      min-height: var(--credits-bar-h);
+      flex-shrink: 0;
+      pointer-events: none;
+      background: transparent;
+    }
+    .credits-edge-line {
+      height: 1px;
+      background: var(--credits-line);
+      margin-bottom: 0;
+      pointer-events: none;
+    }
+    .credits-edge-line--left {
+      flex: 1;
+      min-width: 0;
+    }
+    .credits-edge-line--right {
+      flex: 0 0 28px;
+      width: 28px;
+    }
+    .credits-toggle {
+      position: relative;
+      pointer-events: auto;
+      margin: 0;
+      padding: 0 26px;
+      height: var(--credits-bar-h);
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ff-text);
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: none;
+      z-index: 1;
+      isolation: isolate;
+    }
+    .credits-toggle::before,
+    .credits-toggle::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(
+        var(--credits-tab-slant) 0,
+        calc(100% - var(--credits-tab-slant)) 0,
+        100% 100%,
+        0 100%
+      );
+    }
+    /* Outline stroke: open at the bottom so it joins the panel with no light seam */
+    .credits-toggle::before {
+      inset: 0 0 1px 0;
+      background: var(--credits-line);
+      z-index: -2;
+    }
+    .credits-toggle::after {
+      inset: 1.5px 1.5px 0;
+      background: #0a0a3a;
+      clip-path: polygon(
+        calc(var(--credits-tab-slant) - 0.5px) 0,
+        calc(100% - var(--credits-tab-slant) + 0.5px) 0,
+        100% 100%,
+        0 100%
+      );
+      z-index: -1;
+    }
+    .credits-footer[aria-expanded="true"] .credits-toggle::after {
+      background: var(--ff-bg-deep-top);
+      bottom: -1px;
+    }
+    .credits-toggle:hover {
+      color: var(--ff-gold);
+      background: transparent;
+    }
+    .credits-footer[aria-expanded="true"] .credits-toggle {
+      color: var(--ff-gold);
+    }
+    .credits-panel {
+      pointer-events: auto;
+      padding: 8px 24px 18px;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ff-text-muted);
+      background: linear-gradient(to bottom, var(--ff-bg-deep-top), var(--ff-bg-deep-bot));
+    }
+    .credits-panel p {
+      margin: 4px 0;
+    }
+    .credits-panel a {
+      color: var(--ff-gold);
+      text-decoration: none;
+    }
+    .credits-panel a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -430,6 +554,18 @@
       </div>
       <button id="restartButton">Play Again</button>
     </div>
+
+    <footer id="creditsFooter" class="credits-footer" aria-expanded="false">
+      <div class="credits-bar">
+        <div class="credits-edge-line credits-edge-line--left" aria-hidden="true"></div>
+        <button type="button" id="creditsToggle" class="credits-toggle">Credits</button>
+        <div class="credits-edge-line credits-edge-line--right" aria-hidden="true"></div>
+      </div>
+      <div id="creditsPanel" class="credits-panel">
+        <p>Background Music by <a href="https://amachamusic.chagasi.com/" target="_blank" rel="noopener noreferrer">Amacha Music Factory</a></p>
+        <p>Sound Effects by <a href="https://soundeffect-lab.info/" target="_blank" rel="noopener noreferrer">Sound Effect Lab</a></p>
+      </div>
+    </footer>
   </div>
   <script type="module" src="/src/main.ts"></script>
 </body>

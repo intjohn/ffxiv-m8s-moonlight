@@ -11,10 +11,13 @@ import {
   type SkillSlot,
 } from '../controls/keyboardMouseController.ts';
 import type { SkillStats } from '../skills/skillSystem.ts';
+import { initCreditsFooter, setCreditsFooterAllowed } from './creditsFooter.ts';
 
 export function showRoleSelect(onStart: (role: PartyRoleName, skillKeys: SkillKeyBinds) => void) {
   const overlay = document.getElementById('instructions')!;
   overlay.style.display = 'block';
+  initCreditsFooter();
+  setCreditsFooterAllowed(true);
 
   const select = document.getElementById('roleSelect') as HTMLSelectElement;
   const tiltInput = document.getElementById('tiltCameraInput') as HTMLInputElement;
@@ -93,6 +96,7 @@ export function showRoleSelect(onStart: (role: PartyRoleName, skillKeys: SkillKe
     saveSkillKeys(skillKeys);
     saveTiltCamera(Number(tiltInput.value));
     overlay.style.display = 'none';
+    setCreditsFooterAllowed(false);
     playBgm();
     onStart(role, skillKeys);
   };
@@ -106,6 +110,7 @@ export function showResults(
 ) {
   const overlay = document.getElementById('results')!;
   overlay.style.display = 'block';
+  setCreditsFooterAllowed(true);
 
   document.getElementById('resultScore')!.textContent = String(skillStats.score);
   document.getElementById('resultSkillsUsed')!.textContent = String(skillStats.skillsUsed);
