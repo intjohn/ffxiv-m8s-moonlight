@@ -1,5 +1,5 @@
 import type { SkillId, SkillSystem } from '../skills/skillSystem.ts';
-import { keyCodeToLabel, type SkillKeyBinds } from '../controls/keyboardMouseController.ts';
+import { renderSkillBindLabel, type SkillKeyBinds } from '../controls/keyboardMouseController.ts';
 
 export class SkillBar {
   private root: HTMLElement;
@@ -88,10 +88,10 @@ export class SkillBar {
   }
 
   setKeyLabels(binds: SkillKeyBinds) {
-    (Object.entries(binds) as [keyof SkillKeyBinds, string][]).forEach(([key, code]) => {
+    (Object.entries(binds) as [keyof SkillKeyBinds, string][]).forEach(([key, bind]) => {
       const id = Number(key.replace('skill', '')) as SkillId;
       const label = this.labels.get(id);
-      if (label) label.textContent = keyCodeToLabel(code);
+      if (label) renderSkillBindLabel(label, bind);
     });
   }
 

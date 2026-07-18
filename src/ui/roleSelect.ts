@@ -8,8 +8,10 @@ import {
   loadMovementKeys,
   loadSkillKeys,
   MOVEMENT_SLOTS,
+  renderSkillBindLabel,
   saveMovementKeys,
   saveSkillKeys,
+  skillBindFromEvent,
   SKILL_SLOTS,
   type BindSlot,
   type MovementKeyBinds,
@@ -21,6 +23,10 @@ import { initCreditsFooter, setCreditsFooterAllowed } from './creditsFooter.ts';
 
 function isMovementSlot(slot: BindSlot): slot is MovementSlot {
   return (MOVEMENT_SLOTS as string[]).includes(slot);
+}
+
+function hasAnyModifier(e: KeyboardEvent): boolean {
+  return e.shiftKey || e.altKey || e.ctrlKey || e.metaKey;
 }
 
 export function showRoleSelect(
@@ -53,15 +59,22 @@ export function showRoleSelect(
     select.value = lastRole;
   }
 
-  const getBindLabel = (slot: BindSlot): string => {
-    if (isMovementSlot(slot)) return keyCodeToLabel(movementKeys[slot]);
-    return keyCodeToLabel(skillKeys[slot]);
+  const setBindButtonLabel = (btn: HTMLButtonElement, slot: BindSlot) => {
+    if (listeningSlot === slot) {
+      btn.textContent = 'Press a key…';
+      return;
+    }
+    if (isMovementSlot(slot)) {
+      btn.textContent = keyCodeToLabel(movementKeys[slot]);
+      return;
+    }
+    renderSkillBindLabel(btn, skillKeys[slot]);
   };
 
   const refreshBindLabels = () => {
     for (const btn of bindButtons) {
       const slot = btn.dataset.slot as BindSlot;
-      btn.textContent = listeningSlot === slot ? 'Press a key…' : getBindLabel(slot);
+      setBindButtonLabel(btn, slot);
       btn.classList.toggle('is-listening', listeningSlot === slot);
     }
   };
@@ -86,24 +99,24 @@ export function showRoleSelect(
 
   refreshBindLabels();
 
-  const applyBind = (slot: BindSlot, code: string) => {
+  const applyBind = (slot: BindSlot, bind: string) => {
     const previous = isMovementSlot(slot) ? movementKeys[slot] : skillKeys[slot];
     const nextMovement = { ...movementKeys };
     const nextSkill = { ...skillKeys };
 
     if (isMovementSlot(slot)) {
-      nextMovement[slot] = code;
+      nextMovement[slot] = bind;
     } else {
-      nextSkill[slot] = code;
+      nextSkill[slot] = bind;
     }
 
     for (const other of MOVEMENT_SLOTS) {
-      if (other !== slot && nextMovement[other] === code) {
+      if (other !== slot && nextMovement[other] === bind) {
         nextMovement[other] = previous;
       }
     }
     for (const other of SKILL_SLOTS) {
-      if (other !== slot && nextSkill[other] === code) {
+      if (other !== slot && nextSkill[other] === bind) {
         nextSkill[other] = previous;
       }
     }
@@ -123,9 +136,18 @@ export function showRoleSelect(
         stopListening();
         return;
       }
-      if (!isBindableKey(e.code)) return;
 
-      applyBind(listeningSlot, e.code);
+      if (isMovementSlot(listeningSlot)) {
+        if (hasAnyModifier(e)) return;
+        if (!isBindableKey(e.code)) return;
+        applyBind(listeningSlot, e.code);
+        stopListening();
+        return;
+      }
+
+      const skillBind = skillBindFromEvent(e);
+      if (!skillBind) return;
+      applyBind(listeningSlot, skillBind);
       stopListening();
       return;
     }

@@ -4,6 +4,11 @@ import type { ControllerRotation } from './controllerBase.ts';
 /** Any KeyboardEvent.code string usable for key binds. */
 export type KeyCode = string;
 
+export type KeyModifier = 'shift' | 'alt' | 'ctrl' | 'cmd';
+
+/** Skill bind: bare code (`Digit1`) or composite (`Shift+Digit1`). */
+export type SkillKeyBind = string;
+
 export type MovementSlot = 'up' | 'down' | 'left' | 'right' | 'upLeft' | 'upRight';
 
 export type SkillSlot = 'skill1' | 'skill2' | 'skill3' | 'skill4';
@@ -20,10 +25,15 @@ export interface MovementKeyBinds {
 }
 
 export interface SkillKeyBinds {
-  skill1: KeyCode;
-  skill2: KeyCode;
-  skill3: KeyCode;
-  skill4: KeyCode;
+  skill1: SkillKeyBind;
+  skill2: SkillKeyBind;
+  skill3: SkillKeyBind;
+  skill4: SkillKeyBind;
+}
+
+export interface SkillBindLabelParts {
+  modPrefix?: string;
+  key: string;
 }
 
 export interface KeyboardMouseConfig {
@@ -34,10 +44,10 @@ export interface KeyboardMouseConfig {
     right?: KeyCode;
     upLeft?: KeyCode;
     upRight?: KeyCode;
-    skill1?: KeyCode;
-    skill2?: KeyCode;
-    skill3?: KeyCode;
-    skill4?: KeyCode;
+    skill1?: SkillKeyBind;
+    skill2?: SkillKeyBind;
+    skill3?: SkillKeyBind;
+    skill4?: SkillKeyBind;
   };
   mouseButtonSwitch?: boolean;
 }
@@ -46,6 +56,20 @@ type ConfigKeysKey = keyof NonNullable<KeyboardMouseConfig['keys']>;
 
 export const MOVEMENT_SLOTS: MovementSlot[] = ['up', 'down', 'left', 'right', 'upLeft', 'upRight'];
 export const SKILL_SLOTS: SkillSlot[] = ['skill1', 'skill2', 'skill3', 'skill4'];
+
+const MODIFIER_PREFIX: Record<KeyModifier, string> = {
+  shift: 'Shift',
+  alt: 'Alt',
+  ctrl: 'Ctrl',
+  cmd: 'Cmd',
+};
+
+const MODIFIER_LABEL: Record<KeyModifier, string> = {
+  shift: 'S-',
+  alt: 'M-',
+  ctrl: 'C-',
+  cmd: 'Cmd-',
+};
 
 const DEFAULT_MOVEMENT_BINDS: MovementKeyBinds = {
   up: 'KeyW',
@@ -82,11 +106,93 @@ export function keyCodeToLabel(code: string): string {
   return code;
 }
 
+export function isModifierKeyCode(code: string): boolean {
+  return (
+    code.startsWith('Shift') ||
+    code.startsWith('Control') ||
+    code.startsWith('Alt') ||
+    code.startsWith('Meta')
+  );
+}
+
 export function isBindableKey(code: string): boolean {
-  if (!code || code === 'Escape' || code === 'Tab' || code === 'MetaLeft' || code === 'MetaRight') {
+  if (!code || code === 'Escape' || code === 'Tab' || isModifierKeyCode(code)) {
     return false;
   }
   return true;
+}
+
+export function parseSkillBind(bind: string): { mod?: KeyModifier; code: string } | null {
+  if (!bind) return null;
+  const plus = bind.indexOf('+');
+  if (plus === -1) {
+    return { code: bind };
+  }
+  const prefix = bind.slice(0, plus);
+  const code = bind.slice(plus + 1);
+  const entry = (Object.entries(MODIFIER_PREFIX) as [KeyModifier, string][]).find(
+    ([, label]) => label === prefix
+  );
+  if (!entry || !code) return null;
+  return { mod: entry[0], code };
+}
+
+export function serializeSkillBind(code: string, mod?: KeyModifier): SkillKeyBind {
+  if (!mod) return code;
+  return `${MODIFIER_PREFIX[mod]}+${code}`;
+}
+
+export function skillBindEquals(a: string, b: string): boolean {
+  return a === b;
+}
+
+export function skillBindToLabelParts(bind: string): SkillBindLabelParts {
+  const parsed = parseSkillBind(bind);
+  if (!parsed) return { key: bind };
+  const key = keyCodeToLabel(parsed.code);
+  if (!parsed.mod) return { key };
+  return { modPrefix: MODIFIER_LABEL[parsed.mod], key };
+}
+
+export function skillBindToLabel(bind: string): string {
+  const { modPrefix, key } = skillBindToLabelParts(bind);
+  return modPrefix ? `${modPrefix}${key}` : key;
+}
+
+export function renderSkillBindLabel(el: HTMLElement, bind: string) {
+  const { modPrefix, key } = skillBindToLabelParts(bind);
+  el.replaceChildren();
+  if (modPrefix) {
+    const mod = document.createElement('span');
+    mod.className = 'key-mod';
+    mod.textContent = modPrefix;
+    el.appendChild(mod);
+  }
+  const base = document.createElement('span');
+  base.className = 'key-base';
+  base.textContent = key;
+  el.appendChild(base);
+}
+
+function eventModifier(e: KeyboardEvent): KeyModifier | null {
+  const count = [e.shiftKey, e.altKey, e.ctrlKey, e.metaKey].filter(Boolean).length;
+  if (count === 0) return null;
+  if (count > 1) return null;
+  if (e.shiftKey) return 'shift';
+  if (e.altKey) return 'alt';
+  if (e.ctrlKey) return 'ctrl';
+  if (e.metaKey) return 'cmd';
+  return null;
+}
+
+/** Build a skill bind from a keydown. Returns null for modifier-only or multi-modifier presses. */
+export function skillBindFromEvent(e: KeyboardEvent): SkillKeyBind | null {
+  if (isModifierKeyCode(e.code)) return null;
+  const modsHeld = [e.shiftKey, e.altKey, e.ctrlKey, e.metaKey].filter(Boolean).length;
+  if (modsHeld > 1) return null;
+  const mod = eventModifier(e) ?? undefined;
+  if (!isBindableKey(e.code)) return null;
+  return serializeSkillBind(e.code, mod);
 }
 
 export function reservedMovementCodes(binds: MovementKeyBinds): Set<string> {
@@ -101,11 +207,14 @@ export function isReservedMovementKey(
 }
 
 export function isBindableSkillKey(
-  code: string,
+  bind: string,
   movementBinds: MovementKeyBinds = loadMovementKeys()
 ): boolean {
-  if (!isBindableKey(code)) return false;
-  if (isReservedMovementKey(code, movementBinds)) return false;
+  const parsed = parseSkillBind(bind);
+  if (!parsed) return false;
+  if (!isBindableKey(parsed.code)) return false;
+  // Bare binds cannot collide with movement; composites may reuse a movement base key.
+  if (!parsed.mod && isReservedMovementKey(parsed.code, movementBinds)) return false;
   return true;
 }
 
@@ -170,8 +279,19 @@ export function saveSkillKeys(binds: SkillKeyBinds) {
   localStorage.setItem(SKILL_STORAGE_KEY, JSON.stringify(binds));
 }
 
+function isSkillSlot(key: string): key is SkillSlot {
+  return (SKILL_SLOTS as string[]).includes(key);
+}
+
+function isMovementSlotKey(key: string): key is MovementSlot {
+  return (MOVEMENT_SLOTS as string[]).includes(key);
+}
+
 export class KeyboardMouseController extends ControllerBase {
-  private keyMapping = new Map<string, [() => void, () => void]>();
+  private movementMapping = new Map<string, [() => void, () => void]>();
+  private skillMapping = new Map<string, [() => void, () => void]>();
+  /** Base key code → skill handler armed on keydown (for reliable keyup). */
+  private armedSkills = new Map<string, [() => void, () => void]>();
   private mouseBtnMapping = new Map<number, [() => void, () => void]>();
   private configKeysKeyMapping: Record<ConfigKeysKey, [() => void, () => void]>;
   private config: KeyboardMouseConfig = {};
@@ -244,16 +364,33 @@ export class KeyboardMouseController extends ControllerBase {
   private registerEventListeners() {
     document.addEventListener('keydown', (e: KeyboardEvent) => {
       if (e.repeat) return;
-      const handler = this.keyMapping.get(e.code);
-      if (handler) {
+
+      const skillBind = skillBindFromEvent(e);
+      if (skillBind) {
+        const skillHandler = this.skillMapping.get(skillBind);
+        if (skillHandler) {
+          e.preventDefault();
+          this.armedSkills.set(e.code, skillHandler);
+          skillHandler[0]();
+        }
+      }
+
+      const moveHandler = this.movementMapping.get(e.code);
+      if (moveHandler) {
         e.preventDefault();
-        handler[0]();
+        moveHandler[0]();
       }
     });
 
     document.addEventListener('keyup', (e: KeyboardEvent) => {
-      const handler = this.keyMapping.get(e.code);
-      if (handler) handler[1]();
+      const armed = this.armedSkills.get(e.code);
+      if (armed) {
+        this.armedSkills.delete(e.code);
+        armed[1]();
+      }
+
+      const moveHandler = this.movementMapping.get(e.code);
+      if (moveHandler) moveHandler[1]();
     });
 
     this.canvas.addEventListener('mousedown', (e: MouseEvent) => {
@@ -298,11 +435,18 @@ export class KeyboardMouseController extends ControllerBase {
 
     const nextKeys = { ...this.config.keys, ...keys };
     if (keys) {
-      this.keyMapping.clear();
+      this.movementMapping.clear();
+      this.skillMapping.clear();
+      this.armedSkills.clear();
       for (const [key, value] of Object.entries(nextKeys)) {
         if (!value) continue;
         const k = key as ConfigKeysKey;
-        this.keyMapping.set(value, this.configKeysKeyMapping[k]);
+        const handlers = this.configKeysKeyMapping[k];
+        if (isSkillSlot(k)) {
+          this.skillMapping.set(value, handlers);
+        } else if (isMovementSlotKey(k)) {
+          this.movementMapping.set(value, handlers);
+        }
       }
     }
 
