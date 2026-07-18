@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { playOrbHitSfx } from '../audio/sfx.ts';
 import { getBossHitImpactPoint } from '../mechanics/bossCloneMesh.ts';
 import {
   SKILL_BOSS_VIBRATE_MS,
@@ -44,6 +45,8 @@ function disposeObject(obj: THREE.Object3D): void {
 }
 
 function playHitExplosion(scene: THREE.Scene, position: THREE.Vector3): void {
+  playOrbHitSfx();
+
   const group = new THREE.Group();
   group.position.copy(position);
   group.renderOrder = 10;

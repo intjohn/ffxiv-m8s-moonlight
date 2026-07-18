@@ -1,3 +1,5 @@
+import { playSkillExecuteSfx } from '../audio/sfx.ts';
+
 export type SkillId = 1 | 2 | 3 | 4;
 
 export interface SkillStats {
@@ -129,6 +131,8 @@ export class SkillSystem {
   }
 
   private executeSkillNow(skill: SkillId, now: number) {
+    playSkillExecuteSfx();
+
     let points = BASE_POINTS;
     let bonus = 0;
 

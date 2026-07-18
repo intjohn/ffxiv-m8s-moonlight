@@ -1,3 +1,4 @@
+import { fadeOutBgm, playBgm } from '../audio/bgm.ts';
 import { loadTiltCamera, saveTiltCamera } from '../camera/tiltCamera.ts';
 import type { PartyRoleName } from '../constants.ts';
 import { ALL_ROLES, PARTY_ROLES } from '../constants.ts';
@@ -92,6 +93,7 @@ export function showRoleSelect(onStart: (role: PartyRoleName, skillKeys: SkillKe
     saveSkillKeys(skillKeys);
     saveTiltCamera(Number(tiltInput.value));
     overlay.style.display = 'none';
+    playBgm();
     onStart(role, skillKeys);
   };
 }
@@ -126,8 +128,10 @@ export function showResults(
     }
   }
 
-  const restartBtn = document.getElementById('restartButton')!;
-  restartBtn.onclick = () => location.reload();
+  const restartBtn = document.getElementById('restartButton') as HTMLButtonElement;
+  restartBtn.onclick = () => {
+    location.reload();
+  };
 }
 
 export function getRoleLabel(role: PartyRoleName): string {
