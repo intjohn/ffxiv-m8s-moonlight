@@ -292,3 +292,47 @@ export function createBossCloneMesh(swordSide: SwordSide): THREE.Group {
   group.scale.setScalar(BOSS_CLONE_MESH_SCALE);
   return group;
 }
+
+/** Local-space sphere around the torso; slightly larger than the mesh so impacts sit outside. */
+export const BOSS_HITBOX_NAME = 'bossHitbox';
+export const BOSS_HITBOX_LOCAL_Y = 1.15;
+export const BOSS_HITBOX_LOCAL_RADIUS = 0.55;
+
+export function createBossHitbox(): THREE.Mesh {
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(BOSS_HITBOX_LOCAL_RADIUS, 8, 6),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  mesh.name = BOSS_HITBOX_NAME;
+  mesh.position.y = BOSS_HITBOX_LOCAL_Y;
+  return mesh;
+}
+
+/** World-space point on the hitbox surface facing `fromWorld` (near side from the attacker). */
+export function getBossHitImpactPoint(
+  boss: THREE.Group,
+  fromWorld: THREE.Vector3
+): THREE.Vector3 {
+  const hitbox = boss.getObjectByName(BOSS_HITBOX_NAME);
+  const center = new THREE.Vector3();
+  let radius: number;
+
+  if (hitbox) {
+    hitbox.getWorldPosition(center);
+    const worldScale = new THREE.Vector3();
+    hitbox.getWorldScale(worldScale);
+    radius = BOSS_HITBOX_LOCAL_RADIUS * Math.max(worldScale.x, worldScale.y, worldScale.z);
+  } else {
+    boss.getWorldPosition(center);
+    center.y += BOSS_HITBOX_LOCAL_Y * BOSS_CLONE_MESH_SCALE;
+    radius = BOSS_HITBOX_LOCAL_RADIUS * BOSS_CLONE_MESH_SCALE;
+  }
+
+  const outward = new THREE.Vector3().subVectors(fromWorld, center);
+  if (outward.lengthSq() < 1e-6) {
+    outward.set(0, 0, 1);
+  } else {
+    outward.normalize();
+  }
+  return center.addScaledVector(outward, radius);
+}

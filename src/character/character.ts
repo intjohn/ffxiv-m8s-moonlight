@@ -19,6 +19,13 @@ const LEG_MOTION_EPS = 1e-4;
 const LEG_TELEPORT_EPS = 0.5;
 const LEG_AMP_LERP = 0.18;
 
+/** One full windmill cycle (down → back → up → front → down). */
+const ARM_CYCLE_MS = 200;
+const ARM_SKILL_CYCLES = 2;
+/** Left arm starts when the right arm reaches the top (half cycle). */
+const ARM_LEFT_START_MS = ARM_CYCLE_MS / 2;
+const ARM_TWO_CYCLES_RAD = Math.PI * 2 * ARM_SKILL_CYCLES;
+
 function shortestAngleDelta(from: number, to: number): number {
   let d = to - from;
   while (d > Math.PI) d -= Math.PI * 2;
@@ -32,6 +39,8 @@ export class Character {
   private groundGroup: THREE.Group;
   private leftLegPivot: THREE.Group;
   private rightLegPivot: THREE.Group;
+  private leftArmPivot: THREE.Group;
+  private rightArmPivot: THREE.Group;
   private role: PartyRoleName;
   private hp: number;
   private isDown: boolean;
@@ -46,6 +55,8 @@ export class Character {
   private walkPhase = 0;
   private swingAmp = 0;
   private animInitialized = false;
+  private skillSwingStartedAt = 0;
+  private skillSwingActive = false;
 
   constructor(role: PartyRoleName, initialPosition: CharacterPosition) {
     this.group = new THREE.Group();
@@ -53,6 +64,8 @@ export class Character {
     this.groundGroup = new THREE.Group();
     this.leftLegPivot = new THREE.Group();
     this.rightLegPivot = new THREE.Group();
+    this.leftArmPivot = new THREE.Group();
+    this.rightArmPivot = new THREE.Group();
     this.group.add(this.bodyGroup);
     this.group.add(this.groundGroup);
     this.role = role;
@@ -80,22 +93,42 @@ export class Character {
     head.castShadow = true;
     this.bodyGroup.add(head);
 
-    const legMat = new THREE.MeshLambertMaterial({ color });
-    const pivots = [
+    const limbMat = new THREE.MeshLambertMaterial({ color });
+    const legPivots = [
       { pivot: this.leftLegPivot, x: -0.35 },
       { pivot: this.rightLegPivot, x: 0.35 },
     ];
-    for (const { pivot, x } of pivots) {
+    for (const { pivot, x } of legPivots) {
       pivot.position.set(x, 0.5, 0);
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 6), legMat);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 6), limbMat);
       leg.position.y = -0.25;
       leg.castShadow = true;
       pivot.add(leg);
       this.bodyGroup.add(pivot);
     }
 
+    const armPivots = [
+      { pivot: this.leftArmPivot, x: -0.55 },
+      { pivot: this.rightArmPivot, x: 0.55 },
+    ];
+    for (const { pivot, x } of armPivots) {
+      pivot.position.set(x, 1.35, 0);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.55, 6), limbMat);
+      arm.position.y = -0.275;
+      arm.castShadow = true;
+      pivot.add(arm);
+      this.bodyGroup.add(pivot);
+    }
+
     const { x, y, z } = position;
     this.group.position.set(x, y, z);
+  }
+
+  private resetArmPose() {
+    this.skillSwingActive = false;
+    this.skillSwingStartedAt = 0;
+    this.leftArmPivot.rotation.x = 0;
+    this.rightArmPivot.rotation.x = 0;
   }
 
   private resetLocomotionPose() {
@@ -109,16 +142,49 @@ export class Character {
     this.animInitialized = true;
   }
 
+  playSkillSwing() {
+    if (this.isDown) return;
+    this.skillSwingActive = true;
+    this.skillSwingStartedAt = performance.now();
+  }
+
+  private updateSkillSwing() {
+    if (!this.skillSwingActive) return;
+
+    const elapsed = performance.now() - this.skillSwingStartedAt;
+    const radPerMs = (Math.PI * 2) / ARM_CYCLE_MS;
+
+    // Positive X: down → back → up → front → down
+    const rightAngle = Math.min(elapsed * radPerMs, ARM_TWO_CYCLES_RAD);
+    this.rightArmPivot.rotation.x = rightAngle >= ARM_TWO_CYCLES_RAD ? 0 : rightAngle;
+
+    const leftElapsed = elapsed - ARM_LEFT_START_MS;
+    if (leftElapsed <= 0) {
+      this.leftArmPivot.rotation.x = 0;
+    } else {
+      const leftAngle = Math.min(leftElapsed * radPerMs, ARM_TWO_CYCLES_RAD);
+      this.leftArmPivot.rotation.x = leftAngle >= ARM_TWO_CYCLES_RAD ? 0 : leftAngle;
+    }
+
+    // Right finishes first; left finishes half a cycle later
+    if (elapsed >= ARM_CYCLE_MS * ARM_SKILL_CYCLES + ARM_LEFT_START_MS) {
+      this.resetArmPose();
+    }
+  }
+
   updateAnimation() {
     if (this.isDown) {
       this.leftLegPivot.rotation.x = 0;
       this.rightLegPivot.rotation.x = 0;
+      this.resetArmPose();
       this.swingAmp = 0;
       this.prevX = this.group.position.x;
       this.prevZ = this.group.position.z;
       this.prevYaw = this.group.rotation.y;
       return;
     }
+
+    this.updateSkillSwing();
 
     if (!this.animInitialized) {
       this.resetLocomotionPose();
@@ -371,6 +437,7 @@ export class Character {
     if (this.labelSprite) this.labelSprite.position.y = 1.2;
     if (this.hpBarSprite) this.hpBarSprite.position.y = 1.5;
     this.resetLocomotionPose();
+    this.resetArmPose();
   }
 
   isInDangerZone(dangerRadius: number): boolean {

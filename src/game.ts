@@ -26,6 +26,7 @@ import {
 import { KeyboardMouseController, loadSkillKeys, type SkillKeyBinds } from './controls/keyboardMouseController.ts';
 import { Arena } from './scene/arena.ts';
 import { Environment } from './scene/environment.ts';
+import { playSkillAttackVfx } from './scene/skillAttackVfx.ts';
 import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
 import { applyDeadZone } from './mechanics/damage.ts';
 import {
@@ -230,6 +231,8 @@ export class Game {
     if (!this.isPlaying || this.player.getIsDown()) return;
     if (this.skills.executeSkill(skill)) {
       this.skillBar.flash(skill);
+      this.player.playSkillSwing();
+      playSkillAttackVfx(this.scene, this.player.getPosition(), this.arena.getCenterBoss());
     }
   }
 
@@ -455,7 +458,11 @@ export class Game {
 
     if (this.isPlaying) {
       const queued = this.skills.tick(performance.now());
-      if (queued !== null) this.skillBar.flash(queued);
+      if (queued !== null) {
+        this.skillBar.flash(queued);
+        this.player.playSkillSwing();
+        playSkillAttackVfx(this.scene, this.player.getPosition(), this.arena.getCenterBoss());
+      }
 
       this.updatePlayer();
       this.npcAI?.update();

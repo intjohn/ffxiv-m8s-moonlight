@@ -6,7 +6,7 @@ import {
   FIELD_RADIUS,
   PINK_CIRCLE_RADIUS,
 } from '../constants.ts';
-import { createBossCloneMesh } from '../mechanics/bossCloneMesh.ts';
+import { createBossCloneMesh, createBossHitbox } from '../mechanics/bossCloneMesh.ts';
 import { createArenaFloorTexture } from './arenaTexture.ts';
 
 const WAYMARK_DEFS = [
@@ -25,12 +25,17 @@ export class Arena {
   readonly dangerZoneRadius = DANGER_ZONE_RADIUS;
   private waymarkSprites: THREE.Sprite[] = [];
   private safeHalfHighlight: THREE.Mesh | null = null;
+  private centerBoss!: THREE.Group;
 
   constructor(private scene: THREE.Scene) {
     this.createFloor();
     this.createEdgeGlow();
     this.createWaymarks();
     this.createCenterBoss();
+  }
+
+  getCenterBoss(): THREE.Group {
+    return this.centerBoss;
   }
 
   private createFloor() {
@@ -128,8 +133,9 @@ export class Arena {
   }
 
   private createCenterBoss() {
-    const boss = createBossCloneMesh('right');
-    this.scene.add(boss);
+    this.centerBoss = createBossCloneMesh('right');
+    this.centerBoss.add(createBossHitbox());
+    this.scene.add(this.centerBoss);
   }
 
   showSafeHalfHighlight(safeNormal: THREE.Vector3) {
