@@ -15,6 +15,7 @@ export interface SkillUiState {
   nextSkill: SkillId;
   gcdProgress: number;
   gcdActive: boolean;
+  enabled: boolean;
 }
 
 const GCD_MS = 2500;
@@ -103,6 +104,7 @@ export class SkillSystem {
       nextSkill: this.getNextSkill(),
       gcdProgress: progress,
       gcdActive: progress > 0,
+      enabled: this.enabled,
     };
   }
 

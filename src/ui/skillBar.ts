@@ -120,15 +120,17 @@ export class SkillBar {
       nextSkill: 1 as SkillId,
       gcdProgress: 0,
       gcdActive: false,
+      enabled: false,
     };
 
     for (const id of [1, 2, 3, 4] as SkillId[]) {
       const btn = this.buttons.get(id)!;
       const overlay = this.overlays.get(id)!;
+      btn.disabled = !state.enabled;
       // btn.classList.toggle('is-combo', id === state.nextSkill);
       overlay.style.setProperty('--gcd-progress', String(state.gcdProgress));
       overlay.classList.toggle('is-active', state.gcdActive);
-      if (id > 1 && id === state.nextSkill) {
+      if (state.enabled && id > 1 && id === state.nextSkill) {
         if (!btn.contains(this.comboOverlay!)) {
           btn.appendChild(this.comboOverlay!);
         }

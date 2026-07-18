@@ -257,6 +257,15 @@
       transform: scale(0.94);
       filter: brightness(0.88);
     }
+    .skill-btn:disabled {
+      cursor: not-allowed;
+      filter: brightness(0.55) saturate(0.7);
+    }
+    .skill-btn:disabled.is-pressed,
+    .skill-btn:disabled:active {
+      transform: none;
+      filter: brightness(0.55) saturate(0.7);
+    }
     .skill-binds {
       display: grid;
       grid-template-columns: 1fr 1fr;
