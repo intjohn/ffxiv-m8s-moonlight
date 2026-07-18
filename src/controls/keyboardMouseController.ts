@@ -1,43 +1,60 @@
 import { ControllerBase } from './controllerBase.ts';
 import type { ControllerRotation } from './controllerBase.ts';
 
-export type MovementKeyCode =
-  | 'Space' | 'KeyQ' | 'KeyW' | 'KeyE' | 'KeyA' | 'KeyS' | 'KeyD'
-  | 'Digit1' | 'Digit2' | 'Digit3' | 'Digit4';
+/** Any KeyboardEvent.code string usable for key binds. */
+export type KeyCode = string;
 
-/** Any KeyboardEvent.code string usable for skill binds. */
-export type SkillKeyCode = string;
+export type MovementSlot = 'up' | 'down' | 'left' | 'right' | 'upLeft' | 'upRight';
 
 export type SkillSlot = 'skill1' | 'skill2' | 'skill3' | 'skill4';
 
+export type BindSlot = MovementSlot | SkillSlot;
+
+export interface MovementKeyBinds {
+  up: KeyCode;
+  down: KeyCode;
+  left: KeyCode;
+  right: KeyCode;
+  upLeft: KeyCode;
+  upRight: KeyCode;
+}
+
 export interface SkillKeyBinds {
-  skill1: SkillKeyCode;
-  skill2: SkillKeyCode;
-  skill3: SkillKeyCode;
-  skill4: SkillKeyCode;
+  skill1: KeyCode;
+  skill2: KeyCode;
+  skill3: KeyCode;
+  skill4: KeyCode;
 }
 
 export interface KeyboardMouseConfig {
   keys?: {
-    up?: MovementKeyCode;
-    down?: MovementKeyCode;
-    left?: MovementKeyCode;
-    right?: MovementKeyCode;
-    upLeft?: MovementKeyCode;
-    upRight?: MovementKeyCode;
-    skill1?: SkillKeyCode;
-    skill2?: SkillKeyCode;
-    skill3?: SkillKeyCode;
-    skill4?: SkillKeyCode;
+    up?: KeyCode;
+    down?: KeyCode;
+    left?: KeyCode;
+    right?: KeyCode;
+    upLeft?: KeyCode;
+    upRight?: KeyCode;
+    skill1?: KeyCode;
+    skill2?: KeyCode;
+    skill3?: KeyCode;
+    skill4?: KeyCode;
   };
   mouseButtonSwitch?: boolean;
 }
 
 type ConfigKeysKey = keyof NonNullable<KeyboardMouseConfig['keys']>;
 
-const MOVEMENT_RESERVED: ReadonlySet<string> = new Set([
-  'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE',
-]);
+export const MOVEMENT_SLOTS: MovementSlot[] = ['up', 'down', 'left', 'right', 'upLeft', 'upRight'];
+export const SKILL_SLOTS: SkillSlot[] = ['skill1', 'skill2', 'skill3', 'skill4'];
+
+const DEFAULT_MOVEMENT_BINDS: MovementKeyBinds = {
+  up: 'KeyW',
+  down: 'KeyS',
+  left: 'KeyA',
+  right: 'KeyD',
+  upLeft: 'KeyQ',
+  upRight: 'KeyE',
+};
 
 const DEFAULT_SKILL_BINDS: SkillKeyBinds = {
   skill1: 'Digit1',
@@ -48,18 +65,14 @@ const DEFAULT_SKILL_BINDS: SkillKeyBinds = {
 
 const DEFAULT_CONFIG: KeyboardMouseConfig = {
   keys: {
-    up: 'KeyW',
-    down: 'KeyS',
-    left: 'KeyA',
-    right: 'KeyD',
-    upLeft: 'KeyQ',
-    upRight: 'KeyE',
+    ...DEFAULT_MOVEMENT_BINDS,
     ...DEFAULT_SKILL_BINDS,
   },
   mouseButtonSwitch: false,
 };
 
 const SKILL_STORAGE_KEY = 'skillKeys';
+const MOVEMENT_STORAGE_KEY = 'movementKeys';
 
 export function keyCodeToLabel(code: string): string {
   if (code === 'Space') return 'Space';
@@ -69,39 +82,85 @@ export function keyCodeToLabel(code: string): string {
   return code;
 }
 
-export function isReservedMovementKey(code: string): boolean {
-  return MOVEMENT_RESERVED.has(code);
-}
-
-export function isBindableSkillKey(code: string): boolean {
+export function isBindableKey(code: string): boolean {
   if (!code || code === 'Escape' || code === 'Tab' || code === 'MetaLeft' || code === 'MetaRight') {
     return false;
   }
-  if (isReservedMovementKey(code)) return false;
   return true;
 }
 
+export function reservedMovementCodes(binds: MovementKeyBinds): Set<string> {
+  return new Set(Object.values(binds));
+}
+
+export function isReservedMovementKey(
+  code: string,
+  movementBinds: MovementKeyBinds = loadMovementKeys()
+): boolean {
+  return reservedMovementCodes(movementBinds).has(code);
+}
+
+export function isBindableSkillKey(
+  code: string,
+  movementBinds: MovementKeyBinds = loadMovementKeys()
+): boolean {
+  if (!isBindableKey(code)) return false;
+  if (isReservedMovementKey(code, movementBinds)) return false;
+  return true;
+}
+
+function dedupeSlots<T extends string>(
+  binds: Record<T, string>,
+  slots: T[],
+  defaults: Record<T, string>
+): Record<T, string> {
+  const used = new Set<string>();
+  const next = { ...binds };
+  for (const slot of slots) {
+    if (used.has(next[slot])) {
+      next[slot] = defaults[slot];
+    }
+    used.add(next[slot]);
+  }
+  return next;
+}
+
+export function loadMovementKeys(): MovementKeyBinds {
+  const stored = localStorage.getItem(MOVEMENT_STORAGE_KEY);
+  if (!stored) return { ...DEFAULT_MOVEMENT_BINDS };
+  try {
+    const parsed = JSON.parse(stored) as Partial<MovementKeyBinds>;
+    const binds: MovementKeyBinds = { ...DEFAULT_MOVEMENT_BINDS };
+    for (const slot of MOVEMENT_SLOTS) {
+      const code = parsed[slot];
+      if (typeof code === 'string' && isBindableKey(code)) {
+        binds[slot] = code;
+      }
+    }
+    return dedupeSlots(binds, MOVEMENT_SLOTS, DEFAULT_MOVEMENT_BINDS);
+  } catch {
+    return { ...DEFAULT_MOVEMENT_BINDS };
+  }
+}
+
+export function saveMovementKeys(binds: MovementKeyBinds) {
+  localStorage.setItem(MOVEMENT_STORAGE_KEY, JSON.stringify(binds));
+}
+
 export function loadSkillKeys(): SkillKeyBinds {
+  const movementBinds = loadMovementKeys();
   const stored = localStorage.getItem(SKILL_STORAGE_KEY);
   if (!stored) return { ...DEFAULT_SKILL_BINDS };
   try {
     const parsed = JSON.parse(stored) as Partial<SkillKeyBinds>;
     const binds: SkillKeyBinds = { ...DEFAULT_SKILL_BINDS };
-    for (const slot of ['skill1', 'skill2', 'skill3', 'skill4'] as SkillSlot[]) {
+    for (const slot of SKILL_SLOTS) {
       const code = parsed[slot];
-      if (typeof code === 'string' && isBindableSkillKey(code)) {
+      if (typeof code === 'string' && isBindableSkillKey(code, movementBinds)) {
         binds[slot] = code;
       }
     }
-    // Resolve duplicate skill binds by resetting later slots to defaults
-    const used = new Set<string>();
-    for (const slot of ['skill1', 'skill2', 'skill3', 'skill4'] as SkillSlot[]) {
-      if (used.has(binds[slot])) {
-        binds[slot] = DEFAULT_SKILL_BINDS[slot];
-      }
-      used.add(binds[slot]);
-    }
-    return binds;
+    return dedupeSlots(binds, SKILL_SLOTS, DEFAULT_SKILL_BINDS);
   } catch {
     return { ...DEFAULT_SKILL_BINDS };
   }
@@ -137,9 +196,10 @@ export class KeyboardMouseController extends ControllerBase {
       skill4: [this._onBtnSkill4Pressed, this._onBtnSkill4Released],
     };
 
+    const movementKeys = loadMovementKeys();
     const skillKeys = loadSkillKeys();
     this.configure({
-      keys: { ...DEFAULT_CONFIG.keys, ...skillKeys },
+      keys: { ...DEFAULT_CONFIG.keys, ...movementKeys, ...skillKeys },
       mouseButtonSwitch: false,
     });
     this.registerEventListeners();
@@ -153,12 +213,31 @@ export class KeyboardMouseController extends ControllerBase {
     });
   }
 
+  configureMovementKeys(binds: MovementKeyBinds) {
+    saveMovementKeys(binds);
+    this.configure({
+      keys: { ...this.config.keys, ...binds },
+      mouseButtonSwitch: this.config.mouseButtonSwitch,
+    });
+  }
+
   getSkillKeys(): SkillKeyBinds {
     return {
       skill1: this.config.keys?.skill1 ?? DEFAULT_SKILL_BINDS.skill1,
       skill2: this.config.keys?.skill2 ?? DEFAULT_SKILL_BINDS.skill2,
       skill3: this.config.keys?.skill3 ?? DEFAULT_SKILL_BINDS.skill3,
       skill4: this.config.keys?.skill4 ?? DEFAULT_SKILL_BINDS.skill4,
+    };
+  }
+
+  getMovementKeys(): MovementKeyBinds {
+    return {
+      up: this.config.keys?.up ?? DEFAULT_MOVEMENT_BINDS.up,
+      down: this.config.keys?.down ?? DEFAULT_MOVEMENT_BINDS.down,
+      left: this.config.keys?.left ?? DEFAULT_MOVEMENT_BINDS.left,
+      right: this.config.keys?.right ?? DEFAULT_MOVEMENT_BINDS.right,
+      upLeft: this.config.keys?.upLeft ?? DEFAULT_MOVEMENT_BINDS.upLeft,
+      upRight: this.config.keys?.upRight ?? DEFAULT_MOVEMENT_BINDS.upRight,
     };
   }
 

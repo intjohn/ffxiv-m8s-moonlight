@@ -23,7 +23,12 @@ import {
   PC_ROTATE_SPEED,
   type PartyRoleName,
 } from './constants.ts';
-import { KeyboardMouseController, loadSkillKeys, type SkillKeyBinds } from './controls/keyboardMouseController.ts';
+import {
+  KeyboardMouseController,
+  loadSkillKeys,
+  type MovementKeyBinds,
+  type SkillKeyBinds,
+} from './controls/keyboardMouseController.ts';
 import { Arena } from './scene/arena.ts';
 import { Environment } from './scene/environment.ts';
 import { playSkillAttackVfx } from './scene/skillAttackVfx.ts';
@@ -83,7 +88,7 @@ export class Game {
 
   constructor() {
     this.initThree();
-    showRoleSelect((role, skillKeys) => this.startGame(role, skillKeys));
+    showRoleSelect((role, skillKeys, movementKeys) => this.startGame(role, skillKeys, movementKeys));
     this.animate();
   }
 
@@ -236,10 +241,11 @@ export class Game {
     }
   }
 
-  private startGame(role: PartyRoleName, skillKeys: SkillKeyBinds) {
+  private startGame(role: PartyRoleName, skillKeys: SkillKeyBinds, movementKeys: MovementKeyBinds) {
     this.playerRole = role;
     this.playerFaults = [];
     this.faultsClosed = false;
+    this.controller.configureMovementKeys(movementKeys);
     this.controller.configureSkillKeys(skillKeys);
     this.skillBar.setKeyLabels(skillKeys);
     this.cameraTilt = loadTiltCamera();

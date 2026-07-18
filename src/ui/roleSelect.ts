@@ -1,21 +1,36 @@
-import { fadeOutBgm, playBgm } from '../audio/bgm.ts';
+import { playBgm } from '../audio/bgm.ts';
 import { loadTiltCamera, saveTiltCamera } from '../camera/tiltCamera.ts';
 import type { PartyRoleName } from '../constants.ts';
 import { ALL_ROLES, PARTY_ROLES } from '../constants.ts';
 import {
-  isBindableSkillKey,
+  isBindableKey,
   keyCodeToLabel,
+  loadMovementKeys,
   loadSkillKeys,
+  MOVEMENT_SLOTS,
+  saveMovementKeys,
   saveSkillKeys,
+  SKILL_SLOTS,
+  type BindSlot,
+  type MovementKeyBinds,
+  type MovementSlot,
   type SkillKeyBinds,
-  type SkillSlot,
 } from '../controls/keyboardMouseController.ts';
 import type { SkillStats } from '../skills/skillSystem.ts';
 import { initCreditsFooter, setCreditsFooterAllowed } from './creditsFooter.ts';
 
-export function showRoleSelect(onStart: (role: PartyRoleName, skillKeys: SkillKeyBinds) => void) {
+function isMovementSlot(slot: BindSlot): slot is MovementSlot {
+  return (MOVEMENT_SLOTS as string[]).includes(slot);
+}
+
+export function showRoleSelect(
+  onStart: (role: PartyRoleName, skillKeys: SkillKeyBinds, movementKeys: MovementKeyBinds) => void
+) {
   const overlay = document.getElementById('instructions')!;
   const menuBlur = document.getElementById('menuBlur')!;
+  const detailConfig = document.getElementById('detailConfig')!;
+  const detailConfigBtn = document.getElementById('detailConfigBtn')!;
+  const detailConfigClose = document.getElementById('detailConfigClose')!;
   overlay.style.display = 'block';
   menuBlur.classList.remove('is-hidden');
   initCreditsFooter();
@@ -30,55 +45,109 @@ export function showRoleSelect(onStart: (role: PartyRoleName, skillKeys: SkillKe
   );
 
   let skillKeys = loadSkillKeys();
-  let listeningSlot: SkillSlot | null = null;
+  let movementKeys = loadMovementKeys();
+  let listeningSlot: BindSlot | null = null;
 
   const lastRole = localStorage.getItem('lastSelectedRole') as PartyRoleName | null;
   if (lastRole && ALL_ROLES.includes(lastRole)) {
     select.value = lastRole;
   }
 
+  const getBindLabel = (slot: BindSlot): string => {
+    if (isMovementSlot(slot)) return keyCodeToLabel(movementKeys[slot]);
+    return keyCodeToLabel(skillKeys[slot]);
+  };
+
   const refreshBindLabels = () => {
     for (const btn of bindButtons) {
-      const slot = btn.dataset.slot as SkillSlot;
-      btn.textContent = listeningSlot === slot ? 'Press a key…' : keyCodeToLabel(skillKeys[slot]);
+      const slot = btn.dataset.slot as BindSlot;
+      btn.textContent = listeningSlot === slot ? 'Press a key…' : getBindLabel(slot);
       btn.classList.toggle('is-listening', listeningSlot === slot);
     }
   };
-  refreshBindLabels();
 
   const stopListening = () => {
     listeningSlot = null;
     refreshBindLabels();
   };
 
-  const onKeyCapture = (e: KeyboardEvent) => {
-    if (!listeningSlot) return;
-    e.preventDefault();
-    e.stopPropagation();
+  const isConfigOpen = () => detailConfig.classList.contains('is-open');
 
-    if (e.code === 'Escape') {
+  const openConfig = () => {
+    detailConfig.classList.add('is-open');
+    detailConfig.setAttribute('aria-hidden', 'false');
+  };
+
+  const closeConfig = () => {
+    stopListening();
+    detailConfig.classList.remove('is-open');
+    detailConfig.setAttribute('aria-hidden', 'true');
+  };
+
+  refreshBindLabels();
+
+  const applyBind = (slot: BindSlot, code: string) => {
+    const previous = isMovementSlot(slot) ? movementKeys[slot] : skillKeys[slot];
+    const nextMovement = { ...movementKeys };
+    const nextSkill = { ...skillKeys };
+
+    if (isMovementSlot(slot)) {
+      nextMovement[slot] = code;
+    } else {
+      nextSkill[slot] = code;
+    }
+
+    for (const other of MOVEMENT_SLOTS) {
+      if (other !== slot && nextMovement[other] === code) {
+        nextMovement[other] = previous;
+      }
+    }
+    for (const other of SKILL_SLOTS) {
+      if (other !== slot && nextSkill[other] === code) {
+        nextSkill[other] = previous;
+      }
+    }
+
+    movementKeys = nextMovement;
+    skillKeys = nextSkill;
+    saveMovementKeys(movementKeys);
+    saveSkillKeys(skillKeys);
+  };
+
+  const onKeyCapture = (e: KeyboardEvent) => {
+    if (listeningSlot) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (e.code === 'Escape') {
+        stopListening();
+        return;
+      }
+      if (!isBindableKey(e.code)) return;
+
+      applyBind(listeningSlot, e.code);
       stopListening();
       return;
     }
-    if (!isBindableSkillKey(e.code)) return;
 
-    const next = { ...skillKeys, [listeningSlot]: e.code };
-    // If another skill already uses this key, swap
-    for (const slot of ['skill1', 'skill2', 'skill3', 'skill4'] as SkillSlot[]) {
-      if (slot !== listeningSlot && next[slot] === e.code) {
-        next[slot] = skillKeys[listeningSlot];
-      }
+    if (e.code === 'Escape' && isConfigOpen()) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeConfig();
     }
-    skillKeys = next;
-    saveSkillKeys(skillKeys);
-    stopListening();
   };
 
   document.addEventListener('keydown', onKeyCapture, true);
 
+  detailConfigBtn.onclick = () => {
+    if (isConfigOpen()) closeConfig();
+    else openConfig();
+  };
+  detailConfigClose.onclick = () => closeConfig();
+
   for (const btn of bindButtons) {
     btn.onclick = () => {
-      const slot = btn.dataset.slot as SkillSlot;
+      const slot = btn.dataset.slot as BindSlot;
       listeningSlot = listeningSlot === slot ? null : slot;
       refreshBindLabels();
     };
@@ -93,15 +162,17 @@ export function showRoleSelect(onStart: (role: PartyRoleName, skillKeys: SkillKe
 
   startBtn.onclick = () => {
     document.removeEventListener('keydown', onKeyCapture, true);
+    closeConfig();
     const role = select.value as PartyRoleName;
     localStorage.setItem('lastSelectedRole', role);
+    saveMovementKeys(movementKeys);
     saveSkillKeys(skillKeys);
     saveTiltCamera(Number(tiltInput.value));
     overlay.style.display = 'none';
     menuBlur.classList.add('is-hidden');
     setCreditsFooterAllowed(false);
     playBgm();
-    onStart(role, skillKeys);
+    onStart(role, skillKeys, movementKeys);
   };
 }
 
