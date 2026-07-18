@@ -30,6 +30,7 @@ export function applyDeadZone(characters: Character[]): DamageEvent[] {
   for (const c of characters) {
     if (!c.getIsDown() && c.isInDangerZone(DANGER_ZONE_RADIUS)) {
       c.knockDown();
+      c.showDamageNumber(Number.MAX_VALUE);
       events.push({ role: c.getRole(), amount: Infinity, source: 'deadZone' });
     }
   }

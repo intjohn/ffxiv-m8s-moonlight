@@ -5,6 +5,7 @@ import {
   type MarkType,
   type PartyRoleName,
 } from '../constants.ts';
+import { playFloatingCombatText } from '../scene/floatingCombatText.ts';
 
 export interface CharacterPosition {
   x: number;
@@ -13,7 +14,7 @@ export interface CharacterPosition {
 }
 
 const LEG_SWING_MAX_AMP = 0.45;
-const LEG_PHASE_PER_MOVE = 18;
+const LEG_PHASE_PER_MOVE = 0.6;
 const LEG_TURN_TO_MOVE = 0.8;
 const LEG_MOTION_EPS = 1e-4;
 const LEG_TELEPORT_EPS = 0.5;
@@ -413,10 +414,19 @@ export class Character {
     this.group.lookAt(targetPosition.x, 0, targetPosition.z);
   }
 
+  showDamageNumber(amount: number) {
+    playFloatingCombatText(this.group, amount, 'damage');
+  }
+
   takeDamage(amount: number) {
     if (this.isDown) return;
+    const before = this.hp;
     this.hp = Math.max(0, this.hp - amount);
+    const delta = before - this.hp;
     this.updateHpVisual();
+    if (delta > 0) {
+      playFloatingCombatText(this.group, delta, 'damage');
+    }
     if (this.hp <= 0) {
       this.knockDown();
     }
@@ -424,8 +434,13 @@ export class Character {
 
   heal(amount: number) {
     if (this.isDown) return;
+    const before = this.hp;
     this.hp = Math.min(MAX_HP, this.hp + amount);
+    const delta = this.hp - before;
     this.updateHpVisual();
+    if (delta > 0) {
+      playFloatingCombatText(this.group, delta, 'heal');
+    }
   }
 
   knockDown() {

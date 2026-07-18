@@ -13,5 +13,6 @@ export const STACK_RESOLVE_EXPLOSION_MS = 450;
 export const SKILL_ORB_FLIGHT_MS = 300;
 export const SKILL_HIT_EXPLOSION_MS = 350;
 export const SKILL_BOSS_VIBRATE_MS = 220;
+export const FLOATING_COMBAT_TEXT_MS = 1800;
 export const END_DELAY = 3000;
 export const COUNTDOWN_DURATION = 3000;
