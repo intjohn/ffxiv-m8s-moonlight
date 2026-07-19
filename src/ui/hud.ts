@@ -7,8 +7,10 @@ interface PartyRowElements {
   hpText: HTMLDivElement;
 }
 
+const SCORE_COUNT_MS = 350;
+
 export class Hud {
-  private scoreEl = document.getElementById('score')!;
+  private scoreValueEl = document.getElementById('scoreValue')!;
   private healthEl = document.getElementById('health')!;
   private phaseEl = document.getElementById('phase')!;
   private countdownEl = document.getElementById('countdown')!;
@@ -17,8 +19,57 @@ export class Hud {
   private partyRows = new Map<PartyRoleName, PartyRowElements>();
   private partyListInitialized = false;
 
+  private displayedScore = 0;
+  private targetScore = 0;
+  private scoreAnimFrom = 0;
+  private scoreAnimStart = 0;
+  private scoreRafId = 0;
+
   updateSkills(stats: SkillStats) {
-    this.scoreEl.textContent = `Score: ${stats.score}`;
+    if (stats.score === this.displayedScore && stats.score === this.targetScore) {
+      return;
+    }
+
+    if (stats.score < this.displayedScore) {
+      this.cancelScoreAnim();
+      this.displayedScore = stats.score;
+      this.targetScore = stats.score;
+      this.scoreValueEl.textContent = String(stats.score);
+      return;
+    }
+
+    this.targetScore = stats.score;
+    this.scoreAnimFrom = this.displayedScore;
+    this.scoreAnimStart = performance.now();
+    if (!this.scoreRafId) {
+      this.scoreRafId = requestAnimationFrame((t) => this.tickScoreAnim(t));
+    }
+  }
+
+  private tickScoreAnim(now: number) {
+    const elapsed = now - this.scoreAnimStart;
+    const t = Math.min(1, elapsed / SCORE_COUNT_MS);
+    const eased = 1 - (1 - t) ** 3;
+    this.displayedScore = Math.round(
+      this.scoreAnimFrom + (this.targetScore - this.scoreAnimFrom) * eased,
+    );
+    this.scoreValueEl.textContent = String(this.displayedScore);
+
+    if (t < 1) {
+      this.scoreRafId = requestAnimationFrame((n) => this.tickScoreAnim(n));
+      return;
+    }
+
+    this.displayedScore = this.targetScore;
+    this.scoreValueEl.textContent = String(this.targetScore);
+    this.scoreRafId = 0;
+  }
+
+  private cancelScoreAnim() {
+    if (this.scoreRafId) {
+      cancelAnimationFrame(this.scoreRafId);
+      this.scoreRafId = 0;
+    }
   }
 
   updateHealth(hp: number, role: string) {
