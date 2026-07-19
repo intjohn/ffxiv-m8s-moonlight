@@ -147,6 +147,9 @@
       z-index: 100;
       pointer-events: auto;
     }
+    #skillBar.is-hidden {
+      display: none;
+    }
     #abilityBar {
       position: absolute;
       bottom: 108px;
@@ -616,7 +619,7 @@
     <div id="countdown"></div>
 
     <div id="abilityBar" class="is-hidden"></div>
-    <div id="skillBar"></div>
+    <div id="skillBar" class="is-hidden"></div>
 
     <div id="instructions">
       <button type="button" class="panel-icon-btn" id="detailConfigBtn" aria-label="Settings" title="Settings">

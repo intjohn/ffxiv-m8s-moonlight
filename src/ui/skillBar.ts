@@ -147,6 +147,10 @@ export class SkillBar {
     this.onAbility = cb;
   }
 
+  setSkillBarVisible(visible: boolean) {
+    this.root.classList.toggle('is-hidden', !visible);
+  }
+
   setAdvancedVisible(visible: boolean) {
     this.abilityRoot.classList.toggle('is-hidden', !visible);
   }

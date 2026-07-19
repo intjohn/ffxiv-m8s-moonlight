@@ -288,6 +288,7 @@ export class Game {
     this.playerFaults = [];
     this.faultsClosed = false;
     this.skills.setAdvancedMode(advancedMode);
+    this.skillBar.setSkillBarVisible(true);
     this.skillBar.setAdvancedVisible(advancedMode);
     this.controller.configureMovementKeys(movementKeys);
     this.controller.configureSkillKeys(skillKeys);
