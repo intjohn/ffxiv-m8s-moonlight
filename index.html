@@ -457,6 +457,10 @@
     .mode-toggle-btn:hover {
       background: rgba(82, 112, 165, 0.35);
     }
+    #detailConfig .mode-toggle-btn {
+      font-size: 12px;
+      line-height: 1.3;
+    }
     .result-row {
       display: flex;
       justify-content: space-between;
@@ -682,6 +686,11 @@
           <label>Strafe Right</label>
           <button type="button" class="skill-bind-btn" data-slot="upRight">E</button>
         </div>
+      </div>
+      <label><strong>Movement type:</strong></label>
+      <div class="mode-toggle" role="group" aria-label="Movement type">
+        <button type="button" class="mode-toggle-btn is-active" id="movementStandardBtn" data-mode="standard">Standard (character-based)</button>
+        <button type="button" class="mode-toggle-btn" id="movementLegacyBtn" data-mode="legacy">Legacy (camera-based)</button>
       </div>
       <strong>Skill keys:</strong>
       <div class="skill-binds" id="skillBinds">

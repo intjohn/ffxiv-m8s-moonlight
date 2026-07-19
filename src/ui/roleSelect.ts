@@ -18,6 +18,10 @@ import {
   type MovementSlot,
   type SkillKeyBinds,
 } from '../controls/keyboardMouseController.ts';
+import {
+  loadMovementMode,
+  saveMovementMode,
+} from '../controls/movementMode.ts';
 import type { SkillStats } from '../skills/skillSystem.ts';
 import { initCreditsFooter, setCreditsFooterAllowed } from './creditsFooter.ts';
 
@@ -65,6 +69,8 @@ export function showRoleSelect(
   const startBtn = document.getElementById('startButton')!;
   const modeNormalBtn = document.getElementById('modeNormalBtn')!;
   const modeAdvancedBtn = document.getElementById('modeAdvancedBtn')!;
+  const movementStandardBtn = document.getElementById('movementStandardBtn')!;
+  const movementLegacyBtn = document.getElementById('movementLegacyBtn')!;
   const bindButtons = Array.from(
     document.querySelectorAll<HTMLButtonElement>('.skill-bind-btn')
   );
@@ -73,6 +79,7 @@ export function showRoleSelect(
   let movementKeys = loadMovementKeys();
   let listeningSlot: BindSlot | null = null;
   let gameMode = loadGameMode();
+  let movementMode = loadMovementMode();
 
   const refreshModeToggle = () => {
     modeNormalBtn.classList.toggle('is-active', gameMode === 'normal');
@@ -89,6 +96,23 @@ export function showRoleSelect(
     gameMode = 'advanced';
     saveGameMode(gameMode);
     refreshModeToggle();
+  };
+
+  const refreshMovementModeToggle = () => {
+    movementStandardBtn.classList.toggle('is-active', movementMode === 'standard');
+    movementLegacyBtn.classList.toggle('is-active', movementMode === 'legacy');
+  };
+  refreshMovementModeToggle();
+
+  movementStandardBtn.onclick = () => {
+    movementMode = 'standard';
+    saveMovementMode(movementMode);
+    refreshMovementModeToggle();
+  };
+  movementLegacyBtn.onclick = () => {
+    movementMode = 'legacy';
+    saveMovementMode(movementMode);
+    refreshMovementModeToggle();
   };
 
   const lastRole = localStorage.getItem('lastSelectedRole') as PartyRoleName | null;
@@ -227,6 +251,7 @@ export function showRoleSelect(
     saveMovementKeys(movementKeys);
     saveSkillKeys(skillKeys);
     saveGameMode(gameMode);
+    saveMovementMode(movementMode);
     saveTiltCamera(Number(tiltInput.value));
     overlay.style.display = 'none';
     menuBlur.classList.add('is-hidden');

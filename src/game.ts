@@ -29,6 +29,10 @@ import {
   type MovementKeyBinds,
   type SkillKeyBinds,
 } from './controls/keyboardMouseController.ts';
+import {
+  loadMovementMode,
+  type MovementMode,
+} from './controls/movementMode.ts';
 import { Arena } from './scene/arena.ts';
 import { Environment } from './scene/environment.ts';
 import { playFloatingCombatText } from './scene/floatingCombatText.ts';
@@ -69,6 +73,7 @@ export class Game {
   };
   private cameraTilt = 0;
   private cameraDistance = DEFAULT_CAMERA_DISTANCE;
+  private movementMode: MovementMode = 'standard';
 
   private isPlaying = false;
   private controlEnabled = false;
@@ -295,6 +300,7 @@ export class Game {
     this.skillBar.setKeyLabels(skillKeys);
     this.cameraTilt = loadTiltCamera();
     this.cameraDistance = loadCameraDistance();
+    this.movementMode = loadMovementMode();
     this.spawnCharacters(role);
     this.isPlaying = true;
     this.controlEnabled = true;
@@ -384,7 +390,10 @@ export class Game {
       forward = 1;
     }
 
-    if (this.btnSubRotate) {
+    const isLegacy = this.movementMode === 'legacy';
+    const camYaw = this.cameraAngle.horizontal - Math.PI;
+
+    if (this.btnSubRotate && !isLegacy) {
       if (forward !== 1 && this.btnMainRotate) {
         forward += 1;
       }
@@ -394,6 +403,40 @@ export class Game {
         }
       } else if (this.btnRight) {
         right = 1;
+      }
+    } else if (isLegacy) {
+      if (this.btnMainRotate && this.btnSubRotate && forward !== 1) {
+        forward += 1;
+      }
+      if (forward === 1) {
+        if (this.btnLeft) {
+          if (!this.btnRight) {
+            this.player.rotateTo(camYaw + Math.PI / 4);
+          }
+        } else if (this.btnRight) {
+          this.player.rotateTo(camYaw - Math.PI / 4);
+        } else {
+          this.player.rotateTo(camYaw);
+        }
+      } else if (forward === -1) {
+        if (this.btnLeft) {
+          if (!this.btnRight) {
+            this.player.rotateTo(camYaw + Math.PI / 4 * 3);
+          }
+        } else if (this.btnRight) {
+          this.player.rotateTo(camYaw - Math.PI / 4 * 3);
+        } else {
+          this.player.rotateTo(camYaw + Math.PI);
+        }
+        forward = 1;
+      } else if (this.btnLeft) {
+        if (!this.btnRight) {
+          this.player.rotateTo(camYaw + Math.PI / 2);
+          forward = 1;
+        }
+      } else if (this.btnRight) {
+        this.player.rotateTo(camYaw - Math.PI / 2);
+        forward = 1;
       }
     } else {
       if (this.btnLeft) {

@@ -380,7 +380,6 @@ export class Character {
   rotate(delta: number) {
     if (this.isDown) return;
     this.group.rotation.y += delta;
-    console.log(this.group.rotation.y);
   }
 
   rotateTo(target: number) {
