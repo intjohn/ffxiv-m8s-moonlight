@@ -5,12 +5,22 @@ const START_Y = 3.5;
 const RISE = 1.2;
 const DAMAGE_COLOR = '#ff3b3b';
 const HEAL_COLOR = '#3ce05a';
+const SCORE_COLOR = '#efefef';
+const BONUS_COLOR = '#ffd24a';
 
-export type FloatingCombatKind = 'damage' | 'heal';
+export type FloatingCombatKind = 'damage' | 'heal' | 'score' | 'bonus';
 
 function formatAmount(amount: number, kind: FloatingCombatKind): string {
   if (kind === 'heal') return `+${amount}`;
-  return `-${amount}`;
+  else if (kind === 'damage') return `-${amount}`;
+  return `${amount}`;
+}
+
+function colorForKind(kind: FloatingCombatKind): string {
+  if (kind === 'heal') return HEAL_COLOR;
+  if (kind === 'score') return SCORE_COLOR;
+  if (kind === 'bonus') return BONUS_COLOR;
+  return DAMAGE_COLOR;
 }
 
 function createNumberSprite(text: string, color: string): THREE.Sprite {
@@ -50,8 +60,7 @@ export function playFloatingCombatText(
   kind: FloatingCombatKind
 ): void {
   const text = formatAmount(amount, kind);
-  const color = kind === 'heal' ? HEAL_COLOR : DAMAGE_COLOR;
-  const sprite = createNumberSprite(text, color);
+  const sprite = createNumberSprite(text, colorForKind(kind));
 
   const jitterX = (Math.random() - 0.5) * 0.6;
   sprite.position.set(jitterX, START_Y, 0);

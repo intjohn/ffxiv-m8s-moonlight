@@ -67,9 +67,14 @@ export class SkillSystem {
     comboBonusPoints: 0,
   };
   private onUpdate: ((stats: SkillStats) => void) | null = null;
+  private onPoints: ((points: number, isBonus: boolean) => void) | null = null;
 
   onStatsUpdate(cb: (stats: SkillStats) => void) {
     this.onUpdate = cb;
+  }
+
+  onPointsAwarded(cb: (points: number, isBonus: boolean) => void) {
+    this.onPoints = cb;
   }
 
   setAdvancedMode(advanced: boolean) {
@@ -330,6 +335,7 @@ export class SkillSystem {
     this.stats.comboBonusPoints += bonus;
     this.stats.skillsUsed++;
     this.stats.maxCombo = Math.max(this.stats.maxCombo, this.stats.combo);
+    this.onPoints?.(points, bonus > 0);
 
     this.gcdEndsAt = now + GCD_MS;
     this.systemLockEndsAt = now + SYSTEM_LOCK_MS;
@@ -343,6 +349,7 @@ export class SkillSystem {
     const points = this.applyAbilityScore(ability);
     this.stats.score += points;
     this.stats.comboBonusPoints += points;
+    if (points > 0) this.onPoints?.(points, points > 3);
 
     this.abilityCdEndsAt[ability] = now + ABILITY_CD_MS;
     this.systemLockEndsAt = now + SYSTEM_LOCK_MS;

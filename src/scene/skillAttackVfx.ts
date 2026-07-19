@@ -147,7 +147,8 @@ function vibrateBoss(boss: THREE.Group): void {
 export function playSkillAttackVfx(
   scene: THREE.Scene,
   fromPos: THREE.Vector3,
-  boss: THREE.Group
+  boss: THREE.Group,
+  onImpact?: () => void
 ): void {
   const start = new THREE.Vector3(fromPos.x, fromPos.y + ORB_START_Y, fromPos.z);
   const end = getBossHitImpactPoint(boss, start);
@@ -197,6 +198,7 @@ export function playSkillAttackVfx(
       disposeObject(orbGroup);
       playHitExplosion(scene, end);
       vibrateBoss(boss);
+      onImpact?.();
     }
   }
   requestAnimationFrame(step);

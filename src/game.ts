@@ -31,6 +31,7 @@ import {
 } from './controls/keyboardMouseController.ts';
 import { Arena } from './scene/arena.ts';
 import { Environment } from './scene/environment.ts';
+import { playFloatingCombatText } from './scene/floatingCombatText.ts';
 import { playSkillAttackVfx } from './scene/skillAttackVfx.ts';
 import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
 import { applyDeadZone } from './mechanics/damage.ts';
@@ -85,6 +86,8 @@ export class Game {
 
   private playerFaults: string[] = [];
   private faultsClosed = false;
+  private pendingScorePoints = 0;
+  private isPendingScoreBonus = false;
 
   constructor() {
     this.initThree();
@@ -130,6 +133,10 @@ export class Game {
     this.setupControls();
 
     this.skills.onStatsUpdate((stats) => this.hud.updateSkills(stats));
+    this.skills.onPointsAwarded((points, isBonus) => {
+      this.pendingScorePoints = points;
+      this.isPendingScoreBonus = isBonus;
+    });
     this.skillBar.onSkillClick((skill) => this.tryExecuteSkill(skill));
     this.skillBar.onAbilityClick((ability) => this.tryExecuteAbility(ability));
     this.skillBar.attach(this.skills);
@@ -240,7 +247,16 @@ export class Game {
 
   private playActionFeedback() {
     this.player.playSkillSwing();
-    playSkillAttackVfx(this.scene, this.player.getPosition(), this.arena.getCenterBoss());
+    const points = this.pendingScorePoints;
+    this.pendingScorePoints = 0;
+    const boss = this.arena.getCenterBoss();
+    const isBonus = this.isPendingScoreBonus;
+    this.isPendingScoreBonus = false;
+    playSkillAttackVfx(this.scene, this.player.getPosition(), boss, () => {
+      if (points > 0) {
+        playFloatingCombatText(boss, points, isBonus ? 'bonus' : 'score');
+      }
+    });
   }
 
   private tryExecuteSkill(skill: SkillId) {

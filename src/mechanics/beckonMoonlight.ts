@@ -320,7 +320,7 @@ export class BeckonMoonlightMechanic {
         overlay.geometry.dispose();
         (overlay.material as THREE.Material).dispose();
         this.cleaveOverlays = this.cleaveOverlays.filter((o) => o !== overlay);
-      }, 400);
+      }, 100);
 
       if (index === this.state.clones.length - 1) {
         this.timers.push(setTimeout(() => this.resolvePatch2(), RESOLVE_PATCH2_DELAY));
