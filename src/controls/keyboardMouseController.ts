@@ -122,7 +122,13 @@ export function isModifierKeyCode(code: string): boolean {
 }
 
 export function isBindableKey(code: string): boolean {
-  if (!code || code === 'Escape' || code === 'Tab' || isModifierKeyCode(code)) {
+  if (
+    !code ||
+    code === 'Escape' ||
+    code === 'Tab' ||
+    code === 'Space' ||
+    isModifierKeyCode(code)
+  ) {
     return false;
   }
   return true;
@@ -375,6 +381,12 @@ export class KeyboardMouseController extends ControllerBase {
     document.addEventListener('keydown', (e: KeyboardEvent) => {
       if (e.repeat) return;
 
+      if (e.code === 'Space') {
+        e.preventDefault();
+        this._onBtnJumpPressed();
+        return;
+      }
+
       const skillBind = skillBindFromEvent(e);
       if (skillBind) {
         const skillHandler = this.skillMapping.get(skillBind);
@@ -393,6 +405,11 @@ export class KeyboardMouseController extends ControllerBase {
     });
 
     document.addEventListener('keyup', (e: KeyboardEvent) => {
+      if (e.code === 'Space') {
+        this._onBtnJumpReleased();
+        return;
+      }
+
       const armed = this.armedSkills.get(e.code);
       if (armed) {
         this.armedSkills.delete(e.code);

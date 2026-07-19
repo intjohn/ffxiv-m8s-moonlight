@@ -25,6 +25,10 @@ export interface StackResolveResult {
   inRangeRoles: string[];
 }
 
+function horizontalDistance(a: THREE.Vector3, b: THREE.Vector3): number {
+  return Math.hypot(a.x - b.x, a.z - b.z);
+}
+
 export function applyDeadZone(characters: Character[]): DamageEvent[] {
   const events: DamageEvent[] = [];
   for (const c of characters) {
@@ -48,7 +52,7 @@ export function resolvePinkAoE(
     const fromRole = marked.getRole();
     for (const c of characters) {
       if (c.getIsDown()) continue;
-      const dist = c.getPosition().distanceTo(center);
+      const dist = horizontalDistance(c.getPosition(), center);
       if (dist <= PINK_CIRCLE_RADIUS) {
         c.takeDamage(PINK_AOE_DAMAGE);
         events.push({
@@ -75,7 +79,7 @@ export function resolveStack(
   const center = stackChar.getPosition();
   const inRange = characters.filter((c) => {
     if (c.getIsDown()) return false;
-    return c.getPosition().distanceTo(center) <= STACK_CIRCLE_RADIUS;
+    return horizontalDistance(c.getPosition(), center) <= STACK_CIRCLE_RADIUS;
   });
   const inRangeRoles = inRange.map((c) => c.getRole());
 

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {
   MAX_HP,
   PARTY_ROLES,
+  PC_JUMP_GRAVITY,
+  PC_JUMP_SPEED,
   type MarkType,
   type PartyRoleName,
 } from '../constants.ts';
@@ -58,6 +60,10 @@ export class Character {
   private animInitialized = false;
   private skillSwingStartedAt = 0;
   private skillSwingActive = false;
+  private jumping = false;
+  private jumpVy = 0;
+  private airVx = 0;
+  private airVz = 0;
 
   constructor(role: PartyRoleName, initialPosition: CharacterPosition) {
     this.group = new THREE.Group();
@@ -341,6 +347,14 @@ export class Character {
     return this.isDown;
   }
 
+  isJumping(): boolean {
+    return this.jumping;
+  }
+
+  isGrounded(): boolean {
+    return !this.jumping && this.group.position.y <= 0;
+  }
+
   getMarkType(): MarkType {
     return this.markType;
   }
@@ -374,11 +388,44 @@ export class Character {
   }
 
   placeAt(position: THREE.Vector3, rotation?: number) {
+    this.clearJumpState();
     this.group.position.set(position.x, position.y, position.z);
     if (rotation !== undefined) {
       this.group.rotation.y = rotation;
     }
     this.resetLocomotionPose();
+  }
+
+  /** Start a jump with frozen world-space XZ velocity. Returns false if already airborne or down. */
+  tryJump(airVx: number, airVz: number): boolean {
+    if (this.isDown || this.jumping) return false;
+    this.jumping = true;
+    this.jumpVy = PC_JUMP_SPEED;
+    this.airVx = airVx;
+    this.airVz = airVz;
+    return true;
+  }
+
+  /** Apply frozen air XZ velocity and gravity. No-op when grounded. */
+  updateJump() {
+    if (!this.jumping || this.isDown) return;
+
+    this.group.position.x += this.airVx;
+    this.group.position.z += this.airVz;
+    this.group.position.y += this.jumpVy;
+    this.jumpVy -= PC_JUMP_GRAVITY;
+
+    if (this.group.position.y <= 0) {
+      this.group.position.y = 0;
+      this.clearJumpState();
+    }
+  }
+
+  private clearJumpState() {
+    this.jumping = false;
+    this.jumpVy = 0;
+    this.airVx = 0;
+    this.airVz = 0;
   }
 
   move(forward: number, right: number) {
@@ -446,6 +493,7 @@ export class Character {
   knockDown() {
     this.isDown = true;
     this.hp = 0;
+    this.clearJumpState();
     this.updateHpVisual();
     this.bodyGroup.rotation.z = Math.PI / 2;
     this.group.position.y = 0.3;

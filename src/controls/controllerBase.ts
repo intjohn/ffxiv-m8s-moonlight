@@ -35,6 +35,8 @@ export class ControllerBase {
   private btnAbility2ReleasedSubscribers: BtnSubscriber[] = [];
   private btnAutoMovePressedSubscribers: BtnSubscriber[] = [];
   private btnAutoMoveReleasedSubscribers: BtnSubscriber[] = [];
+  private btnJumpPressedSubscribers: BtnSubscriber[] = [];
+  private btnJumpReleasedSubscribers: BtnSubscriber[] = [];
   private btnMainRotatePressedSubscribers: BtnSubscriber[] = [];
   private btnMainRotateReleasedSubscribers: BtnSubscriber[] = [];
   private btnSubRotatePressedSubscribers: BtnSubscriber[] = [];
@@ -70,6 +72,8 @@ export class ControllerBase {
     this._onBtnAbility2Released = this._onBtnAbility2Released.bind(this);
     this._onBtnAutoMovePressed = this._onBtnAutoMovePressed.bind(this);
     this._onBtnAutoMoveReleased = this._onBtnAutoMoveReleased.bind(this);
+    this._onBtnJumpPressed = this._onBtnJumpPressed.bind(this);
+    this._onBtnJumpReleased = this._onBtnJumpReleased.bind(this);
     this._onBtnMainRotatePressed = this._onBtnMainRotatePressed.bind(this);
     this._onBtnMainRotateReleased = this._onBtnMainRotateReleased.bind(this);
     this._onBtnSubRotatePressed = this._onBtnSubRotatePressed.bind(this);
@@ -105,6 +109,8 @@ export class ControllerBase {
   subscribeBtnAbility2Released(s: BtnSubscriber) { this.btnAbility2ReleasedSubscribers.push(s); }
   subscribeBtnAutoMovePressed(s: BtnSubscriber) { this.btnAutoMovePressedSubscribers.push(s); }
   subscribeBtnAutoMoveReleased(s: BtnSubscriber) { this.btnAutoMoveReleasedSubscribers.push(s); }
+  subscribeBtnJumpPressed(s: BtnSubscriber) { this.btnJumpPressedSubscribers.push(s); }
+  subscribeBtnJumpReleased(s: BtnSubscriber) { this.btnJumpReleasedSubscribers.push(s); }
   subscribeBtnMainRotatePressed(s: BtnSubscriber) { this.btnMainRotatePressedSubscribers.push(s); }
   subscribeBtnMainRotateReleased(s: BtnSubscriber) { this.btnMainRotateReleasedSubscribers.push(s); }
   subscribeBtnSubRotatePressed(s: BtnSubscriber) { this.btnSubRotatePressedSubscribers.push(s); }
@@ -139,6 +145,8 @@ export class ControllerBase {
   _onBtnAbility2Released() { this.btnAbility2ReleasedSubscribers.forEach(s => s()); }
   _onBtnAutoMovePressed() { this.btnAutoMovePressedSubscribers.forEach(s => s()); }
   _onBtnAutoMoveReleased() { this.btnAutoMoveReleasedSubscribers.forEach(s => s()); }
+  _onBtnJumpPressed() { this.btnJumpPressedSubscribers.forEach(s => s()); }
+  _onBtnJumpReleased() { this.btnJumpReleasedSubscribers.forEach(s => s()); }
   _onBtnMainRotatePressed() { this.btnMainRotatePressedSubscribers.forEach(s => s()); }
   _onBtnMainRotateReleased() { this.btnMainRotateReleasedSubscribers.forEach(s => s()); }
   _onBtnSubRotatePressed() { this.btnSubRotatePressedSubscribers.forEach(s => s()); }

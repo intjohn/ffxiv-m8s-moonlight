@@ -34,6 +34,7 @@ import { Environment } from './scene/environment.ts';
 import { playFloatingCombatText } from './scene/floatingCombatText.ts';
 import { playSkillAttackVfx } from './scene/skillAttackVfx.ts';
 import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
+import { playJumpSfx } from './audio/sfx.ts';
 import { applyDeadZone } from './mechanics/damage.ts';
 import {
   classifyPlayerFaults,
@@ -83,6 +84,7 @@ export class Game {
   private btnAutoMove = false;
   private btnMainRotate = false;
   private btnSubRotate = false;
+  private jumpRequested = false;
 
   private playerFaults: string[] = [];
   private faultsClosed = false;
@@ -187,6 +189,7 @@ export class Game {
     this.controller.subscribeBtnUpRightPressed(() => { this.btnUpRight = true; });
     this.controller.subscribeBtnUpRightReleased(() => { this.btnUpRight = false; });
     this.controller.subscribeBtnAutoMovePressed(() => { this.btnAutoMove = !this.btnAutoMove; });
+    this.controller.subscribeBtnJumpPressed(() => { this.jumpRequested = true; });
     this.controller.subscribeBtnMainRotatePressed(() => {
       this.btnMainRotate = true;
       if (this.btnSubRotate) {
@@ -401,22 +404,48 @@ export class Game {
       }
     }
 
-    if (!this.movementEnabled) return;
+    if (!this.movementEnabled) {
+      this.jumpRequested = false;
+      return;
+    }
 
+    let moveForward = 0;
+    let moveRight = 0;
     if (forward === 1) {
       if (right) {
-        this.player.move(PC_MOVE_DIAGONAL_SPEED, right * PC_MOVE_DIAGONAL_SPEED);
+        moveForward = PC_MOVE_DIAGONAL_SPEED;
+        moveRight = right * PC_MOVE_DIAGONAL_SPEED;
       } else {
-        this.player.move(PC_MOVE_SPEED, 0);
+        moveForward = PC_MOVE_SPEED;
       }
     } else if (forward === -1) {
       if (right) {
-        this.player.move(-PC_MOVE_DIAGONAL_BACKOFF_SPEED, right * PC_MOVE_DIAGONAL_BACKOFF_SPEED);
+        moveForward = -PC_MOVE_DIAGONAL_BACKOFF_SPEED;
+        moveRight = right * PC_MOVE_DIAGONAL_BACKOFF_SPEED;
       } else {
-        this.player.move(-PC_BACKOFF_SPEED, 0);
+        moveForward = -PC_BACKOFF_SPEED;
       }
     } else if (right) {
-      this.player.move(0, right * PC_MOVE_SPEED);
+      moveRight = right * PC_MOVE_SPEED;
+    }
+
+    const yaw = this.player.getRotation();
+    const airVx =
+      Math.sin(yaw) * moveForward - Math.cos(yaw) * moveRight;
+    const airVz =
+      Math.cos(yaw) * moveForward + Math.sin(yaw) * moveRight;
+
+    if (this.jumpRequested) {
+      this.jumpRequested = false;
+      if (this.player.isGrounded() && this.player.tryJump(airVx, airVz)) {
+        playJumpSfx();
+      }
+    }
+
+    if (this.player.isJumping()) {
+      this.player.updateJump();
+    } else if (moveForward || moveRight) {
+      this.player.move(moveForward, moveRight);
     }
 
     applyDeadZone([this.player]);

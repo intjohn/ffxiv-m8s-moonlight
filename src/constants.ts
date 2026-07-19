@@ -23,6 +23,9 @@ export const PC_BACKOFF_SPEED = PC_MOVE_SPEED * 0.6;
 export const PC_MOVE_DIAGONAL_BACKOFF_SPEED = PC_BACKOFF_SPEED * Math.SQRT1_2;
 export const PC_ROTATE_SPEED = 0.05;
 export const NPC_MOVE_SPEED = 0.1;
+/** Per-frame upward impulse on jump takeoff (~1.35 peak, ~0.5s airtime at 60fps). */
+export const PC_JUMP_SPEED = 0.18;
+export const PC_JUMP_GRAVITY = 0.012;
 
 // Combat
 export const MAX_HP = 10000;

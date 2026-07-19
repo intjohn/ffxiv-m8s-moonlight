@@ -17,3 +17,8 @@ export function playOrbHitSfx(): void {
   const audio = new Audio('/決定ボタンを押す39.mp3');
   void audio.play();
 }
+
+export function playJumpSfx(): void {
+  const audio = new Audio('/ペタッ.mp3');
+  void audio.play();
+}
