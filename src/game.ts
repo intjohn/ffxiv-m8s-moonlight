@@ -480,7 +480,7 @@ export class Game {
     const targetY = Math.sin(v) * dist + CAMERA_HEIGHT_BIAS + tilt;
     const targetZ = playerPos.z + Math.cos(h) * Math.cos(v) * dist;
 
-    this.camera.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.1);
+    this.camera.position.set(targetX, targetY, targetZ);
     this.camera.lookAt(playerPos.x, focusY, playerPos.z);
   }
 
