@@ -40,7 +40,7 @@ import {
 } from './mechanics/faults.ts';
 import { COUNTDOWN_DURATION } from './mechanics/timing.ts';
 import { NpcStrategyAI } from './ai/npcStrategy.ts';
-import { SkillSystem, type SkillId } from './skills/skillSystem.ts';
+import { SkillSystem, type AbilityId, type SkillId } from './skills/skillSystem.ts';
 import { Hud } from './ui/hud.ts';
 import { SkillBar } from './ui/skillBar.ts';
 import { showRoleSelect, showResults } from './ui/roleSelect.ts';
@@ -88,7 +88,9 @@ export class Game {
 
   constructor() {
     this.initThree();
-    showRoleSelect((role, skillKeys, movementKeys) => this.startGame(role, skillKeys, movementKeys));
+    showRoleSelect((role, skillKeys, movementKeys, advancedMode) =>
+      this.startGame(role, skillKeys, movementKeys, advancedMode)
+    );
     this.animate();
   }
 
@@ -129,6 +131,7 @@ export class Game {
 
     this.skills.onStatsUpdate((stats) => this.hud.updateSkills(stats));
     this.skillBar.onSkillClick((skill) => this.tryExecuteSkill(skill));
+    this.skillBar.onAbilityClick((ability) => this.tryExecuteAbility(ability));
     this.skillBar.attach(this.skills);
 
     this.mechanic.onEvent((event, data) => {
@@ -230,21 +233,43 @@ export class Game {
     this.controller.subscribeBtnSkill2Pressed(() => trySkill(2));
     this.controller.subscribeBtnSkill3Pressed(() => trySkill(3));
     this.controller.subscribeBtnSkill4Pressed(() => trySkill(4));
+    const tryAbility = (ability: AbilityId) => this.tryExecuteAbility(ability);
+    this.controller.subscribeBtnAbility1Pressed(() => tryAbility(1));
+    this.controller.subscribeBtnAbility2Pressed(() => tryAbility(2));
+  }
+
+  private playActionFeedback() {
+    this.player.playSkillSwing();
+    playSkillAttackVfx(this.scene, this.player.getPosition(), this.arena.getCenterBoss());
   }
 
   private tryExecuteSkill(skill: SkillId) {
     if (!this.isPlaying || this.player.getIsDown()) return;
     if (this.skills.executeSkill(skill)) {
       this.skillBar.flash(skill);
-      this.player.playSkillSwing();
-      playSkillAttackVfx(this.scene, this.player.getPosition(), this.arena.getCenterBoss());
+      this.playActionFeedback();
     }
   }
 
-  private startGame(role: PartyRoleName, skillKeys: SkillKeyBinds, movementKeys: MovementKeyBinds) {
+  private tryExecuteAbility(ability: AbilityId) {
+    if (!this.isPlaying || this.player.getIsDown()) return;
+    if (this.skills.executeAbility(ability)) {
+      this.skillBar.flashAbility(ability);
+      this.playActionFeedback();
+    }
+  }
+
+  private startGame(
+    role: PartyRoleName,
+    skillKeys: SkillKeyBinds,
+    movementKeys: MovementKeyBinds,
+    advancedMode: boolean
+  ) {
     this.playerRole = role;
     this.playerFaults = [];
     this.faultsClosed = false;
+    this.skills.setAdvancedMode(advancedMode);
+    this.skillBar.setAdvancedVisible(advancedMode);
     this.controller.configureMovementKeys(movementKeys);
     this.controller.configureSkillKeys(skillKeys);
     this.skillBar.setKeyLabels(skillKeys);
@@ -465,9 +490,12 @@ export class Game {
     if (this.isPlaying) {
       const queued = this.skills.tick(performance.now());
       if (queued !== null) {
-        this.skillBar.flash(queued);
-        this.player.playSkillSwing();
-        playSkillAttackVfx(this.scene, this.player.getPosition(), this.arena.getCenterBoss());
+        if (queued.kind === 'skill') {
+          this.skillBar.flash(queued.id);
+        } else {
+          this.skillBar.flashAbility(queued.id);
+        }
+        this.playActionFeedback();
       }
 
       this.updatePlayer();

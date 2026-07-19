@@ -21,6 +21,18 @@ import {
 import type { SkillStats } from '../skills/skillSystem.ts';
 import { initCreditsFooter, setCreditsFooterAllowed } from './creditsFooter.ts';
 
+const GAME_MODE_STORAGE_KEY = 'gameMode';
+
+export type GameMode = 'normal' | 'advanced';
+
+function loadGameMode(): GameMode {
+  return localStorage.getItem(GAME_MODE_STORAGE_KEY) === 'advanced' ? 'advanced' : 'normal';
+}
+
+function saveGameMode(mode: GameMode) {
+  localStorage.setItem(GAME_MODE_STORAGE_KEY, mode);
+}
+
 function isMovementSlot(slot: BindSlot): slot is MovementSlot {
   return (MOVEMENT_SLOTS as string[]).includes(slot);
 }
@@ -30,7 +42,12 @@ function hasAnyModifier(e: KeyboardEvent): boolean {
 }
 
 export function showRoleSelect(
-  onStart: (role: PartyRoleName, skillKeys: SkillKeyBinds, movementKeys: MovementKeyBinds) => void
+  onStart: (
+    role: PartyRoleName,
+    skillKeys: SkillKeyBinds,
+    movementKeys: MovementKeyBinds,
+    advancedMode: boolean
+  ) => void
 ) {
   const overlay = document.getElementById('instructions')!;
   const menuBlur = document.getElementById('menuBlur')!;
@@ -46,6 +63,8 @@ export function showRoleSelect(
   const tiltInput = document.getElementById('tiltCameraInput') as HTMLInputElement;
   const tiltValue = document.getElementById('tiltCameraValue')!;
   const startBtn = document.getElementById('startButton')!;
+  const modeNormalBtn = document.getElementById('modeNormalBtn')!;
+  const modeAdvancedBtn = document.getElementById('modeAdvancedBtn')!;
   const bindButtons = Array.from(
     document.querySelectorAll<HTMLButtonElement>('.skill-bind-btn')
   );
@@ -53,6 +72,24 @@ export function showRoleSelect(
   let skillKeys = loadSkillKeys();
   let movementKeys = loadMovementKeys();
   let listeningSlot: BindSlot | null = null;
+  let gameMode = loadGameMode();
+
+  const refreshModeToggle = () => {
+    modeNormalBtn.classList.toggle('is-active', gameMode === 'normal');
+    modeAdvancedBtn.classList.toggle('is-active', gameMode === 'advanced');
+  };
+  refreshModeToggle();
+
+  modeNormalBtn.onclick = () => {
+    gameMode = 'normal';
+    saveGameMode(gameMode);
+    refreshModeToggle();
+  };
+  modeAdvancedBtn.onclick = () => {
+    gameMode = 'advanced';
+    saveGameMode(gameMode);
+    refreshModeToggle();
+  };
 
   const lastRole = localStorage.getItem('lastSelectedRole') as PartyRoleName | null;
   if (lastRole && ALL_ROLES.includes(lastRole)) {
@@ -189,12 +226,13 @@ export function showRoleSelect(
     localStorage.setItem('lastSelectedRole', role);
     saveMovementKeys(movementKeys);
     saveSkillKeys(skillKeys);
+    saveGameMode(gameMode);
     saveTiltCamera(Number(tiltInput.value));
     overlay.style.display = 'none';
     menuBlur.classList.add('is-hidden');
     setCreditsFooterAllowed(false);
     playBgm();
-    onStart(role, skillKeys, movementKeys);
+    onStart(role, skillKeys, movementKeys, gameMode === 'advanced');
   };
 }
 

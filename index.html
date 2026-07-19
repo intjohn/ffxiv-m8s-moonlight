@@ -147,6 +147,19 @@
       z-index: 100;
       pointer-events: auto;
     }
+    #abilityBar {
+      position: absolute;
+      bottom: 108px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      z-index: 100;
+      pointer-events: auto;
+    }
+    #abilityBar.is-hidden {
+      display: none;
+    }
     .skill-btn {
       position: relative;
       width: 64px;
@@ -161,6 +174,21 @@
       box-shadow:
         0 4px 5px rgba(0, 0, 0, 0.55);
       transition: transform 0.08s ease, filter 0.08s ease;
+    }
+    .ability-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+    }
+    .ability-btn .skill-face {
+      border-radius: 6px;
+      background: linear-gradient(180deg, #6a5270 0%, #4a334c 100%);
+    }
+    .ability-btn .skill-key {
+      font-size: 18px;
+    }
+    .ability-btn .skill-gcd {
+      border-radius: 6px;
     }
     .skill-face {
       position: absolute;
@@ -401,6 +429,31 @@
       margin: 12px 0;
       line-height: 1.6;
     }
+    .mode-toggle {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 0 0 12px;
+    }
+    .mode-toggle-btn {
+      flex: 1;
+      padding: 8px 12px;
+      margin: 0;
+      border: 1px solid var(--ff-border, #555);
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--ff-text-muted);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .mode-toggle-btn.is-active {
+      background: rgba(82, 112, 165, 0.55);
+      color: var(--ff-text);
+      border-color: #7a9ad0;
+    }
+    .mode-toggle-btn:hover {
+      background: rgba(82, 112, 165, 0.35);
+    }
     .result-row {
       display: flex;
       justify-content: space-between;
@@ -562,6 +615,7 @@
 
     <div id="countdown"></div>
 
+    <div id="abilityBar" class="is-hidden"></div>
     <div id="skillBar"></div>
 
     <div id="instructions">
@@ -574,7 +628,12 @@
       <p>閃躲的同時打出技能連段！</p>
       <div class="controls-hint">
         WASD — Move &nbsp;|&nbsp; Mouse — Camera<br>
-        Q/E — Strafe &nbsp;|&nbsp; Scroll — Zoom &nbsp;|&nbsp; 1–4 / Click — Skills (2.5s GCD)
+        Q/E — Strafe &nbsp;|&nbsp; Scroll — Zoom &nbsp;|&nbsp; 1–4 / Click — Skills (2.5s GCD)<br>
+        Advanced: 5–6 — oGCD Abilities
+      </div>
+      <div class="mode-toggle" role="group" aria-label="Game mode">
+        <button type="button" class="mode-toggle-btn is-active" id="modeNormalBtn" data-mode="normal">Normal</button>
+        <button type="button" class="mode-toggle-btn" id="modeAdvancedBtn" data-mode="advanced">Advanced</button>
       </div>
       <label for="roleSelect"><strong>Select your role:</strong></label>
       <select id="roleSelect">
@@ -638,6 +697,14 @@
         <div class="skill-bind-row">
           <label>Skill 4</label>
           <button type="button" class="skill-bind-btn" data-slot="skill4">4</button>
+        </div>
+        <div class="skill-bind-row">
+          <label>Ability 1</label>
+          <button type="button" class="skill-bind-btn" data-slot="ability1">5</button>
+        </div>
+        <div class="skill-bind-row">
+          <label>Ability 2</label>
+          <button type="button" class="skill-bind-btn" data-slot="ability2">6</button>
         </div>
       </div>
       <label for="tiltCameraInput"><strong>Camera tilt:</strong></label>

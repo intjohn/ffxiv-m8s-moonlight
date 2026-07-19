@@ -11,7 +11,7 @@ export type SkillKeyBind = string;
 
 export type MovementSlot = 'up' | 'down' | 'left' | 'right' | 'upLeft' | 'upRight';
 
-export type SkillSlot = 'skill1' | 'skill2' | 'skill3' | 'skill4';
+export type SkillSlot = 'skill1' | 'skill2' | 'skill3' | 'skill4' | 'ability1' | 'ability2';
 
 export type BindSlot = MovementSlot | SkillSlot;
 
@@ -29,6 +29,8 @@ export interface SkillKeyBinds {
   skill2: SkillKeyBind;
   skill3: SkillKeyBind;
   skill4: SkillKeyBind;
+  ability1: SkillKeyBind;
+  ability2: SkillKeyBind;
 }
 
 export interface SkillBindLabelParts {
@@ -48,6 +50,8 @@ export interface KeyboardMouseConfig {
     skill2?: SkillKeyBind;
     skill3?: SkillKeyBind;
     skill4?: SkillKeyBind;
+    ability1?: SkillKeyBind;
+    ability2?: SkillKeyBind;
   };
   mouseButtonSwitch?: boolean;
 }
@@ -55,7 +59,7 @@ export interface KeyboardMouseConfig {
 type ConfigKeysKey = keyof NonNullable<KeyboardMouseConfig['keys']>;
 
 export const MOVEMENT_SLOTS: MovementSlot[] = ['up', 'down', 'left', 'right', 'upLeft', 'upRight'];
-export const SKILL_SLOTS: SkillSlot[] = ['skill1', 'skill2', 'skill3', 'skill4'];
+export const SKILL_SLOTS: SkillSlot[] = ['skill1', 'skill2', 'skill3', 'skill4', 'ability1', 'ability2'];
 
 const MODIFIER_PREFIX: Record<KeyModifier, string> = {
   shift: 'Shift',
@@ -85,6 +89,8 @@ const DEFAULT_SKILL_BINDS: SkillKeyBinds = {
   skill2: 'Digit2',
   skill3: 'Digit3',
   skill4: 'Digit4',
+  ability1: 'Digit5',
+  ability2: 'Digit6',
 };
 
 const DEFAULT_CONFIG: KeyboardMouseConfig = {
@@ -314,6 +320,8 @@ export class KeyboardMouseController extends ControllerBase {
       skill2: [this._onBtnSkill2Pressed, this._onBtnSkill2Released],
       skill3: [this._onBtnSkill3Pressed, this._onBtnSkill3Released],
       skill4: [this._onBtnSkill4Pressed, this._onBtnSkill4Released],
+      ability1: [this._onBtnAbility1Pressed, this._onBtnAbility1Released],
+      ability2: [this._onBtnAbility2Pressed, this._onBtnAbility2Released],
     };
 
     const movementKeys = loadMovementKeys();
@@ -347,6 +355,8 @@ export class KeyboardMouseController extends ControllerBase {
       skill2: this.config.keys?.skill2 ?? DEFAULT_SKILL_BINDS.skill2,
       skill3: this.config.keys?.skill3 ?? DEFAULT_SKILL_BINDS.skill3,
       skill4: this.config.keys?.skill4 ?? DEFAULT_SKILL_BINDS.skill4,
+      ability1: this.config.keys?.ability1 ?? DEFAULT_SKILL_BINDS.ability1,
+      ability2: this.config.keys?.ability2 ?? DEFAULT_SKILL_BINDS.ability2,
     };
   }
 
