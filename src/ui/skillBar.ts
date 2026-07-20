@@ -1,4 +1,8 @@
 import type { AbilityId, SkillId, SkillSystem } from '../skills/skillSystem.ts';
+import {
+  gamepadButtonLabel,
+  type GamepadActionBinds,
+} from '../controls/gamepadController.ts';
 import { renderSkillBindLabel, type SkillKeyBinds } from '../controls/keyboardMouseController.ts';
 
 function createComboOverlay(rx = '10'): SVGSVGElement {
@@ -165,6 +169,25 @@ export class SkillBar {
       const label = this.abilityLabels.get(id);
       const bind = binds[`ability${id}` as keyof SkillKeyBinds];
       if (label && bind) renderSkillBindLabel(label, bind);
+    }
+  }
+
+  setGamepadKeyLabels(binds: GamepadActionBinds) {
+    for (const id of [1, 2, 3, 4] as SkillId[]) {
+      const label = this.labels.get(id);
+      const slot = `skill${id}` as keyof GamepadActionBinds;
+      if (label) {
+        label.replaceChildren();
+        label.textContent = gamepadButtonLabel(binds[slot]);
+      }
+    }
+    for (const id of [1, 2] as AbilityId[]) {
+      const label = this.abilityLabels.get(id);
+      const slot = `ability${id}` as keyof GamepadActionBinds;
+      if (label) {
+        label.replaceChildren();
+        label.textContent = gamepadButtonLabel(binds[slot]);
+      }
     }
   }
 

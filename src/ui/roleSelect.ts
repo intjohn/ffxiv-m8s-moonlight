@@ -3,6 +3,20 @@ import { loadTiltCamera, saveTiltCamera } from '../camera/tiltCamera.ts';
 import type { PartyRoleName } from '../constants.ts';
 import { ALL_ROLES, PARTY_ROLES } from '../constants.ts';
 import {
+  gamepadButtonLabel,
+  GAMEPAD_ACTION_SLOTS,
+  loadGamepadActionBinds,
+  pollGamepadBindPress,
+  saveGamepadActionBinds,
+  type GamepadActionBinds,
+  type GamepadActionSlot,
+} from '../controls/gamepadController.ts';
+import {
+  loadInputDevice,
+  saveInputDevice,
+  type InputDevice,
+} from '../controls/inputDevice.ts';
+import {
   isBindableKey,
   keyCodeToLabel,
   loadMovementKeys,
@@ -29,6 +43,16 @@ const GAME_MODE_STORAGE_KEY = 'gameMode';
 
 export type GameMode = 'normal' | 'advanced';
 
+const KEYBOARD_HINT =
+  'WASD — Move &nbsp;|&nbsp; Mouse — Camera<br>' +
+  'Q/E — Strafe &nbsp;|&nbsp; Scroll — Zoom &nbsp;|&nbsp; 1–4 / Click — Skills (2.5s GCD)<br>' +
+  'Advanced: 5–6 — oGCD Abilities';
+
+const GAMEPAD_HINT =
+  'LS — Move &nbsp;|&nbsp; RS — Camera &nbsp;|&nbsp; LB+RS — Zoom<br>' +
+  'Face / D-pad / RB — Skills &amp; Jump<br>' +
+  'Advanced: Abilities on bound buttons';
+
 function loadGameMode(): GameMode {
   return localStorage.getItem(GAME_MODE_STORAGE_KEY) === 'advanced' ? 'advanced' : 'normal';
 }
@@ -50,7 +74,9 @@ export function showRoleSelect(
     role: PartyRoleName,
     skillKeys: SkillKeyBinds,
     movementKeys: MovementKeyBinds,
-    advancedMode: boolean
+    advancedMode: boolean,
+    inputDevice: InputDevice,
+    gamepadBinds: GamepadActionBinds
   ) => void
 ) {
   const overlay = document.getElementById('instructions')!;
@@ -58,6 +84,9 @@ export function showRoleSelect(
   const detailConfig = document.getElementById('detailConfig')!;
   const detailConfigBtn = document.getElementById('detailConfigBtn')!;
   const detailConfigClose = document.getElementById('detailConfigClose')!;
+  const controlsHint = document.getElementById('controlsHint')!;
+  const keyboardSettings = document.getElementById('keyboardSettings')!;
+  const gamepadSettings = document.getElementById('gamepadSettings')!;
   overlay.style.display = 'block';
   menuBlur.classList.remove('is-hidden');
   initCreditsFooter();
@@ -69,17 +98,27 @@ export function showRoleSelect(
   const startBtn = document.getElementById('startButton')!;
   const modeNormalBtn = document.getElementById('modeNormalBtn')!;
   const modeAdvancedBtn = document.getElementById('modeAdvancedBtn')!;
+  const inputKeyboardBtn = document.getElementById('inputKeyboardBtn')!;
+  const inputGamepadBtn = document.getElementById('inputGamepadBtn')!;
   const movementStandardBtn = document.getElementById('movementStandardBtn')!;
   const movementLegacyBtn = document.getElementById('movementLegacyBtn')!;
   const bindButtons = Array.from(
-    document.querySelectorAll<HTMLButtonElement>('.skill-bind-btn')
+    document.querySelectorAll<HTMLButtonElement>('#keyboardSettings .skill-bind-btn')
+  );
+  const gamepadBindButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.gamepad-bind-btn')
   );
 
   let skillKeys = loadSkillKeys();
   let movementKeys = loadMovementKeys();
+  let gamepadBinds = loadGamepadActionBinds();
   let listeningSlot: BindSlot | null = null;
+  let listeningGamepadSlot: GamepadActionSlot | null = null;
+  let gamepadPrevButtons = new Map<number, boolean>();
+  let gamepadPollId: number | null = null;
   let gameMode = loadGameMode();
   let movementMode = loadMovementMode();
+  let inputDevice = loadInputDevice();
 
   const refreshModeToggle = () => {
     modeNormalBtn.classList.toggle('is-active', gameMode === 'normal');
@@ -140,9 +179,63 @@ export function showRoleSelect(
     }
   };
 
+  const setGamepadBindLabel = (btn: HTMLButtonElement, slot: GamepadActionSlot) => {
+    if (listeningGamepadSlot === slot) {
+      btn.textContent = 'Press a button…';
+      return;
+    }
+    btn.textContent = gamepadButtonLabel(gamepadBinds[slot]);
+  };
+
+  const refreshGamepadBindLabels = () => {
+    for (const btn of gamepadBindButtons) {
+      const slot = btn.dataset.gamepadSlot as GamepadActionSlot;
+      setGamepadBindLabel(btn, slot);
+      btn.classList.toggle('is-listening', listeningGamepadSlot === slot);
+    }
+  };
+
   const stopListening = () => {
     listeningSlot = null;
     refreshBindLabels();
+  };
+
+  const stopGamepadPoll = () => {
+    if (gamepadPollId !== null) {
+      cancelAnimationFrame(gamepadPollId);
+      gamepadPollId = null;
+    }
+  };
+
+  const stopGamepadListening = () => {
+    listeningGamepadSlot = null;
+    stopGamepadPoll();
+    refreshGamepadBindLabels();
+  };
+
+  const refreshInputDeviceToggle = () => {
+    inputKeyboardBtn.classList.toggle('is-active', inputDevice === 'keyboard');
+    inputGamepadBtn.classList.toggle('is-active', inputDevice === 'gamepad');
+    controlsHint.innerHTML = inputDevice === 'gamepad' ? GAMEPAD_HINT : KEYBOARD_HINT;
+    keyboardSettings.classList.toggle('is-hidden', inputDevice === 'gamepad');
+    gamepadSettings.classList.toggle('is-hidden', inputDevice === 'keyboard');
+    if (inputDevice === 'keyboard') {
+      stopGamepadListening();
+    } else {
+      stopListening();
+    }
+  };
+  refreshInputDeviceToggle();
+
+  inputKeyboardBtn.onclick = () => {
+    inputDevice = 'keyboard';
+    saveInputDevice(inputDevice);
+    refreshInputDeviceToggle();
+  };
+  inputGamepadBtn.onclick = () => {
+    inputDevice = 'gamepad';
+    saveInputDevice(inputDevice);
+    refreshInputDeviceToggle();
   };
 
   const isConfigOpen = () => detailConfig.classList.contains('is-open');
@@ -154,11 +247,13 @@ export function showRoleSelect(
 
   const closeConfig = () => {
     stopListening();
+    stopGamepadListening();
     detailConfig.classList.remove('is-open');
     detailConfig.setAttribute('aria-hidden', 'true');
   };
 
   refreshBindLabels();
+  refreshGamepadBindLabels();
 
   const applyBind = (slot: BindSlot, bind: string) => {
     const previous = isMovementSlot(slot) ? movementKeys[slot] : skillKeys[slot];
@@ -188,7 +283,49 @@ export function showRoleSelect(
     saveSkillKeys(skillKeys);
   };
 
+  const applyGamepadBind = (slot: GamepadActionSlot, button: number) => {
+    const previous = gamepadBinds[slot];
+    const next = { ...gamepadBinds, [slot]: button };
+    for (const other of GAMEPAD_ACTION_SLOTS) {
+      if (other !== slot && next[other] === button) {
+        next[other] = previous;
+      }
+    }
+    gamepadBinds = next;
+    saveGamepadActionBinds(gamepadBinds);
+  };
+
+  const pollGamepadListening = () => {
+    if (!listeningGamepadSlot) return;
+    const pressed = pollGamepadBindPress(gamepadPrevButtons);
+    if (pressed !== null) {
+      applyGamepadBind(listeningGamepadSlot, pressed);
+      stopGamepadListening();
+      return;
+    }
+    gamepadPollId = requestAnimationFrame(pollGamepadListening);
+  };
+
+  const startGamepadListening = (slot: GamepadActionSlot) => {
+    listeningGamepadSlot = slot;
+    gamepadPrevButtons = new Map();
+    // Seed current presses so already-held buttons don't immediately bind.
+    pollGamepadBindPress(gamepadPrevButtons);
+    refreshGamepadBindLabels();
+    stopGamepadPoll();
+    gamepadPollId = requestAnimationFrame(pollGamepadListening);
+  };
+
   const onKeyCapture = (e: KeyboardEvent) => {
+    if (listeningGamepadSlot) {
+      if (e.code === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        stopGamepadListening();
+      }
+      return;
+    }
+
     if (listeningSlot) {
       e.preventDefault();
       e.stopPropagation();
@@ -236,6 +373,17 @@ export function showRoleSelect(
     };
   }
 
+  for (const btn of gamepadBindButtons) {
+    btn.onclick = () => {
+      const slot = btn.dataset.gamepadSlot as GamepadActionSlot;
+      if (listeningGamepadSlot === slot) {
+        stopGamepadListening();
+      } else {
+        startGamepadListening(slot);
+      }
+    };
+  }
+
   const tilt = loadTiltCamera();
   tiltInput.value = String(tilt);
   tiltValue.textContent = String(tilt);
@@ -245,19 +393,29 @@ export function showRoleSelect(
 
   startBtn.onclick = () => {
     document.removeEventListener('keydown', onKeyCapture, true);
+    stopGamepadListening();
     closeConfig();
     const role = select.value as PartyRoleName;
     localStorage.setItem('lastSelectedRole', role);
     saveMovementKeys(movementKeys);
     saveSkillKeys(skillKeys);
+    saveGamepadActionBinds(gamepadBinds);
     saveGameMode(gameMode);
     saveMovementMode(movementMode);
+    saveInputDevice(inputDevice);
     saveTiltCamera(Number(tiltInput.value));
     overlay.style.display = 'none';
     menuBlur.classList.add('is-hidden');
     setCreditsFooterAllowed(false);
     playBgm();
-    onStart(role, skillKeys, movementKeys, gameMode === 'advanced');
+    onStart(
+      role,
+      skillKeys,
+      movementKeys,
+      gameMode === 'advanced',
+      inputDevice,
+      gamepadBinds
+    );
   };
 }
 

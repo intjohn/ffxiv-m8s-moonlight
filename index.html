@@ -163,6 +163,10 @@
     #abilityBar.is-hidden {
       display: none;
     }
+    #keyboardSettings.is-hidden,
+    #gamepadSettings.is-hidden {
+      display: none;
+    }
     .skill-btn {
       position: relative;
       width: 64px;
@@ -633,7 +637,11 @@
       </button>
       <h2>M8S「幻狼招來」模擬器</h2>
       <p>閃躲的同時打出技能連段！</p>
-      <div class="controls-hint">
+      <div class="mode-toggle" role="group" aria-label="Input device">
+        <button type="button" class="mode-toggle-btn is-active" id="inputKeyboardBtn" data-device="keyboard">Keyboard</button>
+        <button type="button" class="mode-toggle-btn" id="inputGamepadBtn" data-device="gamepad">Gamepad</button>
+      </div>
+      <div class="controls-hint" id="controlsHint">
         WASD — Move &nbsp;|&nbsp; Mouse — Camera<br>
         Q/E — Strafe &nbsp;|&nbsp; Scroll — Zoom &nbsp;|&nbsp; 1–4 / Click — Skills (2.5s GCD)<br>
         Advanced: 5–6 — oGCD Abilities
@@ -660,63 +668,99 @@
     <div id="detailConfig" aria-hidden="true">
       <button type="button" class="panel-icon-btn" id="detailConfigClose" aria-label="Close">×</button>
       <h2>Settings</h2>
-      <strong>Movement keys:</strong>
-      <div class="skill-binds" id="movementBinds">
-        <div class="skill-bind-row">
-          <label>Forward</label>
-          <button type="button" class="skill-bind-btn" data-slot="up">W</button>
+      <div id="keyboardSettings">
+        <strong>Movement keys:</strong>
+        <div class="skill-binds" id="movementBinds">
+          <div class="skill-bind-row">
+            <label>Forward</label>
+            <button type="button" class="skill-bind-btn" data-slot="up">W</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Back</label>
+            <button type="button" class="skill-bind-btn" data-slot="down">S</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Turn Left</label>
+            <button type="button" class="skill-bind-btn" data-slot="left">A</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Turn Right</label>
+            <button type="button" class="skill-bind-btn" data-slot="right">D</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Strafe Left</label>
+            <button type="button" class="skill-bind-btn" data-slot="upLeft">Q</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Strafe Right</label>
+            <button type="button" class="skill-bind-btn" data-slot="upRight">E</button>
+          </div>
         </div>
-        <div class="skill-bind-row">
-          <label>Back</label>
-          <button type="button" class="skill-bind-btn" data-slot="down">S</button>
+        <label><strong>Movement type:</strong></label>
+        <div class="mode-toggle" role="group" aria-label="Movement type">
+          <button type="button" class="mode-toggle-btn is-active" id="movementStandardBtn" data-mode="standard">Standard (character-based)</button>
+          <button type="button" class="mode-toggle-btn" id="movementLegacyBtn" data-mode="legacy">Legacy (camera-based)</button>
         </div>
-        <div class="skill-bind-row">
-          <label>Turn Left</label>
-          <button type="button" class="skill-bind-btn" data-slot="left">A</button>
-        </div>
-        <div class="skill-bind-row">
-          <label>Turn Right</label>
-          <button type="button" class="skill-bind-btn" data-slot="right">D</button>
-        </div>
-        <div class="skill-bind-row">
-          <label>Strafe Left</label>
-          <button type="button" class="skill-bind-btn" data-slot="upLeft">Q</button>
-        </div>
-        <div class="skill-bind-row">
-          <label>Strafe Right</label>
-          <button type="button" class="skill-bind-btn" data-slot="upRight">E</button>
+        <strong>Skill keys:</strong>
+        <div class="skill-binds" id="skillBinds">
+          <div class="skill-bind-row">
+            <label>Skill 1</label>
+            <button type="button" class="skill-bind-btn" data-slot="skill1">1</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Skill 2</label>
+            <button type="button" class="skill-bind-btn" data-slot="skill2">2</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Skill 3</label>
+            <button type="button" class="skill-bind-btn" data-slot="skill3">3</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Skill 4</label>
+            <button type="button" class="skill-bind-btn" data-slot="skill4">4</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Ability 1</label>
+            <button type="button" class="skill-bind-btn" data-slot="ability1">5</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Ability 2</label>
+            <button type="button" class="skill-bind-btn" data-slot="ability2">6</button>
+          </div>
         </div>
       </div>
-      <label><strong>Movement type:</strong></label>
-      <div class="mode-toggle" role="group" aria-label="Movement type">
-        <button type="button" class="mode-toggle-btn is-active" id="movementStandardBtn" data-mode="standard">Standard (character-based)</button>
-        <button type="button" class="mode-toggle-btn" id="movementLegacyBtn" data-mode="legacy">Legacy (camera-based)</button>
-      </div>
-      <strong>Skill keys:</strong>
-      <div class="skill-binds" id="skillBinds">
-        <div class="skill-bind-row">
-          <label>Skill 1</label>
-          <button type="button" class="skill-bind-btn" data-slot="skill1">1</button>
-        </div>
-        <div class="skill-bind-row">
-          <label>Skill 2</label>
-          <button type="button" class="skill-bind-btn" data-slot="skill2">2</button>
-        </div>
-        <div class="skill-bind-row">
-          <label>Skill 3</label>
-          <button type="button" class="skill-bind-btn" data-slot="skill3">3</button>
-        </div>
-        <div class="skill-bind-row">
-          <label>Skill 4</label>
-          <button type="button" class="skill-bind-btn" data-slot="skill4">4</button>
-        </div>
-        <div class="skill-bind-row">
-          <label>Ability 1</label>
-          <button type="button" class="skill-bind-btn" data-slot="ability1">5</button>
-        </div>
-        <div class="skill-bind-row">
-          <label>Ability 2</label>
-          <button type="button" class="skill-bind-btn" data-slot="ability2">6</button>
+      <div id="gamepadSettings" class="is-hidden">
+        <p class="controls-hint" style="margin-top:0">LS — Move (camera-relative) &nbsp;|&nbsp; RS — Camera &nbsp;|&nbsp; LB+RS — Zoom</p>
+        <strong>Gamepad binds:</strong>
+        <div class="skill-binds" id="gamepadBinds">
+          <div class="skill-bind-row">
+            <label>Skill 1</label>
+            <button type="button" class="skill-bind-btn gamepad-bind-btn" data-gamepad-slot="skill1">X</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Skill 2</label>
+            <button type="button" class="skill-bind-btn gamepad-bind-btn" data-gamepad-slot="skill2">Y</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Skill 3</label>
+            <button type="button" class="skill-bind-btn gamepad-bind-btn" data-gamepad-slot="skill3">B</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Skill 4</label>
+            <button type="button" class="skill-bind-btn gamepad-bind-btn" data-gamepad-slot="skill4">D↑</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Ability 1</label>
+            <button type="button" class="skill-bind-btn gamepad-bind-btn" data-gamepad-slot="ability1">RB</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Ability 2</label>
+            <button type="button" class="skill-bind-btn gamepad-bind-btn" data-gamepad-slot="ability2">D←</button>
+          </div>
+          <div class="skill-bind-row">
+            <label>Jump</label>
+            <button type="button" class="skill-bind-btn gamepad-bind-btn" data-gamepad-slot="jump">A</button>
+          </div>
         </div>
       </div>
       <label for="tiltCameraInput"><strong>Camera tilt:</strong></label>

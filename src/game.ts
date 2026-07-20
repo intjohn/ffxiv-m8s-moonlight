@@ -23,6 +23,12 @@ import {
   PC_ROTATE_SPEED,
   type PartyRoleName,
 } from './constants.ts';
+import { ControllerBase } from './controls/controllerBase.ts';
+import {
+  GamepadController,
+  type GamepadActionBinds,
+} from './controls/gamepadController.ts';
+import type { InputDevice } from './controls/inputDevice.ts';
 import {
   KeyboardMouseController,
   loadSkillKeys,
@@ -60,7 +66,8 @@ export class Game {
   private player!: Character;
   private npcs: Character[] = [];
   private allCharacters: Character[] = [];
-  private controller!: KeyboardMouseController;
+  private controller!: ControllerBase;
+  private gamepadController: GamepadController | null = null;
   private mechanic!: BeckonMoonlightMechanic;
   private npcAI!: NpcStrategyAI;
   private skills!: SkillSystem;
@@ -74,6 +81,7 @@ export class Game {
   private cameraTilt = 0;
   private cameraDistance = DEFAULT_CAMERA_DISTANCE;
   private movementMode: MovementMode = 'standard';
+  private inputDevice: InputDevice = 'keyboard';
 
   private isPlaying = false;
   private controlEnabled = false;
@@ -98,8 +106,22 @@ export class Game {
 
   constructor() {
     this.initThree();
-    showRoleSelect((role, skillKeys, movementKeys, advancedMode) =>
-      this.startGame(role, skillKeys, movementKeys, advancedMode)
+    showRoleSelect((
+      role,
+      skillKeys,
+      movementKeys,
+      advancedMode,
+      inputDevice,
+      gamepadBinds
+    ) =>
+      this.startGame(
+        role,
+        skillKeys,
+        movementKeys,
+        advancedMode,
+        inputDevice,
+        gamepadBinds
+      )
     );
     this.animate();
   }
@@ -135,9 +157,6 @@ export class Game {
     this.skills = new SkillSystem();
     this.skillBar = new SkillBar('skillBar');
     this.skillBar.setKeyLabels(loadSkillKeys());
-
-    this.controller = new KeyboardMouseController(this.renderer.domElement);
-    this.setupControls();
 
     this.skills.onStatsUpdate((stats) => this.hud.updateSkills(stats));
     this.skills.onPointsAwarded((points, isBonus) => {
@@ -287,17 +306,32 @@ export class Game {
     role: PartyRoleName,
     skillKeys: SkillKeyBinds,
     movementKeys: MovementKeyBinds,
-    advancedMode: boolean
+    advancedMode: boolean,
+    inputDevice: InputDevice,
+    gamepadBinds: GamepadActionBinds
   ) {
     this.playerRole = role;
     this.playerFaults = [];
     this.faultsClosed = false;
+    this.inputDevice = inputDevice;
     this.skills.setAdvancedMode(advancedMode);
     this.skillBar.setSkillBarVisible(true);
     this.skillBar.setAdvancedVisible(advancedMode);
-    this.controller.configureMovementKeys(movementKeys);
-    this.controller.configureSkillKeys(skillKeys);
-    this.skillBar.setKeyLabels(skillKeys);
+
+    if (inputDevice === 'gamepad') {
+      this.gamepadController = new GamepadController(gamepadBinds);
+      this.controller = this.gamepadController;
+      this.skillBar.setGamepadKeyLabels(gamepadBinds);
+    } else {
+      const kbm = new KeyboardMouseController(this.renderer.domElement);
+      kbm.configureMovementKeys(movementKeys);
+      kbm.configureSkillKeys(skillKeys);
+      this.controller = kbm;
+      this.gamepadController = null;
+      this.skillBar.setKeyLabels(skillKeys);
+    }
+    this.setupControls();
+
     this.cameraTilt = loadTiltCamera();
     this.cameraDistance = loadCameraDistance();
     this.movementMode = loadMovementMode();
@@ -367,6 +401,65 @@ export class Game {
   private updatePlayer() {
     if (!this.controlEnabled || this.player.getIsDown()) return;
 
+    const camYaw = this.cameraAngle.horizontal - Math.PI;
+    const stick = this.gamepadController?.getMoveStick() ?? null;
+
+    if (this.inputDevice === 'gamepad' && stick) {
+      if (!this.movementEnabled) {
+        this.jumpRequested = false;
+        return;
+      }
+
+      const moveYaw = camYaw + Math.atan2(-stick.x, -stick.y);
+      this.player.rotateTo(moveYaw);
+      const moveForward = PC_MOVE_SPEED;
+      const airVx = Math.sin(moveYaw) * moveForward;
+      const airVz = Math.cos(moveYaw) * moveForward;
+
+      if (this.jumpRequested) {
+        this.jumpRequested = false;
+        if (this.player.isGrounded() && this.player.tryJump(airVx, airVz)) {
+          playJumpSfx();
+        }
+      }
+
+      if (this.player.isJumping()) {
+        this.player.updateJump();
+      } else {
+        this.player.move(moveForward, 0);
+      }
+
+      applyDeadZone([this.player]);
+      if (this.player.getIsDown()) {
+        this.skills.setEnabled(false);
+        this.faultsClosed = true;
+      }
+      return;
+    }
+
+    // Gamepad idle stick: still allow jump in place.
+    if (this.inputDevice === 'gamepad') {
+      if (!this.movementEnabled) {
+        this.jumpRequested = false;
+        return;
+      }
+      if (this.jumpRequested) {
+        this.jumpRequested = false;
+        if (this.player.isGrounded() && this.player.tryJump(0, 0)) {
+          playJumpSfx();
+        }
+      }
+      if (this.player.isJumping()) {
+        this.player.updateJump();
+      }
+      applyDeadZone([this.player]);
+      if (this.player.getIsDown()) {
+        this.skills.setEnabled(false);
+        this.faultsClosed = true;
+      }
+      return;
+    }
+
     let forward = 0;
     let right = 0;
 
@@ -391,7 +484,6 @@ export class Game {
     }
 
     const isLegacy = this.movementMode === 'legacy';
-    const camYaw = this.cameraAngle.horizontal - Math.PI;
 
     if (this.btnSubRotate && !isLegacy) {
       if (forward !== 1 && this.btnMainRotate) {
@@ -577,6 +669,8 @@ export class Game {
     requestAnimationFrame(() => this.animate());
 
     if (this.isPlaying) {
+      this.gamepadController?.update();
+
       const queued = this.skills.tick(performance.now());
       if (queued !== null) {
         if (queued.kind === 'skill') {
