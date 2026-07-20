@@ -22,3 +22,13 @@ export function playJumpSfx(): void {
   const audio = new Audio('/ペタッ.mp3');
   void audio.play();
 }
+
+export function playCountdownSfx(): void {
+  const audio = new Audio('/キャンセル1.mp3');
+  void audio.play();
+}
+
+export function playCountdownEndSfx(): void {
+  const audio = new Audio('/決定ボタンを押す17.mp3');
+  void audio.play();
+}
