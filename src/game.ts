@@ -50,6 +50,7 @@ import { Hud } from './ui/hud.ts';
 import { SkillBar } from './ui/skillBar.ts';
 import { showRoleSelect, showResults } from './ui/roleSelect.ts';
 import { InputManager, Movement } from './controls/inputManager.ts';
+import { eventTimer, gTimer } from './events/eventTimer.ts';
 
 export class Game {
   private scene!: THREE.Scene;
@@ -94,6 +95,7 @@ export class Game {
   private faultsClosed = false;
   private pendingScorePoints = 0;
   private isPendingScoreBonus = false;
+  private eventTimer = eventTimer;
 
   constructor() {
     this.initThree();
@@ -114,7 +116,7 @@ export class Game {
         gamepadBinds
       )
     );
-    this.animate(performance.now());
+    this.animate(gTimer.getElapsed());
   }
 
   private initThree() {
@@ -180,16 +182,16 @@ export class Game {
     });
   }
 
-  private playActionFeedback(ts: DOMHighResTimeStamp) {
-    this.player.playSkillSwing(ts);
+  private playActionFeedback() {
+    this.player.playSkillSwing();
     const points = this.pendingScorePoints;
     this.pendingScorePoints = 0;
     const boss = this.arena.getCenterBoss();
     const isBonus = this.isPendingScoreBonus;
     this.isPendingScoreBonus = false;
-    playSkillAttackVfx(this.scene, this.player.getPosition(), boss, ts, () => {
+    playSkillAttackVfx(this.scene, this.player.getPosition(), boss, () => {
       if (points > 0) {
-        playFloatingCombatText(boss, points, isBonus ? 'bonus' : 'score', ts);
+        playFloatingCombatText(boss, points, isBonus ? 'bonus' : 'score');
       }
     });
   }
@@ -198,7 +200,7 @@ export class Game {
     if (!this.isPlaying || this.player.getIsDown()) return;
     if (this.skills.executeSkill(skill)) {
       this.skillBar.flash(skill);
-      this.playActionFeedback(performance.now());
+      this.playActionFeedback();
     }
   }
 
@@ -206,7 +208,7 @@ export class Game {
     if (!this.isPlaying || this.player.getIsDown()) return;
     if (this.skills.executeAbility(ability)) {
       this.skillBar.flashAbility(ability);
-      this.playActionFeedback(performance.now());
+      this.playActionFeedback();
     }
   }
 
@@ -218,6 +220,7 @@ export class Game {
     inputDevice: InputDevice,
     gamepadBinds: GamepadActionBinds
   ) {
+    eventTimer.reset();
     this.playerRole = role;
     this.playerFaults = [];
     this.faultsClosed = false;
@@ -291,23 +294,24 @@ export class Game {
   }
 
   private runCountdown() {
-    let remaining = COUNTDOWN_DURATION / 1000;
+    let remaining = COUNTDOWN_DURATION;
     this.hud.showCountdown(remaining);
     playSfx('countdown');
-    const interval = setInterval(() => {
+    const countdown = () => {
       remaining--;
       if (remaining > 0) {
         this.hud.showCountdown(remaining);
         playSfx('countdown');
+        eventTimer.setTimeout(() => countdown(), 1);
       } else {
         playSfx('countdownEnd');
-        clearInterval(interval);
         this.hud.hideCountdown();
         this.movementEnabled = true;
         this.skills.start();
         this.mechanic.start();
       }
-    }, 1000);
+    };
+    eventTimer.setTimeout(() => countdown(), 1);
   }
 
   private updatePlayer(ts: DOMHighResTimeStamp, dt: number, movement: Movement | null) {
@@ -366,7 +370,7 @@ export class Game {
       }
     }
 
-    applyDeadZone([this.player], ts);
+    applyDeadZone([this.player]);
     if (this.player.getIsDown()) {
       this.skills.setEnabled(false);
       this.faultsClosed = true;
@@ -473,6 +477,8 @@ export class Game {
   private animate(ts: DOMHighResTimeStamp) {
     requestAnimationFrame((ts) => this.animate(ts));
 
+    gTimer.update(ts);
+
     if (!this.lastAnimationTime) {
       this.lastAnimationTime = ts;
       return;
@@ -484,29 +490,32 @@ export class Game {
     if (this.isPlaying) {
       const movement = this.inputManager.update(ts, dt);
 
-      const queued = this.skills.tick(ts);
+      this.eventTimer.update();
+
+      const queued = this.skills.tick();
       if (queued !== null) {
         if (queued.kind === 'skill') {
           this.skillBar.flash(queued.id);
         } else {
           this.skillBar.flashAbility(queued.id);
         }
-        this.playActionFeedback(ts);
+        this.playActionFeedback();
       }
+      this.skillBar.update();
 
       this.updatePlayer(ts, dt, movement);
       this.npcAI?.update();
       for (const char of this.allCharacters) {
         char.updateAnimation();
       }
-      applyDeadZone(this.npcs, ts);
+      applyDeadZone(this.npcs);
       this.updatePartyHud();
       this.updateCamera(movement);
     }
 
     this.arena.updateWaymarks(this.camera);
     this.environment.update();
-    this.mechanic.update(performance.now());
+    this.mechanic.update();
     this.renderer.render(this.scene, this.camera);
   }
 }

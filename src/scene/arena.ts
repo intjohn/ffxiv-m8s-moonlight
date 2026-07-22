@@ -8,6 +8,7 @@ import {
 } from '../constants.ts';
 import { createBossCloneMesh, createBossHitbox } from '../mechanics/bossCloneMesh.ts';
 import { createArenaFloorTexture } from './arenaTexture.ts';
+import { gTimer } from '../events/eventTimer.ts';
 
 const WAYMARK_DEFS = [
   { label: 'A', color: '#cc2222', x: 0, z: -1, angle: -Math.PI / 2 },
@@ -320,11 +321,11 @@ export function createStackMark(): THREE.Group {
 
 export function updateStackMark(
   mark: THREE.Group,
-  timeMs: number,
   parentRotationY: number
 ): void {
-  const t = (timeMs % 1000) / 1000;
-  const pulse = 0.5 + 0.5 * Math.sin(t * Math.PI * 2);
+  const t = gTimer.getElapsed();
+  const r = t - Math.floor(t);
+  const pulse = 0.5 + 0.5 * Math.sin(r * Math.PI * 2);
   const opacity = 0.5 + 0.5 * pulse;
   const scaleFactor = 0.92 + 0.16 * pulse;
 

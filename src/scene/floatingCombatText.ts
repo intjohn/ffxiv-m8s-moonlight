@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FLOATING_COMBAT_TEXT_MS } from '../mechanics/timing.ts';
+import { gTimer } from '../events/eventTimer.ts';
 
 const START_Y = 3.5;
 const RISE = 1.2;
@@ -58,7 +59,6 @@ export function playFloatingCombatText(
   parent: THREE.Object3D,
   amount: number,
   kind: FloatingCombatKind,
-  ts: DOMHighResTimeStamp
 ): void {
   const text = formatAmount(amount, kind);
   const sprite = createNumberSprite(text, colorForKind(kind));
@@ -67,12 +67,12 @@ export function playFloatingCombatText(
   sprite.position.set(jitterX, START_Y, 0);
   parent.add(sprite);
 
-  const startTime = ts;
+  const startTime = gTimer.getElapsed();
   const duration = FLOATING_COMBAT_TEXT_MS;
   const material = sprite.material as THREE.SpriteMaterial;
 
   function step() {
-    const t = Math.min((performance.now() - startTime) / duration, 1);
+    const t = Math.min((gTimer.getElapsed() - startTime) / duration, 1);
     sprite.position.y = START_Y + RISE * t;
     material.opacity = (t > 0.5) ? (1 - t) * 2 : 1;
 

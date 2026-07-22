@@ -5,6 +5,7 @@ import {
   PINK_RESOLVE_FLASH_MS,
   STACK_RESOLVE_EXPLOSION_MS,
 } from '../mechanics/timing.ts';
+import { gTimer } from '../events/eventTimer.ts';
 
 function createGroundMaterial(color: number, opacity: number): THREE.MeshBasicMaterial {
   return new THREE.MeshBasicMaterial({
@@ -48,11 +49,11 @@ export function playPinkResolveFlash(
     flashes.push({ mesh, material });
   }
 
-  const startTime = performance.now();
+  const startTime = gTimer.getElapsed();
   const duration = PINK_RESOLVE_FLASH_MS;
 
   function step() {
-    const t = Math.min((performance.now() - startTime) / duration, 1);
+    const t = Math.min((gTimer.getElapsed() - startTime) / duration, 1);
     const opacity = 0.6 * (1 - t);
     const scale = 1 + 0.08 * t;
 
@@ -120,11 +121,11 @@ export function playStackResolveExplosion(
   pillar.scale.set(1, 0.2, 1);
   group.add(pillar);
 
-  const startTime = performance.now();
+  const startTime = gTimer.getElapsed();
   const duration = STACK_RESOLVE_EXPLOSION_MS;
 
   function step() {
-    const t = Math.min((performance.now() - startTime) / duration, 1);
+    const t = Math.min((gTimer.getElapsed() - startTime) / duration, 1);
     const easeOut = 1 - (1 - t) * (1 - t);
 
     const coreScale = 0.3 + 0.7 * easeOut;

@@ -6,6 +6,7 @@ import {
   SKILL_HIT_EXPLOSION_MS,
   SKILL_ORB_FLIGHT_MS,
 } from '../mechanics/timing.ts';
+import { gTimer } from '../events/eventTimer.ts';
 
 const ORB_START_Y = 1.2;
 const ORB_RADIUS = 0.28;
@@ -78,11 +79,11 @@ function playHitExplosion(scene: THREE.Scene, position: THREE.Vector3): void {
   burst.scale.setScalar(0.25);
   group.add(burst);
 
-  const startTime = performance.now();
+  const startTime = gTimer.getElapsed();
   const duration = SKILL_HIT_EXPLOSION_MS;
 
   function step() {
-    const t = Math.min((performance.now() - startTime) / duration, 1);
+    const t = Math.min((gTimer.getElapsed() - startTime) / duration, 1);
     const easeOut = 1 - (1 - t) * (1 - t);
 
     core.scale.setScalar(0.35 + 0.9 * easeOut);
@@ -119,13 +120,13 @@ function vibrateBoss(boss: THREE.Group): void {
 
   const base = vibrateBase.clone();
   const token = ++vibrateToken;
-  const startTime = performance.now();
+  const startTime = gTimer.getElapsed();
   const duration = SKILL_BOSS_VIBRATE_MS;
 
   function step() {
     if (token !== vibrateToken) return;
 
-    const elapsed = performance.now() - startTime;
+    const elapsed = gTimer.getElapsed() - startTime;
     const t = Math.min(elapsed / duration, 1);
     const decay = 1 - t;
     const amp = VIBRATE_AMPLITUDE * decay;
@@ -148,7 +149,6 @@ export function playSkillAttackVfx(
   scene: THREE.Scene,
   fromPos: THREE.Vector3,
   boss: THREE.Group,
-  ts: DOMHighResTimeStamp,
   onImpact?: () => void
 ): void {
   const start = new THREE.Vector3(fromPos.x, fromPos.y + ORB_START_Y, fromPos.z);
@@ -172,12 +172,12 @@ export function playSkillAttackVfx(
   trail.position.set(0, 0, 0);
   orbGroup.add(trail);
 
-  const startTime = ts;
+  const startTime = gTimer.getElapsed();
   const duration = SKILL_ORB_FLIGHT_MS;
   const prevPos = start.clone();
 
   function step() {
-    const t = Math.min((performance.now() - startTime) / duration, 1);
+    const t = Math.min((gTimer.getElapsed() - startTime) / duration, 1);
     const eased = t * t;
 
     orbGroup.position.lerpVectors(start, end, eased);

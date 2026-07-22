@@ -38,6 +38,7 @@ import { playSfx } from '../audio/audioManager.ts';
 import {
   CLEAVE_DURATION,
   CLEAVE_INTERVAL,
+  CLEAVE_OVERLAY_OFF_DELAY,
   CLEAVE_START_DELAY,
   CLONE_FADE_DURATION,
   CLONE_SPAWN_DURATION,
@@ -48,6 +49,7 @@ import {
   RESOLVE_PATCH1_DELAY,
   RESOLVE_PATCH2_DELAY,
 } from './timing.ts';
+import { eventTimer, gTimer } from '../events/eventTimer.ts';
 
 export type MechanicPhase =
   | 'countdown'
@@ -80,7 +82,6 @@ export class BeckonMoonlightMechanic {
   private characters: Character[] = [];
   private scene: THREE.Scene;
   private callbacks: MechanicCallback[] = [];
-  private timers: ReturnType<typeof setTimeout>[] = [];
   private markMeshes = new Map<string, THREE.Object3D[]>();
   private cleaveOverlays: THREE.Mesh[] = [];
   private spawnDirection = 1;
@@ -141,8 +142,6 @@ export class BeckonMoonlightMechanic {
   }
 
   private reset() {
-    this.timers.forEach(clearTimeout);
-    this.timers = [];
     for (const meshes of this.markMeshes.values()) {
       meshes.forEach((m) => m.parent?.remove(m));
     }
@@ -166,13 +165,8 @@ export class BeckonMoonlightMechanic {
 
   private scheduleCloneSpawns() {
     for (let i = 0; i < 4; i++) {
-      const timer = setTimeout(() => this.spawnClone(i), i * CLONE_SPAWN_INTERVAL);
-      this.timers.push(timer);
+      eventTimer.setTimeout(() => this.spawnClone(i), i * CLONE_SPAWN_INTERVAL);
     }
-    const arrivalTimer = setTimeout(() => {
-      this.onAllClonesArrived();
-    }, 3 * CLONE_SPAWN_INTERVAL + CLONE_SPAWN_DURATION);
-    this.timers.push(arrivalTimer);
   }
 
   private spawnClone(index: number) {
@@ -190,16 +184,20 @@ export class BeckonMoonlightMechanic {
     this.state.cloneMeshes.push(mesh);
 
     const targetPos = this.getCardinalPos(cardinal);
-    const startTime = performance.now();
+    const startTime = gTimer.getElapsed();
 
     const animate = () => {
-      const t = Math.min((performance.now() - startTime) / CLONE_SPAWN_DURATION, 1);
+      const t = Math.min((gTimer.getElapsed() - startTime) / CLONE_SPAWN_DURATION, 1);
       const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       mesh.position.x = targetPos.x * eased;
       mesh.position.z = targetPos.z * eased;
       mesh.lookAt(0, 0, 0);
       mesh.scale.setScalar(BOSS_CLONE_MESH_SCALE * (0.5 + eased * 0.5));
-      if (t < 1) requestAnimationFrame(animate);
+      if (t < 1) {
+        requestAnimationFrame(animate);
+      } else if (index === 3) {
+        eventTimer.setTimeout(() => this.onAllClonesArrived(), 0);
+      }
     };
     animate();
 
@@ -234,8 +232,7 @@ export class BeckonMoonlightMechanic {
       this.state.safeHalf = getSafeHalfFromCleave(this.state.clones[0]);
     }
 
-    const timer = setTimeout(() => this.assignPatch1Marks(), MARK_PATCH1_DELAY);
-    this.timers.push(timer);
+    eventTimer.setTimeout(() => this.assignPatch1Marks(), MARK_PATCH1_DELAY);
   }
 
   private assignPatch1Marks() {
@@ -264,8 +261,7 @@ export class BeckonMoonlightMechanic {
 
     this.startMarkBlink(this.state.patch1PinkRoles, this.state.patch1StackRole, RESOLVE_PATCH1_DELAY);
 
-    const resolveTimer = setTimeout(() => this.resolvePatch1(), RESOLVE_PATCH1_DELAY);
-    this.timers.push(resolveTimer);
+    eventTimer.setTimeout(() => this.resolvePatch1(), RESOLVE_PATCH1_DELAY);
   }
 
   private resolvePatch1() {
@@ -278,19 +274,18 @@ export class BeckonMoonlightMechanic {
     this.clearPatchMarks(this.state.patch1PinkRoles, this.state.patch1StackRole);
     this.emit('damageResolved', { patch: 1, events, stackInRange: stack.inRangeRoles });
 
-    const healTimer = setTimeout(() => {
+    eventTimer.setTimeout(() => {
       applyHeal(this.characters);
       this.emit('heal', { amount: POST_PATCH_HEAL });
       this.startCleaveSequence();
     }, HEAL_DELAY);
-    this.timers.push(healTimer);
   }
 
   private startCleaveSequence() {
     this.state.phase = 'cleaveSequence';
     this.state.cleaveIndex = 0;
     this.emit('phaseChange', 'cleaveSequence');
-    this.timers.push(setTimeout(() => this.executeCleave(0), CLEAVE_START_DELAY));
+    eventTimer.setTimeout(() => this.executeCleave(0), CLEAVE_START_DELAY);
   }
 
   private executeCleave(index: number) {
@@ -315,20 +310,19 @@ export class BeckonMoonlightMechanic {
 
       fadeOutCloneMesh(mesh, CLONE_FADE_DURATION);
 
-      setTimeout(() => {
+      eventTimer.setTimeout(() => {
         this.scene.remove(overlay);
         overlay.geometry.dispose();
         (overlay.material as THREE.Material).dispose();
         this.cleaveOverlays = this.cleaveOverlays.filter((o) => o !== overlay);
-      }, 100);
+      }, CLEAVE_OVERLAY_OFF_DELAY);
 
       if (index === this.state.clones.length - 1) {
-        this.timers.push(setTimeout(() => this.resolvePatch2(), RESOLVE_PATCH2_DELAY));
+        eventTimer.setTimeout(() => this.resolvePatch2(), RESOLVE_PATCH2_DELAY);
       }
 
       this.state.cleaveIndex = index + 1;
-      const nextTimer = setTimeout(() => this.executeCleave(index + 1), CLEAVE_INTERVAL - CLEAVE_DURATION);
-      this.timers.push(nextTimer);
+      eventTimer.setTimeout(() => this.executeCleave(index + 1), CLEAVE_INTERVAL - CLEAVE_DURATION);
     });
   }
 
@@ -367,14 +361,14 @@ export class BeckonMoonlightMechanic {
     this.emit('marksAssigned', { patch: 2, pink: this.state.patch2PinkRoles, stack: this.state.patch2StackRole });
   }
 
-  update(timeMs: number) {
+  update() {
     for (const [key, meshes] of this.markMeshes) {
       for (const mesh of meshes) {
         if (!(mesh instanceof THREE.Group) || !mesh.userData.isStackMark) continue;
         const role = key.startsWith('p2_') ? (key.slice(3) as PartyRoleName) : (key as PartyRoleName);
         const char = this.characters.find((c) => c.getRole() === role);
         if (!char) continue;
-        updateStackMark(mesh, timeMs, char.getRotation());
+        updateStackMark(mesh, char.getRotation());
       }
     }
   }
@@ -390,9 +384,9 @@ export class BeckonMoonlightMechanic {
       if (m) meshes.push(...m);
     }
 
-    const start = performance.now();
+    const start = gTimer.getElapsed();
     const blink = () => {
-      const elapsed = performance.now() - start;
+      const elapsed = gTimer.getElapsed() - start;
       const urgency = elapsed / duration;
       const blinkRate = urgency > 0.7 ? 8 : 2;
       const opacity = 0.35 + Math.sin(elapsed * 0.01 * blinkRate * Math.PI) * 0.25;
@@ -418,11 +412,10 @@ export class BeckonMoonlightMechanic {
     this.emit('damageResolved', { patch: 2, events, stackInRange: stack.inRangeRoles });
 
     this.state.phase = 'ending';
-    const endTimer = setTimeout(() => {
+    eventTimer.setTimeout(() => {
       this.state.phase = 'complete';
       this.emit('phaseChange', 'complete');
     }, END_DELAY);
-    this.timers.push(endTimer);
   }
 
   private playResolveVfx(pinkRoles: PartyRoleName[], stackRole: PartyRoleName | null) {

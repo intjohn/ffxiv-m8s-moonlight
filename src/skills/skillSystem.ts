@@ -1,4 +1,5 @@
 import { playSfx } from '../audio/audioManager.ts';
+import { gTimer } from '../events/eventTimer.ts';
 
 export type SkillId = 1 | 2 | 3 | 4;
 export type AbilityId = 1 | 2;
@@ -41,10 +42,10 @@ type AbilityWindow =
   | { kind: 'after3'; phase: 'both' | 'a1_done' | 'a2_done' }
   | { kind: 'after4'; phase: 'both' | 'a2_done' | 'a1_done' };
 
-const GCD_MS = 2500;
-const ABILITY_CD_MS = 300;
-const SYSTEM_LOCK_MS = 500;
-const BUFFER_MS = 500;
+const GCD_SEC = 2.5;
+const ABILITY_CD_SEC = 0.3;
+const SYSTEM_LOCK_SEC = 0.5;
+const BUFFER_SEC = 0.5;
 const BASE_POINTS = 10;
 const COMBO_BONUS: Record<SkillId, number> = {
   1: 0,
@@ -125,13 +126,13 @@ export class SkillSystem {
   }
 
   /** 0 = ready, 1 = just started GCD; decreases toward 0 as GCD completes. */
-  getGcdProgress(now = performance.now()): number {
+  getGcdProgress(now: number): number {
     if (now >= this.gcdEndsAt) return 0;
     const remaining = this.gcdEndsAt - now;
-    return Math.min(1, remaining / GCD_MS);
+    return Math.min(1, remaining / GCD_SEC);
   }
 
-  isGcdActive(now = performance.now()): boolean {
+  isGcdActive(now: number): boolean {
     return now < this.gcdEndsAt;
   }
 
@@ -146,7 +147,7 @@ export class SkillSystem {
   private getAbilityCdProgress(id: AbilityId, now: number): number {
     const endsAt = this.abilityCdEndsAt[id];
     if (now >= endsAt) return 0;
-    return Math.min(1, (endsAt - now) / ABILITY_CD_MS);
+    return Math.min(1, (endsAt - now) / ABILITY_CD_SEC);
   }
 
   private getGcdRemaining(now: number): number {
@@ -158,11 +159,11 @@ export class SkillSystem {
   }
 
   private isInSkillBufferWindow(now: number): boolean {
-    return this.isGcdActive(now) && this.getGcdRemaining(now) <= BUFFER_MS;
+    return this.isGcdActive(now) && this.getGcdRemaining(now) <= BUFFER_SEC;
   }
 
   private isInSystemBufferWindow(now: number): boolean {
-    return this.isSystemLockActive(now) && this.getSystemLockRemaining(now) <= BUFFER_MS;
+    return this.isSystemLockActive(now) && this.getSystemLockRemaining(now) <= BUFFER_SEC;
   }
 
   getNextSkill(): SkillId {
@@ -233,7 +234,7 @@ export class SkillSystem {
     return !systemBlocking;
   }
 
-  getUiState(now = performance.now()): SkillUiState {
+  getUiState(now: number): SkillUiState {
     const progress = this.getGcdProgress(now);
     const a1Progress = this.getAbilityCdProgress(1, now);
     const a2Progress = this.getAbilityCdProgress(2, now);
@@ -261,7 +262,9 @@ export class SkillSystem {
 
   executeSkill(skill: SkillId): boolean {
     if (!this.enabled) return false;
-    const now = performance.now();
+
+    const now = gTimer.getElapsed();
+
     if (this.canExecuteSkillNow(now)) {
       this.queuedAction = null;
       this.executeSkillNow(skill, now);
@@ -275,7 +278,9 @@ export class SkillSystem {
 
   executeAbility(ability: AbilityId): boolean {
     if (!this.enabled || !this.advancedMode) return false;
-    const now = performance.now();
+
+    const now = gTimer.getElapsed();
+
     if (this.canExecuteAbilityNow(ability, now)) {
       this.queuedAction = null;
       this.executeAbilityNow(ability, now);
@@ -287,8 +292,10 @@ export class SkillSystem {
     return false;
   }
 
-  tick(now = performance.now()): QueuedAction | null {
+  tick(): QueuedAction | null {
     if (!this.enabled || this.queuedAction === null) return null;
+
+    const now = gTimer.getElapsed();
 
     const queued = this.queuedAction;
     if (queued.kind === 'skill') {
@@ -339,8 +346,8 @@ export class SkillSystem {
     this.stats.maxCombo = Math.max(this.stats.maxCombo, this.stats.combo);
     this.onPoints?.(points, bonus > 0);
 
-    this.gcdEndsAt = now + GCD_MS;
-    this.systemLockEndsAt = now + SYSTEM_LOCK_MS;
+    this.gcdEndsAt = now + GCD_SEC;
+    this.systemLockEndsAt = now + SYSTEM_LOCK_SEC;
     this.updateAbilityWindowAfterSkill(skill, inCombo);
     this.notify();
   }
@@ -353,8 +360,8 @@ export class SkillSystem {
     this.stats.comboBonusPoints += points;
     if (points > 0) this.onPoints?.(points, points > 3);
 
-    this.abilityCdEndsAt[ability] = now + ABILITY_CD_MS;
-    this.systemLockEndsAt = now + SYSTEM_LOCK_MS;
+    this.abilityCdEndsAt[ability] = now + ABILITY_CD_SEC;
+    this.systemLockEndsAt = now + SYSTEM_LOCK_SEC;
     this.notify();
   }
 

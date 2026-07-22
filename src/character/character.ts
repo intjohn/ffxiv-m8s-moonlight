@@ -8,6 +8,7 @@ import {
   type PartyRoleName,
 } from '../constants.ts';
 import { playFloatingCombatText } from '../scene/floatingCombatText.ts';
+import { gTimer } from '../events/eventTimer.ts';
 
 export interface CharacterPosition {
   x: number;
@@ -23,10 +24,10 @@ const LEG_TELEPORT_EPS = 0.5;
 const LEG_AMP_LERP = 0.18;
 
 /** One full windmill cycle (down → back → up → front → down). */
-const ARM_CYCLE_MS = 200;
+const ARM_CYCLE_TIME = 0.2;
 const ARM_SKILL_CYCLES = 2;
 /** Left arm starts when the right arm reaches the top (half cycle). */
-const ARM_LEFT_START_MS = ARM_CYCLE_MS / 2;
+const ARM_LEFT_START_TIME = ARM_CYCLE_TIME / 2;
 const ARM_TWO_CYCLES_RAD = Math.PI * 2 * ARM_SKILL_CYCLES;
 
 function shortestAngleDelta(from: number, to: number): number {
@@ -149,32 +150,32 @@ export class Character {
     this.animInitialized = true;
   }
 
-  playSkillSwing(ts: DOMHighResTimeStamp) {
+  playSkillSwing() {
     if (this.isDown) return;
     this.skillSwingActive = true;
-    this.skillSwingStartedAt = ts;
+    this.skillSwingStartedAt = gTimer.getElapsed();
   }
 
   private updateSkillSwing() {
     if (!this.skillSwingActive) return;
 
-    const elapsed = performance.now() - this.skillSwingStartedAt;
-    const radPerMs = (Math.PI * 2) / ARM_CYCLE_MS;
+    const elapsed = gTimer.getElapsed() - this.skillSwingStartedAt;
+    const radPerSec = (Math.PI * 2) / ARM_CYCLE_TIME;
 
     // Positive X: down → back → up → front → down
-    const rightAngle = Math.min(elapsed * radPerMs, ARM_TWO_CYCLES_RAD);
+    const rightAngle = Math.min(elapsed * radPerSec, ARM_TWO_CYCLES_RAD);
     this.rightArmPivot.rotation.x = rightAngle >= ARM_TWO_CYCLES_RAD ? 0 : rightAngle;
 
-    const leftElapsed = elapsed - ARM_LEFT_START_MS;
+    const leftElapsed = elapsed - ARM_LEFT_START_TIME;
     if (leftElapsed <= 0) {
       this.leftArmPivot.rotation.x = 0;
     } else {
-      const leftAngle = Math.min(leftElapsed * radPerMs, ARM_TWO_CYCLES_RAD);
+      const leftAngle = Math.min(leftElapsed * radPerSec, ARM_TWO_CYCLES_RAD);
       this.leftArmPivot.rotation.x = leftAngle >= ARM_TWO_CYCLES_RAD ? 0 : leftAngle;
     }
 
     // Right finishes first; left finishes half a cycle later
-    if (elapsed >= ARM_CYCLE_MS * ARM_SKILL_CYCLES + ARM_LEFT_START_MS) {
+    if (elapsed >= ARM_CYCLE_TIME * ARM_SKILL_CYCLES + ARM_LEFT_START_TIME) {
       this.resetArmPose();
     }
   }
@@ -465,18 +466,18 @@ export class Character {
     this.group.lookAt(targetPosition.x, 0, targetPosition.z);
   }
 
-  showDamageNumber(amount: number, ts: DOMHighResTimeStamp) {
-    playFloatingCombatText(this.group, amount, 'damage', ts);
+  showDamageNumber(amount: number) {
+    playFloatingCombatText(this.group, amount, 'damage');
   }
 
-  takeDamage(amount: number, ts: DOMHighResTimeStamp) {
+  takeDamage(amount: number) {
     if (this.isDown) return;
     const before = this.hp;
     this.hp = Math.max(0, this.hp - amount);
     const delta = before - this.hp;
     this.updateHpVisual();
     if (delta > 0) {
-      playFloatingCombatText(this.group, delta, 'damage', ts);
+      playFloatingCombatText(this.group, delta, 'damage');
     }
     if (this.hp <= 0) {
       this.knockDown();
@@ -490,7 +491,7 @@ export class Character {
     const delta = this.hp - before;
     this.updateHpVisual();
     if (delta > 0) {
-      playFloatingCombatText(this.group, delta, 'heal', performance.now());
+      playFloatingCombatText(this.group, delta, 'heal');
     }
   }
 

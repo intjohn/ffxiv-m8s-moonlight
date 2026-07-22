@@ -4,6 +4,7 @@ import {
   type GamepadActionBinds,
 } from '../controls/gamepadController.ts';
 import { renderSkillBindLabel, type SkillKeyBinds } from '../controls/keyboardMouseController.ts';
+import { gTimer } from '../events/eventTimer.ts';
 
 function createComboOverlay(rx = '10'): SVGSVGElement {
   const comboOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -193,14 +194,14 @@ export class SkillBar {
 
   attach(skills: SkillSystem) {
     this.skills = skills;
-    this.startTick();
-    this.refresh();
+    // this.startTick();
+    // this.refresh();
   }
 
   detach() {
     this.skills = null;
-    this.stopTick();
-    this.refresh();
+    // this.stopTick();
+    // this.refresh();
   }
 
   flash(skill: SkillId) {
@@ -217,8 +218,9 @@ export class SkillBar {
     window.setTimeout(() => btn.classList.remove('is-pressed'), 100);
   }
 
-  refresh() {
-    const state = this.skills?.getUiState() ?? {
+  update() {
+    const now = gTimer.getElapsed();
+    const state = this.skills?.getUiState(now) ?? {
       combo: 0,
       nextSkill: 1 as SkillId,
       gcdProgress: 0,
@@ -262,19 +264,19 @@ export class SkillBar {
     }
   }
 
-  private startTick() {
-    if (this.animationFrame !== null) return;
-    const tick = () => {
-      this.refresh();
-      this.animationFrame = requestAnimationFrame(tick);
-    };
-    this.animationFrame = requestAnimationFrame(tick);
-  }
+  // private startTick() {
+  //   if (this.animationFrame !== null) return;
+  //   const tick = () => {
+  //     this.refresh();
+  //     this.animationFrame = requestAnimationFrame(tick);
+  //   };
+  //   this.animationFrame = requestAnimationFrame(tick);
+  // }
 
-  private stopTick() {
-    if (this.animationFrame !== null) {
-      cancelAnimationFrame(this.animationFrame);
-      this.animationFrame = null;
-    }
-  }
+  // private stopTick() {
+  //   if (this.animationFrame !== null) {
+  //     cancelAnimationFrame(this.animationFrame);
+  //     this.animationFrame = null;
+  //   }
+  // }
 }

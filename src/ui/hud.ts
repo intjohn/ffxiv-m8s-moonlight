@@ -1,5 +1,6 @@
 import { ALL_ROLES, MAX_HP, type PartyRoleName } from '../constants.ts';
 import type { SkillStats } from '../skills/skillSystem.ts';
+import { gTimer } from '../events/eventTimer.ts';
 
 interface PartyRowElements {
   row: HTMLDivElement;
@@ -7,7 +8,7 @@ interface PartyRowElements {
   hpText: HTMLDivElement;
 }
 
-const SCORE_COUNT_MS = 350;
+const SCORE_COUNT_ANIME_DURATION = 0.35;
 
 export class Hud {
   private scoreValueEl = document.getElementById('scoreValue')!;
@@ -40,15 +41,16 @@ export class Hud {
 
     this.targetScore = stats.score;
     this.scoreAnimFrom = this.displayedScore;
-    this.scoreAnimStart = performance.now();
+    this.scoreAnimStart = gTimer.getElapsed();
     if (!this.scoreRafId) {
-      this.scoreRafId = requestAnimationFrame((t) => this.tickScoreAnim(t));
+      this.scoreRafId = requestAnimationFrame(() => this.tickScoreAnim());
     }
   }
 
-  private tickScoreAnim(now: number) {
+  private tickScoreAnim() {
+    const now = gTimer.getElapsed();
     const elapsed = now - this.scoreAnimStart;
-    const t = Math.min(1, elapsed / SCORE_COUNT_MS);
+    const t = Math.min(1, elapsed / SCORE_COUNT_ANIME_DURATION);
     const eased = 1 - (1 - t) ** 3;
     this.displayedScore = Math.round(
       this.scoreAnimFrom + (this.targetScore - this.scoreAnimFrom) * eased,
@@ -56,7 +58,7 @@ export class Hud {
     this.scoreValueEl.textContent = String(this.displayedScore);
 
     if (t < 1) {
-      this.scoreRafId = requestAnimationFrame((n) => this.tickScoreAnim(n));
+      this.scoreRafId = requestAnimationFrame(() => this.tickScoreAnim());
       return;
     }
 

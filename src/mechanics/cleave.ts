@@ -6,6 +6,7 @@ import {
 } from '../constants.ts';
 import type { CloneData } from './positions.ts';
 import { getDamagedHalfNormal } from './positions.ts';
+import { gTimer } from '../events/eventTimer.ts';
 
 export { createBossCloneMesh, BOSS_CLONE_MESH_SCALE } from './bossCloneMesh.ts';
 
@@ -43,10 +44,10 @@ export function animateCloneRush(
   cloneGroup.position.set(start.x, 0, start.z);
   cloneGroup.lookAt(0, 0, 0);
 
-  const startTime = performance.now();
+  const startTime = gTimer.getElapsed();
 
   function step() {
-    const elapsed = performance.now() - startTime;
+    const elapsed = gTimer.getElapsed() - startTime;
     const t = Math.min(elapsed / duration, 1);
     const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
@@ -79,10 +80,10 @@ export function fadeOutCloneMesh(
     }
   });
 
-  const startTime = performance.now();
+  const startTime = gTimer.getElapsed();
 
   function step() {
-    const t = Math.min((performance.now() - startTime) / duration, 1);
+    const t = Math.min((gTimer.getElapsed() - startTime) / duration, 1);
     const opacity = 1 - t;
     for (const mat of materials) {
       mat.opacity = opacity;
