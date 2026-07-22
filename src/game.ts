@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import {
   clampCameraDistance,
   loadCameraDistance,
-  saveCameraDistance,
 } from './camera/cameraDistance.ts';
 import { loadTiltCamera } from './camera/tiltCamera.ts';
 import { Character } from './character/character.ts';
@@ -10,35 +9,29 @@ import {
   ALL_ROLES,
   CAMERA_HEIGHT_BIAS,
   CAMERA_LOOK_AT_Y,
+  CAMERA_ROTATION_SCALE,
   CAMERA_TILT_UNIT,
+  CAMERA_ZOOM_LERP_FACTOR,
   CAMERA_ZOOM_STEP,
   DEFAULT_CAMERA_DISTANCE,
   DEFAULT_CAMERA_HORIZONTAL_ANGLE,
   DEFAULT_CAMERA_VERTICAL_ANGLE,
   DEFAULT_ROLE_POSITIONS,
   PC_BACKOFF_SPEED,
-  PC_MOVE_DIAGONAL_BACKOFF_SPEED,
-  PC_MOVE_DIAGONAL_SPEED,
   PC_MOVE_SPEED,
   PC_ROTATE_SPEED,
   type PartyRoleName,
 } from './constants.ts';
-import { ControllerBase } from './controls/controllerBase.ts';
 import {
-  GamepadController,
   type GamepadActionBinds,
 } from './controls/gamepadController.ts';
 import type { InputDevice } from './controls/inputDevice.ts';
 import {
-  KeyboardMouseController,
   loadSkillKeys,
   type MovementKeyBinds,
   type SkillKeyBinds,
 } from './controls/keyboardMouseController.ts';
-import {
-  loadMovementMode,
-  type MovementMode,
-} from './controls/movementMode.ts';
+import { loadMovementMode } from './controls/movementMode.ts';
 import { Arena } from './scene/arena.ts';
 import { Environment } from './scene/environment.ts';
 import { playFloatingCombatText } from './scene/floatingCombatText.ts';
@@ -52,10 +45,11 @@ import {
 } from './mechanics/faults.ts';
 import { COUNTDOWN_DURATION } from './mechanics/timing.ts';
 import { NpcStrategyAI } from './ai/npcStrategy.ts';
-import { SkillSystem, type AbilityId, type SkillId } from './skills/skillSystem.ts';
+import { AttackAction, SkillSystem, type AbilityId, type SkillId } from './skills/skillSystem.ts';
 import { Hud } from './ui/hud.ts';
 import { SkillBar } from './ui/skillBar.ts';
 import { showRoleSelect, showResults } from './ui/roleSelect.ts';
+import { InputManager, Movement } from './controls/inputManager.ts';
 
 export class Game {
   private scene!: THREE.Scene;
@@ -66,8 +60,7 @@ export class Game {
   private player!: Character;
   private npcs: Character[] = [];
   private allCharacters: Character[] = [];
-  private controller!: ControllerBase;
-  private gamepadController: GamepadController | null = null;
+  private inputManager!: InputManager;
   private mechanic!: BeckonMoonlightMechanic;
   private npcAI!: NpcStrategyAI;
   private skills!: SkillSystem;
@@ -80,24 +73,22 @@ export class Game {
   };
   private cameraTilt = 0;
   private cameraDistance = DEFAULT_CAMERA_DISTANCE;
-  private movementMode: MovementMode = 'standard';
-  private inputDevice: InputDevice = 'keyboard';
+  private cameraTargetDistance = DEFAULT_CAMERA_DISTANCE;
 
   private isPlaying = false;
   private controlEnabled = false;
   private movementEnabled = false;
   private playerRole: PartyRoleName = 'MT';
+  private lastAnimationTime = 0;
 
-  private btnUp = false;
-  private btnDown = false;
-  private btnLeft = false;
-  private btnRight = false;
-  private btnUpLeft = false;
-  private btnUpRight = false;
-  private btnAutoMove = false;
-  private btnMainRotate = false;
-  private btnSubRotate = false;
-  private jumpRequested = false;
+  private actionIdMap: Record<AttackAction, number> = {
+    skill1: 1,
+    skill2: 2,
+    skill3: 3,
+    skill4: 4,
+    ability1: 1,
+    ability2: 2,
+  };
 
   private playerFaults: string[] = [];
   private faultsClosed = false;
@@ -123,7 +114,7 @@ export class Game {
         gamepadBinds
       )
     );
-    this.animate();
+    this.animate(performance.now());
   }
 
   private initThree() {
@@ -172,10 +163,6 @@ export class Game {
         this.hud.updatePhase(String(data));
         if (data === 'complete') this.endGame();
       }
-      if (event === 'safeHalf') {
-        const info = data as { safeNormal: THREE.Vector3 };
-        // this.arena.showSafeHalfHighlight(info.safeNormal);
-      }
       if (event === 'damageResolved') {
         this.recordPlayerFaults(data as DamageResolvedPayload);
         this.updatePartyHud();
@@ -193,95 +180,16 @@ export class Game {
     });
   }
 
-  private setupControls() {
-    this.controller.subscribeBtnUpPressed(() => {
-      this.btnUp = true;
-      this.btnAutoMove = false;
-    });
-    this.controller.subscribeBtnUpReleased(() => { this.btnUp = false; });
-    this.controller.subscribeBtnDownPressed(() => {
-      this.btnDown = true;
-      this.btnAutoMove = false;
-    });
-    this.controller.subscribeBtnDownReleased(() => { this.btnDown = false; });
-    this.controller.subscribeBtnLeftPressed(() => { this.btnLeft = true; });
-    this.controller.subscribeBtnLeftReleased(() => { this.btnLeft = false; });
-    this.controller.subscribeBtnRightPressed(() => { this.btnRight = true; });
-    this.controller.subscribeBtnRightReleased(() => { this.btnRight = false; });
-    this.controller.subscribeBtnUpLeftPressed(() => { this.btnUpLeft = true; });
-    this.controller.subscribeBtnUpLeftReleased(() => { this.btnUpLeft = false; });
-    this.controller.subscribeBtnUpRightPressed(() => { this.btnUpRight = true; });
-    this.controller.subscribeBtnUpRightReleased(() => { this.btnUpRight = false; });
-    this.controller.subscribeBtnAutoMovePressed(() => { this.btnAutoMove = !this.btnAutoMove; });
-    this.controller.subscribeBtnJumpPressed(() => { this.jumpRequested = true; });
-    this.controller.subscribeBtnMainRotatePressed(() => {
-      this.btnMainRotate = true;
-      if (this.btnSubRotate) {
-        this.btnAutoMove = false;
-      }
-    });
-    this.controller.subscribeBtnMainRotateReleased(() => { this.btnMainRotate = false; });
-    this.controller.subscribeBtnSubRotatePressed(() => {
-      this.btnSubRotate = true;
-      if (this.btnMainRotate) {
-        this.btnAutoMove = false;
-      }
-    });
-    this.controller.subscribeBtnSubRotateReleased(() => { this.btnSubRotate = false; });
-
-    this.controller.subscribeMainRotation((r) => {
-      if (this.btnMainRotate) {
-        this.cameraAngle.horizontal -= r.x * 0.003;
-        this.cameraAngle.vertical = Math.max(
-          0.1,
-          Math.min(Math.PI / 2.5, this.cameraAngle.vertical + r.y * 0.003)
-        );
-      }
-    });
-
-    this.controller.subscribeSubRotation((r) => {
-      if (this.btnSubRotate && this.controlEnabled) {
-        this.cameraAngle.horizontal -= r.x * 0.003;
-        this.cameraAngle.vertical = Math.max(
-          0.1,
-          Math.min(Math.PI / 2.5, this.cameraAngle.vertical + r.y * 0.003)
-        );
-        if (!this.player.getIsDown()) {
-          this.player.rotateTo(this.cameraAngle.horizontal - Math.PI);
-        }
-      }
-    });
-
-    this.controller.subscribeZoom((deltaY) => {
-      if (!this.isPlaying) return;
-      const direction = Math.sign(deltaY);
-      if (direction === 0) return;
-      this.cameraDistance = clampCameraDistance(
-        this.cameraDistance + direction * CAMERA_ZOOM_STEP
-      );
-      saveCameraDistance(this.cameraDistance);
-    });
-
-    const trySkill = (skill: SkillId) => this.tryExecuteSkill(skill);
-    this.controller.subscribeBtnSkill1Pressed(() => trySkill(1));
-    this.controller.subscribeBtnSkill2Pressed(() => trySkill(2));
-    this.controller.subscribeBtnSkill3Pressed(() => trySkill(3));
-    this.controller.subscribeBtnSkill4Pressed(() => trySkill(4));
-    const tryAbility = (ability: AbilityId) => this.tryExecuteAbility(ability);
-    this.controller.subscribeBtnAbility1Pressed(() => tryAbility(1));
-    this.controller.subscribeBtnAbility2Pressed(() => tryAbility(2));
-  }
-
-  private playActionFeedback() {
-    this.player.playSkillSwing();
+  private playActionFeedback(ts: DOMHighResTimeStamp) {
+    this.player.playSkillSwing(ts);
     const points = this.pendingScorePoints;
     this.pendingScorePoints = 0;
     const boss = this.arena.getCenterBoss();
     const isBonus = this.isPendingScoreBonus;
     this.isPendingScoreBonus = false;
-    playSkillAttackVfx(this.scene, this.player.getPosition(), boss, () => {
+    playSkillAttackVfx(this.scene, this.player.getPosition(), boss, ts, () => {
       if (points > 0) {
-        playFloatingCombatText(boss, points, isBonus ? 'bonus' : 'score');
+        playFloatingCombatText(boss, points, isBonus ? 'bonus' : 'score', ts);
       }
     });
   }
@@ -290,7 +198,7 @@ export class Game {
     if (!this.isPlaying || this.player.getIsDown()) return;
     if (this.skills.executeSkill(skill)) {
       this.skillBar.flash(skill);
-      this.playActionFeedback();
+      this.playActionFeedback(performance.now());
     }
   }
 
@@ -298,7 +206,7 @@ export class Game {
     if (!this.isPlaying || this.player.getIsDown()) return;
     if (this.skills.executeAbility(ability)) {
       this.skillBar.flashAbility(ability);
-      this.playActionFeedback();
+      this.playActionFeedback(performance.now());
     }
   }
 
@@ -313,31 +221,32 @@ export class Game {
     this.playerRole = role;
     this.playerFaults = [];
     this.faultsClosed = false;
-    this.inputDevice = inputDevice;
     this.skills.setAdvancedMode(advancedMode);
     this.skillBar.setSkillBarVisible(true);
     this.skillBar.setAdvancedVisible(advancedMode);
 
     if (inputDevice === 'gamepad') {
-      this.gamepadController = new GamepadController(gamepadBinds);
-      this.controller = this.gamepadController;
+      this.inputManager = new InputManager({
+        canvas: this.renderer.domElement,
+        gamepadBinds,
+      });
       this.skillBar.setGamepadKeyLabels(gamepadBinds);
     } else {
-      const kbm = new KeyboardMouseController(this.renderer.domElement);
-      kbm.configureMovementKeys(movementKeys);
-      kbm.configureSkillKeys(skillKeys);
-      this.controller = kbm;
-      this.gamepadController = null;
+      this.inputManager = new InputManager({
+        canvas: this.renderer.domElement,
+        isLegacyMovement: loadMovementMode() === 'legacy',
+        movementKeys,
+        skillKeys,
+      });
       this.skillBar.setKeyLabels(skillKeys);
     }
-    this.setupControls();
 
     this.cameraTilt = loadTiltCamera();
     this.cameraDistance = loadCameraDistance();
-    this.movementMode = loadMovementMode();
     this.spawnCharacters(role);
     this.isPlaying = true;
     this.controlEnabled = true;
+    this.inputManager.enable();
     this.runCountdown();
   }
 
@@ -401,193 +310,63 @@ export class Game {
     }, 1000);
   }
 
-  private updatePlayer() {
-    if (!this.controlEnabled || this.player.getIsDown()) return;
+  private updatePlayer(ts: DOMHighResTimeStamp, dt: number, movement: Movement | null) {
+    if (!this.controlEnabled || this.player.getIsDown() || !movement) return;
 
     const camYaw = this.cameraAngle.horizontal - Math.PI;
-    const stick = this.gamepadController?.getMoveStick() ?? null;
+    let faceYaw = this.player.getRotation();
 
-    if (this.inputDevice === 'gamepad' && stick) {
-      if (!this.movementEnabled) {
-        this.jumpRequested = false;
-        return;
-      }
-
-      const moveYaw = camYaw + Math.atan2(-stick.x, -stick.y);
-      this.player.rotateTo(moveYaw);
-      const moveForward = PC_MOVE_SPEED;
-      const airVx = Math.sin(moveYaw) * moveForward;
-      const airVz = Math.cos(moveYaw) * moveForward;
-
-      if (this.jumpRequested) {
-        this.jumpRequested = false;
-        if (this.player.isGrounded() && this.player.tryJump(airVx, airVz)) {
-          playJumpSfx();
-        }
-      }
-
-      if (this.player.isJumping()) {
-        this.player.updateJump();
-      } else {
-        this.player.move(moveForward, 0);
-      }
-
-      applyDeadZone([this.player]);
-      if (this.player.getIsDown()) {
-        this.skills.setEnabled(false);
-        this.faultsClosed = true;
-      }
-      return;
+    if (movement.facing) {
+      // Movement facing is camera based.
+      faceYaw = camYaw + Math.atan2(movement.facing.left, movement.facing.forward);
+      this.player.rotateTo(faceYaw);
     }
 
-    // Gamepad idle stick: still allow jump in place.
-    if (this.inputDevice === 'gamepad') {
-      if (!this.movementEnabled) {
-        this.jumpRequested = false;
-        return;
-      }
-      if (this.jumpRequested) {
-        this.jumpRequested = false;
-        if (this.player.isGrounded() && this.player.tryJump(0, 0)) {
-          playJumpSfx();
-        }
-      }
-      if (this.player.isJumping()) {
-        this.player.updateJump();
-      }
-      applyDeadZone([this.player]);
-      if (this.player.getIsDown()) {
-        this.skills.setEnabled(false);
-        this.faultsClosed = true;
-      }
-      return;
-    }
-
-    let forward = 0;
-    let right = 0;
-
-    if (this.btnUp) {
-      if (!this.btnDown) {
-        forward = 1;
-      }
-    } else if (this.btnDown) {
-      forward = -1;
-    }
-
-    if (this.btnUpLeft) {
-      if (!this.btnUpRight) {
-        right = -1;
-      }
-    } else if (this.btnUpRight) {
-      right = 1;
-    }
-
-    if (this.btnAutoMove) {
-      forward = 1;
-    }
-
-    const isLegacy = this.movementMode === 'legacy';
-
-    if (this.btnSubRotate && !isLegacy) {
-      if (forward !== 1 && this.btnMainRotate) {
-        forward += 1;
-      }
-      if (this.btnLeft) {
-        if (!this.btnRight) {
-          right = -1;
-        }
-      } else if (this.btnRight) {
-        right = 1;
-      }
-    } else if (isLegacy) {
-      if (this.btnMainRotate && this.btnSubRotate && forward !== 1) {
-        forward += 1;
-      }
-      if (forward === 1) {
-        if (this.btnLeft) {
-          if (!this.btnRight) {
-            this.player.rotateTo(camYaw + Math.PI / 4);
-          }
-        } else if (this.btnRight) {
-          this.player.rotateTo(camYaw - Math.PI / 4);
-        } else {
-          this.player.rotateTo(camYaw);
-        }
-      } else if (forward === -1) {
-        if (this.btnLeft) {
-          if (!this.btnRight) {
-            this.player.rotateTo(camYaw + Math.PI / 4 * 3);
-          }
-        } else if (this.btnRight) {
-          this.player.rotateTo(camYaw - Math.PI / 4 * 3);
-        } else {
-          this.player.rotateTo(camYaw + Math.PI);
-        }
-        forward = 1;
-      } else if (this.btnLeft) {
-        if (!this.btnRight) {
-          this.player.rotateTo(camYaw + Math.PI / 2);
-          forward = 1;
-        }
-      } else if (this.btnRight) {
-        this.player.rotateTo(camYaw - Math.PI / 2);
-        forward = 1;
-      }
-    } else {
-      if (this.btnLeft) {
-        if (!this.btnRight) {
-          this.player.rotate(PC_ROTATE_SPEED);
-        }
-      } else if (this.btnRight) {
-        this.player.rotate(-PC_ROTATE_SPEED);
-      }
+    if (movement.rotating) {
+      const rotateFactor = movement.rotating.left ? 1 : -1;
+      this.player.rotate(rotateFactor * PC_ROTATE_SPEED * dt);
     }
 
     if (!this.movementEnabled) {
-      this.jumpRequested = false;
       return;
     }
 
-    let moveForward = 0;
-    let moveRight = 0;
-    if (forward === 1) {
-      if (right) {
-        moveForward = PC_MOVE_DIAGONAL_SPEED;
-        moveRight = right * PC_MOVE_DIAGONAL_SPEED;
-      } else {
-        moveForward = PC_MOVE_SPEED;
-      }
-    } else if (forward === -1) {
-      if (right) {
-        moveForward = -PC_MOVE_DIAGONAL_BACKOFF_SPEED;
-        moveRight = right * PC_MOVE_DIAGONAL_BACKOFF_SPEED;
-      } else {
-        moveForward = -PC_BACKOFF_SPEED;
-      }
-    } else if (right) {
-      moveRight = right * PC_MOVE_SPEED;
+    let moveSpeed = 0;
+    let airVx = 0;
+    let airVz = 0;
+    let moveYaw = faceYaw;
+
+    if (movement.moving) {
+      // Movement moving is character based.
+      moveSpeed = movement.moving.forward < 0 ? PC_BACKOFF_SPEED * dt : PC_MOVE_SPEED * dt;
+      moveYaw = faceYaw + Math.atan2(movement.moving.left, movement.moving.forward);
+      airVx = Math.sin(moveYaw) * moveSpeed;
+      airVz = Math.cos(moveYaw) * moveSpeed;
     }
 
-    const yaw = this.player.getRotation();
-    const airVx =
-      Math.sin(yaw) * moveForward - Math.cos(yaw) * moveRight;
-    const airVz =
-      Math.cos(yaw) * moveForward + Math.sin(yaw) * moveRight;
-
-    if (this.jumpRequested) {
-      this.jumpRequested = false;
+    if (movement.tryingJump) {
       if (this.player.isGrounded() && this.player.tryJump(airVx, airVz)) {
         playJumpSfx();
       }
     }
-
     if (this.player.isJumping()) {
       this.player.updateJump();
-    } else if (moveForward || moveRight) {
-      this.player.move(moveForward, moveRight);
+    } else if (movement.moving) {
+      this.player.moveGlobal(airVx, airVz);
     }
 
-    applyDeadZone([this.player]);
+    if (movement.tryingAttack) {
+      const actionId = this.actionIdMap[movement.tryingAttack];
+      if (actionId) {
+        if (movement.tryingAttack.startsWith('skill')) {
+          this.tryExecuteSkill(actionId as SkillId);
+        } else if (movement.tryingAttack.startsWith('ability')) {
+          this.tryExecuteAbility(actionId as AbilityId);
+        }
+      }
+    }
+
+    applyDeadZone([this.player], ts);
     if (this.player.getIsDown()) {
       this.skills.setEnabled(false);
       this.faultsClosed = true;
@@ -606,7 +385,30 @@ export class Game {
     }
   }
 
-  private updateCamera() {
+  private updateCamera(movement: Movement | null) {
+    if (!movement) return;
+
+    if (movement.cameraRotationDeltaX) {
+      this.cameraAngle.horizontal -= movement.cameraRotationDeltaX * CAMERA_ROTATION_SCALE;
+    }
+
+    if (movement.cameraRotationDeltaY) {
+      this.cameraAngle.vertical = Math.max(
+        0.1,
+        Math.min(Math.PI / 2.5, this.cameraAngle.vertical + movement.cameraRotationDeltaY * CAMERA_ROTATION_SCALE)
+      );
+    }
+
+    if (movement.cameraZoomDelta) {
+      this.cameraTargetDistance = clampCameraDistance(
+        this.cameraDistance + movement.cameraZoomDelta * CAMERA_ZOOM_STEP
+      );
+    }
+
+    if (this.cameraDistance !== this.cameraTargetDistance) {
+      this.cameraDistance = THREE.MathUtils.lerp(this.cameraDistance, this.cameraTargetDistance, CAMERA_ZOOM_LERP_FACTOR);
+    }
+
     const playerPos = this.player.getPosition();
     const dist = this.cameraDistance;
     const h = this.cameraAngle.horizontal;
@@ -668,30 +470,38 @@ export class Game {
     );
   }
 
-  private animate() {
-    requestAnimationFrame(() => this.animate());
+  private animate(ts: DOMHighResTimeStamp) {
+    requestAnimationFrame((ts) => this.animate(ts));
+
+    if (!this.lastAnimationTime) {
+      this.lastAnimationTime = ts;
+      return;
+    }
+
+    const dt = (ts - this.lastAnimationTime) / 1000;
+    this.lastAnimationTime = ts;
 
     if (this.isPlaying) {
-      this.gamepadController?.update();
+      const movement = this.inputManager.update(ts, dt);
 
-      const queued = this.skills.tick(performance.now());
+      const queued = this.skills.tick(ts);
       if (queued !== null) {
         if (queued.kind === 'skill') {
           this.skillBar.flash(queued.id);
         } else {
           this.skillBar.flashAbility(queued.id);
         }
-        this.playActionFeedback();
+        this.playActionFeedback(ts);
       }
 
-      this.updatePlayer();
+      this.updatePlayer(ts, dt, movement);
       this.npcAI?.update();
       for (const char of this.allCharacters) {
         char.updateAnimation();
       }
-      applyDeadZone(this.npcs);
+      applyDeadZone(this.npcs, ts);
       this.updatePartyHud();
-      this.updateCamera();
+      this.updateCamera(movement);
     }
 
     this.arena.updateWaymarks(this.camera);

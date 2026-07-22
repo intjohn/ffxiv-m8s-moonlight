@@ -149,10 +149,10 @@ export class Character {
     this.animInitialized = true;
   }
 
-  playSkillSwing() {
+  playSkillSwing(ts: DOMHighResTimeStamp) {
     if (this.isDown) return;
     this.skillSwingActive = true;
-    this.skillSwingStartedAt = performance.now();
+    this.skillSwingStartedAt = ts;
   }
 
   private updateSkillSwing() {
@@ -439,6 +439,11 @@ export class Character {
     }
   }
 
+  moveGlobal(dx: number, dz: number) {
+    this.group.position.x += dx;
+    this.group.position.z += dz;
+  }
+
   moveToward(target: THREE.Vector3, speed: number): boolean {
     if (this.isDown) return true;
     const pos = this.group.position;
@@ -460,18 +465,18 @@ export class Character {
     this.group.lookAt(targetPosition.x, 0, targetPosition.z);
   }
 
-  showDamageNumber(amount: number) {
-    playFloatingCombatText(this.group, amount, 'damage');
+  showDamageNumber(amount: number, ts: DOMHighResTimeStamp) {
+    playFloatingCombatText(this.group, amount, 'damage', ts);
   }
 
-  takeDamage(amount: number) {
+  takeDamage(amount: number, ts: DOMHighResTimeStamp) {
     if (this.isDown) return;
     const before = this.hp;
     this.hp = Math.max(0, this.hp - amount);
     const delta = before - this.hp;
     this.updateHpVisual();
     if (delta > 0) {
-      playFloatingCombatText(this.group, delta, 'damage');
+      playFloatingCombatText(this.group, delta, 'damage', ts);
     }
     if (this.hp <= 0) {
       this.knockDown();
@@ -485,7 +490,7 @@ export class Character {
     const delta = this.hp - before;
     this.updateHpVisual();
     if (delta > 0) {
-      playFloatingCombatText(this.group, delta, 'heal');
+      playFloatingCombatText(this.group, delta, 'heal', performance.now());
     }
   }
 

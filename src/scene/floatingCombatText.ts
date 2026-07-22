@@ -57,7 +57,8 @@ function createNumberSprite(text: string, color: string): THREE.Sprite {
 export function playFloatingCombatText(
   parent: THREE.Object3D,
   amount: number,
-  kind: FloatingCombatKind
+  kind: FloatingCombatKind,
+  ts: DOMHighResTimeStamp
 ): void {
   const text = formatAmount(amount, kind);
   const sprite = createNumberSprite(text, colorForKind(kind));
@@ -66,7 +67,7 @@ export function playFloatingCombatText(
   sprite.position.set(jitterX, START_Y, 0);
   parent.add(sprite);
 
-  const startTime = performance.now();
+  const startTime = ts;
   const duration = FLOATING_COMBAT_TEXT_MS;
   const material = sprite.material as THREE.SpriteMaterial;
 

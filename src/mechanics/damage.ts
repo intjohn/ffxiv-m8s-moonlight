@@ -29,12 +29,12 @@ function horizontalDistance(a: THREE.Vector3, b: THREE.Vector3): number {
   return Math.hypot(a.x - b.x, a.z - b.z);
 }
 
-export function applyDeadZone(characters: Character[]): DamageEvent[] {
+export function applyDeadZone(characters: Character[], ts: DOMHighResTimeStamp): DamageEvent[] {
   const events: DamageEvent[] = [];
   for (const c of characters) {
     if (!c.getIsDown() && c.isInDangerZone(DANGER_ZONE_RADIUS)) {
       c.knockDown();
-      c.showDamageNumber(Number.MAX_VALUE);
+      c.showDamageNumber(Number.MAX_VALUE, ts);
       events.push({ role: c.getRole(), amount: Infinity, source: 'deadZone' });
     }
   }
@@ -54,7 +54,7 @@ export function resolvePinkAoE(
       if (c.getIsDown()) continue;
       const dist = horizontalDistance(c.getPosition(), center);
       if (dist <= PINK_CIRCLE_RADIUS) {
-        c.takeDamage(PINK_AOE_DAMAGE);
+        c.takeDamage(PINK_AOE_DAMAGE, performance.now());
         events.push({
           role: c.getRole(),
           amount: PINK_AOE_DAMAGE,
@@ -86,7 +86,7 @@ export function resolveStack(
   if (inRange.length === 0) return { events, inRangeRoles };
   const perChar = Math.floor(STACK_TOTAL_DAMAGE / inRange.length);
   for (const c of inRange) {
-    c.takeDamage(perChar);
+    c.takeDamage(perChar, performance.now());
     events.push({
       role: c.getRole(),
       amount: perChar,
@@ -105,7 +105,7 @@ export function resolveCleave(
   for (const c of characters) {
     if (c.getIsDown()) continue;
     if (isInDamagedHalf(c.getPosition(), damagedNormal)) {
-      c.takeDamage(CLEAVE_DAMAGE);
+      c.takeDamage(CLEAVE_DAMAGE, performance.now());
       events.push({ role: c.getRole(), amount: CLEAVE_DAMAGE, source: 'cleave' });
     }
   }

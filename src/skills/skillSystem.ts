@@ -3,6 +3,8 @@ import { playSkillExecuteSfx } from '../audio/sfx.ts';
 export type SkillId = 1 | 2 | 3 | 4;
 export type AbilityId = 1 | 2;
 
+export type AttackAction = 'skill1' | 'skill2' | 'skill3' | 'skill4' | 'ability1' | 'ability2';
+
 export interface SkillStats {
   score: number;
   combo: number;

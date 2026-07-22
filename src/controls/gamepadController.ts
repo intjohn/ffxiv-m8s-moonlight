@@ -207,7 +207,7 @@ export class GamepadController extends ControllerBase {
     return null;
   }
 
-  update() {
+  update(ts: DOMHighResTimeStamp) {
     const pad = this.resolvePad();
     if (!pad) {
       this.releaseAll();
@@ -227,7 +227,7 @@ export class GamepadController extends ControllerBase {
     if (lbHeld) {
       this.setMainRotate(false);
       if (rs && Math.abs(rs.y) > Math.abs(rs.x) * 0.5) {
-        const now = performance.now();
+        const now = ts;
         if (now - this.lastZoomAt >= ZOOM_INTERVAL_MS) {
           this.lastZoomAt = now;
           // Positive wheel deltaY zooms out in the existing handler.

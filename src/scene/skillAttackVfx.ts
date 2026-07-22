@@ -148,6 +148,7 @@ export function playSkillAttackVfx(
   scene: THREE.Scene,
   fromPos: THREE.Vector3,
   boss: THREE.Group,
+  ts: DOMHighResTimeStamp,
   onImpact?: () => void
 ): void {
   const start = new THREE.Vector3(fromPos.x, fromPos.y + ORB_START_Y, fromPos.z);
@@ -171,7 +172,7 @@ export function playSkillAttackVfx(
   trail.position.set(0, 0, 0);
   orbGroup.add(trail);
 
-  const startTime = performance.now();
+  const startTime = ts;
   const duration = SKILL_ORB_FLIGHT_MS;
   const prevPos = start.clone();
 
