@@ -1,4 +1,4 @@
-import { playBgm } from '../audio/bgm.ts';
+import { playBgm } from '../audio/audioManager.ts';
 import { loadTiltCamera, saveTiltCamera } from '../camera/tiltCamera.ts';
 import type { PartyRoleName } from '../constants.ts';
 import { ALL_ROLES, PARTY_ROLES } from '../constants.ts';

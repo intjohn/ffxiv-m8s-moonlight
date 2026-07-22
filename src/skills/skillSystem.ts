@@ -1,4 +1,4 @@
-import { playSkillExecuteSfx } from '../audio/sfx.ts';
+import { playSfx } from '../audio/audioManager.ts';
 
 export type SkillId = 1 | 2 | 3 | 4;
 export type AbilityId = 1 | 2;
@@ -310,7 +310,7 @@ export class SkillSystem {
   }
 
   private executeSkillNow(skill: SkillId, now: number) {
-    playSkillExecuteSfx();
+    playSfx('playerAttack');
 
     let points = BASE_POINTS;
     let bonus = 0;
@@ -346,7 +346,7 @@ export class SkillSystem {
   }
 
   private executeAbilityNow(ability: AbilityId, now: number) {
-    playSkillExecuteSfx();
+    playSfx('playerAttack');
 
     const points = this.applyAbilityScore(ability);
     this.stats.score += points;

@@ -37,7 +37,7 @@ import { Environment } from './scene/environment.ts';
 import { playFloatingCombatText } from './scene/floatingCombatText.ts';
 import { playSkillAttackVfx } from './scene/skillAttackVfx.ts';
 import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
-import { playCountdownEndSfx, playCountdownSfx, playJumpSfx } from './audio/sfx.ts';
+import { playSfx } from './audio/audioManager.ts';
 import { applyDeadZone } from './mechanics/damage.ts';
 import {
   classifyPlayerFaults,
@@ -293,14 +293,14 @@ export class Game {
   private runCountdown() {
     let remaining = COUNTDOWN_DURATION / 1000;
     this.hud.showCountdown(remaining);
-    playCountdownSfx();
+    playSfx('countdown');
     const interval = setInterval(() => {
       remaining--;
       if (remaining > 0) {
         this.hud.showCountdown(remaining);
-        playCountdownSfx();
+        playSfx('countdown');
       } else {
-        playCountdownEndSfx();
+        playSfx('countdownEnd');
         clearInterval(interval);
         this.hud.hideCountdown();
         this.movementEnabled = true;
@@ -346,7 +346,7 @@ export class Game {
 
     if (movement.tryingJump) {
       if (this.player.isGrounded() && this.player.tryJump(airVx, airVz)) {
-        playJumpSfx();
+        playSfx('jump');
       }
     }
     if (this.player.isJumping()) {

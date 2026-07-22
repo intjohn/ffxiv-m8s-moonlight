@@ -34,7 +34,7 @@ import {
   playPinkResolveFlash,
   playStackResolveExplosion,
 } from '../scene/aoeResolveVfx.ts';
-import { playCleaveSfx } from '../audio/sfx.ts';
+import { playSfx } from '../audio/audioManager.ts';
 import {
   CLEAVE_DURATION,
   CLEAVE_INTERVAL,
@@ -307,7 +307,7 @@ export class BeckonMoonlightMechanic {
     const damagedNormal = getCleaveDamagedNormal(clone);
     const overlay = createCleaveOverlay(damagedNormal, this.scene);
     this.cleaveOverlays.push(overlay);
-    playCleaveSfx();
+    playSfx('cloneCleave');
 
     animateCloneRush(mesh, clone.cardinal, CLEAVE_DURATION, () => {
       const events = resolveCleave(this.characters, damagedNormal);

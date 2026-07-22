@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { playStackResolveSfx } from '../audio/sfx.ts';
+import { playSfx } from '../audio/audioManager.ts';
 import { PINK_CIRCLE_RADIUS, STACK_CIRCLE_RADIUS } from '../constants.ts';
 import {
   PINK_RESOLVE_FLASH_MS,
@@ -77,11 +77,11 @@ export function playStackResolveExplosion(
   scene: THREE.Scene,
   position: THREE.Vector3
 ): void {
-  playStackResolveSfx();
-
   const group = new THREE.Group();
   group.position.set(position.x, 0, position.z);
   scene.add(group);
+
+  playSfx('stackAOE');
 
   const coreMat = createGroundMaterial(0xffee88, 0.85);
   const core = new THREE.Mesh(
