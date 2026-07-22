@@ -65,7 +65,7 @@ export class InputManager {
     // Wire mouse control for both keyboard/mouse and gamepad controllers.
     this.keyboardMouseController.subscribeMainRotation((rotation) => this.onMainRotation(rotation));
     this.keyboardMouseController.subscribeSubRotation((rotation) => this.onSubRotation(rotation));
-    this.keyboardMouseController.subscribeZoom((delta) => this.onZoom(delta));
+    this.keyboardMouseController.subscribeZoom((delta) => this.onZoom(-delta));
     this.keyboardMouseController.subscribeBtnAutoMovePressed(() => this.onAutoRunningClicked());
     this.keyboardMouseController.subscribeBtnMainRotatePressed(() => this.onMainRotatePressed());
     this.keyboardMouseController.subscribeBtnMainRotateReleased(() => this.onMainRotateReleased());
