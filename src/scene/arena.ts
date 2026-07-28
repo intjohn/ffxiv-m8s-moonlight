@@ -8,7 +8,7 @@ import {
 } from '../constants.ts';
 import { createBossCloneMesh, createBossHitbox } from '../mechanics/bossCloneMesh.ts';
 import { createArenaFloorTexture } from './arenaTexture.ts';
-import { gTimer } from '../events/eventTimer.ts';
+import { gameContext } from '../gameContext.ts';
 
 const WAYMARK_DEFS = [
   { label: 'A', color: '#cc2222', x: 0, z: -1, angle: -Math.PI / 2 },
@@ -20,6 +20,9 @@ const WAYMARK_DEFS = [
   { label: '3', color: '#2222cc', x: 0.7, z: 0.7, angle: Math.PI / 4 },
   { label: '4', color: '#8822aa', x: -0.7, z: 0.7, angle: Math.PI * 3 / 4 },
 ];
+
+const BOSS_VIBRATE_DURATION = 0.28;
+const BOSS_VIBRATE_AMPLITUDE = 0.15;
 
 export class Arena {
   readonly fieldRadius = FIELD_RADIUS;
@@ -136,6 +139,9 @@ export class Arena {
   private createCenterBoss() {
     this.centerBoss = createBossCloneMesh('right');
     this.centerBoss.add(createBossHitbox());
+    this.centerBoss.userData.isVibrating = false;
+    this.centerBoss.userData.vibratingElapsedTime = 0;
+    this.centerBoss.userData.vibratingBase = this.centerBoss.position.clone();
     this.scene.add(this.centerBoss);
   }
 
@@ -166,9 +172,40 @@ export class Arena {
     }
   }
 
-  updateWaymarks(camera: THREE.Camera) {
+  vibrateBoss() {
+    this.centerBoss.userData.isVibrating = true;
+    this.centerBoss.userData.vibratingElapsedTime = 0;
+  }
+
+  update(deltaTime: number) {
+    this.updateWaymarks();
+    this.updateVibratingBoss(deltaTime);
+  }
+
+  updateWaymarks() {
     for (const sprite of this.waymarkSprites) {
-      sprite.lookAt(camera.position);
+      sprite.lookAt(gameContext.camera.position);
+    }
+  }
+
+  updateVibratingBoss(deltaTime: number) {
+    if (!this.centerBoss.userData.isVibrating) {
+      return;
+    }
+    this.centerBoss.userData.vibratingElapsedTime += deltaTime;
+    const t = Math.min(this.centerBoss.userData.vibratingElapsedTime / BOSS_VIBRATE_DURATION, 1);
+    const decay = 1 - t;
+    const amp = BOSS_VIBRATE_AMPLITUDE * decay;
+    const phase = t * Math.PI * 6;
+
+    this.centerBoss.position.x = this.centerBoss.userData.vibratingBase.x + Math.sin(phase * 1.7) * amp;
+    this.centerBoss.position.z = this.centerBoss.userData.vibratingBase.z + Math.cos(phase * 2.1) * amp;
+    this.centerBoss.position.y = this.centerBoss.userData.vibratingBase.y;
+
+    if (t >= 1) {
+      this.centerBoss.userData.isVibrating = false;
+      this.centerBoss.userData.vibratingElapsedTime = 0;
+      this.centerBoss.position.copy(this.centerBoss.userData.vibratingBase);
     }
   }
 }
@@ -317,37 +354,6 @@ export function createStackMark(): THREE.Group {
   group.userData.downArrow = downArrow;
 
   return group;
-}
-
-export function updateStackMark(
-  mark: THREE.Group,
-  parentRotationY: number
-): void {
-  const t = gTimer.getElapsed();
-  const r = t - Math.floor(t);
-  const pulse = 0.5 + 0.5 * Math.sin(r * Math.PI * 2);
-  const opacity = 0.5 + 0.5 * pulse;
-  const scaleFactor = 0.92 + 0.16 * pulse;
-
-  const materials = mark.userData.materials as THREE.MeshBasicMaterial[];
-  const baseOpacities = mark.userData.baseOpacities as number[] | undefined;
-  for (let i = 0; i < materials.length; i++) {
-    const base = baseOpacities?.[i] ?? 1;
-    materials[i].opacity = opacity * base;
-  }
-
-  const animatedMeshes = mark.userData.animatedMeshes as THREE.Mesh[];
-  const baseScales = mark.userData.baseScales as THREE.Vector3[];
-  animatedMeshes.forEach((mesh, i) => {
-    mesh.scale.set(
-      baseScales[i].x * scaleFactor,
-      baseScales[i].y * scaleFactor,
-      baseScales[i].z * scaleFactor
-    );
-  });
-
-  const downArrow = mark.userData.downArrow as THREE.Mesh;
-  downArrow.rotation.y = -parentRotationY;
 }
 
 export { CARDINAL_POSITIONS };

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
-import { FLOATING_COMBAT_TEXT_MS } from '../mechanics/timing.ts';
+import { FLOATING_COMBAT_TEXT_DURATION } from '../mechanics/timing.ts';
 import { gTimer } from '../events/eventTimer.ts';
+
+const DEFAULT_SPRITE_POOL_SIZE = 10;
 
 const START_Y = 3.5;
 const RISE = 1.2;
@@ -52,37 +54,76 @@ function createNumberSprite(text: string, color: string): THREE.Sprite {
   const sprite = new THREE.Sprite(material);
   sprite.scale.set(isMax ? 3.2 : 1.8, isMax ? 0.5 : 0.55, 1);
   sprite.renderOrder = 12;
+  sprite.userData = {
+    canvas,
+    ctx,
+    texture,
+    deltaTime: 0,
+  };
   return sprite;
 }
 
-export function playFloatingCombatText(
-  parent: THREE.Object3D,
-  amount: number,
-  kind: FloatingCombatKind,
-): void {
-  const text = formatAmount(amount, kind);
-  const sprite = createNumberSprite(text, colorForKind(kind));
+function updateSpriteText(sprite: THREE.Sprite, text: string, kind: FloatingCombatKind): void {
+  const { ctx, canvas, texture } = sprite.userData;
+  const isMax = text.includes('e+');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.font = isMax ? 'bold 28px Arial' : 'bold 40px Arial';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#0a0a20';
+  ctx.strokeText(text, canvas.width / 2, canvas.height / 2);
+  ctx.fillStyle = colorForKind(kind);
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+  texture.needsUpdate = true;
+}
 
-  const jitterX = (Math.random() - 0.5) * 0.6;
-  sprite.position.set(jitterX, START_Y, 0);
-  parent.add(sprite);
+export class FloatingCombatTextManager {
+  private spritePool: THREE.Sprite[] = [];
+  private activeSprites: THREE.Sprite[] = [];
 
-  const startTime = gTimer.getElapsed();
-  const duration = FLOATING_COMBAT_TEXT_MS;
-  const material = sprite.material as THREE.SpriteMaterial;
-
-  function step() {
-    const t = Math.min((gTimer.getElapsed() - startTime) / duration, 1);
-    sprite.position.y = START_Y + RISE * t;
-    material.opacity = (t > 0.5) ? (1 - t) * 2 : 1;
-
-    if (t < 1) {
-      requestAnimationFrame(step);
-    } else {
-      parent.remove(sprite);
-      material.map?.dispose();
-      material.dispose();
+  constructor() {
+    for (let i = 0; i < DEFAULT_SPRITE_POOL_SIZE; i++) {
+      const sprite = createNumberSprite('', '');
+      sprite.visible = false;
+      this.spritePool.push(sprite);
     }
   }
-  requestAnimationFrame(step);
+
+  playFloatingCombatText(parent: THREE.Object3D, amount: number, kind: FloatingCombatKind): void {
+    let sprite = this.spritePool.pop();
+
+    if (!sprite) {
+      sprite = createNumberSprite(formatAmount(amount, kind), colorForKind(kind));
+    }
+
+    const text = formatAmount(amount, kind);
+    updateSpriteText(sprite, text, kind);
+    sprite.userData.deltaTime = 0;
+    sprite.visible = true;
+
+    const jitterX = (Math.random() - 0.5) * 0.6;
+    sprite.position.set(jitterX, START_Y, 0);
+    parent.add(sprite);
+
+    this.activeSprites.push(sprite);
+    parent.add(sprite);
+  }
+
+  update(): void {
+    for (const sprite of this.activeSprites) {
+      sprite.userData.deltaTime += gTimer.getDelta();
+      const t = Math.min(sprite.userData.deltaTime / FLOATING_COMBAT_TEXT_DURATION, 1);
+      sprite.position.y = START_Y + RISE * t;
+      sprite.material.opacity = (t > 0.5) ? (1 - t) * 2 : 1;
+
+      if (t >= 1) {
+        sprite.parent?.remove(sprite);
+        sprite.visible = false;
+        this.spritePool.push(sprite);
+        this.activeSprites.splice(this.activeSprites.indexOf(sprite), 1);
+      }
+    }
+  }
 }

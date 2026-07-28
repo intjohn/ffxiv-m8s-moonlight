@@ -7,8 +7,8 @@ import {
   type MarkType,
   type PartyRoleName,
 } from '../constants.ts';
-import { playFloatingCombatText } from '../scene/floatingCombatText.ts';
 import { gTimer } from '../events/eventTimer.ts';
+import { gameContext } from '../gameContext.ts';
 
 export interface CharacterPosition {
   x: number;
@@ -366,6 +366,7 @@ export class Character {
 
   addEffect(effect: THREE.Object3D) {
     this.groundGroup.add(effect);
+    effect.position.y = 0.1;
   }
 
   removeEffect(effect: THREE.Object3D) {
@@ -467,7 +468,7 @@ export class Character {
   }
 
   showDamageNumber(amount: number) {
-    playFloatingCombatText(this.group, amount, 'damage');
+    gameContext.playFloatingCombatText(this.group, amount, 'damage');
   }
 
   takeDamage(amount: number) {
@@ -477,7 +478,7 @@ export class Character {
     const delta = before - this.hp;
     this.updateHpVisual();
     if (delta > 0) {
-      playFloatingCombatText(this.group, delta, 'damage');
+      gameContext.playFloatingCombatText(this.group, delta, 'damage');
     }
     if (this.hp <= 0) {
       this.knockDown();
@@ -491,7 +492,7 @@ export class Character {
     const delta = this.hp - before;
     this.updateHpVisual();
     if (delta > 0) {
-      playFloatingCombatText(this.group, delta, 'heal');
+      gameContext.playFloatingCombatText(this.group, delta, 'heal');
     }
   }
 

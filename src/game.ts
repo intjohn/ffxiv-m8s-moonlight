@@ -20,6 +20,7 @@ import {
   PC_BACKOFF_SPEED,
   PC_MOVE_SPEED,
   PC_ROTATE_SPEED,
+  ORB_START_Y,
   type PartyRoleName,
 } from './constants.ts';
 import {
@@ -34,9 +35,9 @@ import {
 import { loadMovementMode } from './controls/movementMode.ts';
 import { Arena } from './scene/arena.ts';
 import { Environment } from './scene/environment.ts';
-import { playFloatingCombatText } from './scene/floatingCombatText.ts';
-import { playSkillAttackVfx } from './scene/skillAttackVfx.ts';
+import { FloatingCombatTextManager } from './scene/floatingCombatText.ts';
 import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
+import { getBossHitImpactPoint } from './mechanics/bossCloneMesh.ts';
 import { playSfx } from './audio/audioManager.ts';
 import { applyDeadZone } from './mechanics/damage.ts';
 import {
@@ -51,6 +52,9 @@ import { SkillBar } from './ui/skillBar.ts';
 import { showRoleSelect, showResults } from './ui/roleSelect.ts';
 import { InputManager, Movement } from './controls/inputManager.ts';
 import { eventTimer, gTimer } from './events/eventTimer.ts';
+import { cameraContext } from './camera/cameraContext.ts';
+import { gameContext } from './gameContext.ts';
+import { ThunderBolt } from './skills/thunerBolt.ts';
 
 export class Game {
   private scene!: THREE.Scene;
@@ -96,6 +100,7 @@ export class Game {
   private pendingScorePoints = 0;
   private isPendingScoreBonus = false;
   private eventTimer = eventTimer;
+  private thunderBolt!: ThunderBolt;
 
   constructor() {
     this.initThree();
@@ -116,6 +121,8 @@ export class Game {
         gamepadBinds
       )
     );
+    gameContext.floatingCombatTextManager = new FloatingCombatTextManager();
+    gTimer.connect(document);
     this.animate(gTimer.getElapsed());
   }
 
@@ -123,6 +130,11 @@ export class Game {
     const container = document.getElementById('gameContainer')!;
 
     this.scene = new THREE.Scene();
+
+    this.thunderBolt = new ThunderBolt({
+      addToScene: (obj) => this.scene.add(obj),
+      removeFromScene: (obj) => this.scene.remove(obj),
+    });
 
     this.camera = new THREE.PerspectiveCamera(
       35,
@@ -189,9 +201,15 @@ export class Game {
     const boss = this.arena.getCenterBoss();
     const isBonus = this.isPendingScoreBonus;
     this.isPendingScoreBonus = false;
-    playSkillAttackVfx(this.scene, this.player.getPosition(), boss, () => {
+
+    const playerPos = this.player.getPosition();
+    const startPos = new THREE.Vector3(playerPos.x, playerPos.y + ORB_START_Y, playerPos.z);
+    const endPos = getBossHitImpactPoint(boss, startPos);
+
+    this.thunderBolt.shootbolt(startPos, endPos, () => {
       if (points > 0) {
-        playFloatingCombatText(boss, points, isBonus ? 'bonus' : 'score');
+        this.arena.vibrateBoss();
+        gameContext.playFloatingCombatText(boss, points, isBonus ? 'bonus' : 'score');
       }
     });
   }
@@ -425,7 +443,10 @@ export class Game {
     const targetZ = playerPos.z + Math.cos(h) * Math.cos(v) * dist;
 
     this.camera.position.set(targetX, targetY, targetZ);
+    gameContext.camera.position.copy(this.camera.position);
     this.camera.lookAt(playerPos.x, focusY, playerPos.z);
+
+    cameraContext.horizontalAngle = h;
   }
 
   private recordPlayerFaults(payload: DamageResolvedPayload) {
@@ -508,14 +529,17 @@ export class Game {
       for (const char of this.allCharacters) {
         char.updateAnimation();
       }
+      this.thunderBolt.update(dt);
       applyDeadZone(this.npcs);
       this.updatePartyHud();
       this.updateCamera(movement);
     }
 
-    this.arena.updateWaymarks(this.camera);
+    gameContext.floatingCombatTextManager?.update();
+    this.arena.update(dt);
     this.environment.update();
     this.mechanic.update();
+    this.hud.update(dt);
     this.renderer.render(this.scene, this.camera);
   }
 }

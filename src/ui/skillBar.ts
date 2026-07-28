@@ -263,20 +263,4 @@ export class SkillBar {
       }
     }
   }
-
-  // private startTick() {
-  //   if (this.animationFrame !== null) return;
-  //   const tick = () => {
-  //     this.refresh();
-  //     this.animationFrame = requestAnimationFrame(tick);
-  //   };
-  //   this.animationFrame = requestAnimationFrame(tick);
-  // }
-
-  // private stopTick() {
-  //   if (this.animationFrame !== null) {
-  //     cancelAnimationFrame(this.animationFrame);
-  //     this.animationFrame = null;
-  //   }
-  // }
 }

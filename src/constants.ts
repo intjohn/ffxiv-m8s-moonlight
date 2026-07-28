@@ -38,6 +38,7 @@ export const CLEAVE_DAMAGE = 7000;
 export const POST_PATCH_HEAL = 5000;
 export const PINK_CIRCLE_RADIUS = 5.5;
 export const STACK_CIRCLE_RADIUS = 5.5;
+export const ORB_START_Y = 1.2;
 
 // Colors
 export const CHARACTER_COLOR_BLUE = 0x135cc4;

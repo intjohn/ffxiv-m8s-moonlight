@@ -1,6 +1,5 @@
 import { ALL_ROLES, MAX_HP, type PartyRoleName } from '../constants.ts';
 import type { SkillStats } from '../skills/skillSystem.ts';
-import { gTimer } from '../events/eventTimer.ts';
 
 interface PartyRowElements {
   row: HTMLDivElement;
@@ -23,8 +22,8 @@ export class Hud {
   private displayedScore = 0;
   private targetScore = 0;
   private scoreAnimFrom = 0;
-  private scoreAnimStart = 0;
-  private scoreRafId = 0;
+  private scoreAnimElapsed = 0;
+  private scoreAnimating = false;
 
   updateSkills(stats: SkillStats) {
     if (stats.score === this.displayedScore && stats.score === this.targetScore) {
@@ -41,37 +40,28 @@ export class Hud {
 
     this.targetScore = stats.score;
     this.scoreAnimFrom = this.displayedScore;
-    this.scoreAnimStart = gTimer.getElapsed();
-    if (!this.scoreRafId) {
-      this.scoreRafId = requestAnimationFrame(() => this.tickScoreAnim());
-    }
+    this.scoreAnimating = true;
+    this.scoreAnimElapsed = 0;
   }
 
-  private tickScoreAnim() {
-    const now = gTimer.getElapsed();
-    const elapsed = now - this.scoreAnimStart;
-    const t = Math.min(1, elapsed / SCORE_COUNT_ANIME_DURATION);
-    const eased = 1 - (1 - t) ** 3;
-    this.displayedScore = Math.round(
-      this.scoreAnimFrom + (this.targetScore - this.scoreAnimFrom) * eased,
-    );
-    this.scoreValueEl.textContent = String(this.displayedScore);
-
-    if (t < 1) {
-      this.scoreRafId = requestAnimationFrame(() => this.tickScoreAnim());
-      return;
+  update(deltaTime: number) {
+    this.scoreAnimElapsed += deltaTime;
+    if (this.scoreAnimating) {
+      const t = Math.min(1, this.scoreAnimElapsed / SCORE_COUNT_ANIME_DURATION);
+      const eased = 1 - (1 - t) ** 3;
+      this.displayedScore = Math.round(
+        this.scoreAnimFrom + (this.targetScore - this.scoreAnimFrom) * eased,
+      );
+      this.scoreValueEl.textContent = String(this.displayedScore);
+      if (t >= 1) {
+        this.scoreAnimating = false;
+      }
     }
-
-    this.displayedScore = this.targetScore;
-    this.scoreValueEl.textContent = String(this.targetScore);
-    this.scoreRafId = 0;
   }
 
   private cancelScoreAnim() {
-    if (this.scoreRafId) {
-      cancelAnimationFrame(this.scoreRafId);
-      this.scoreRafId = 0;
-    }
+    this.scoreAnimating = false;
+    this.scoreAnimElapsed = 0;
   }
 
   updateHealth(hp: number, role: string) {

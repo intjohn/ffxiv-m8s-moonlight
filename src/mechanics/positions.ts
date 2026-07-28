@@ -21,6 +21,11 @@ export interface SafeHalfInfo {
   safeNormal: THREE.Vector3;
 }
 
+export function getClonePos(cardinal: Cardinal): THREE.Vector3 {
+  const pos = CARDINAL_POSITIONS[cardinal];
+  return new THREE.Vector3(pos.x, 0, pos.z);
+}
+
 export function getDamagedHalfNormal(clone: CloneData): THREE.Vector3 {
   const pos = CARDINAL_POSITIONS[clone.cardinal];
   const forward = new THREE.Vector3(-pos.x, 0, -pos.z).normalize();
