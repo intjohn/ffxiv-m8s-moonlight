@@ -6,24 +6,35 @@ import {
 import { renderSkillBindLabel, type SkillKeyBinds } from '../controls/keyboardMouseController.ts';
 import { gTimer } from '../events/eventTimer.ts';
 
+const COMBO_DASH_OUTLINE_COLOR = '#ed632c';
+const COMBO_DASH_FILL_COLOR = '#edcd2c';
+
+/**
+ * Creates a combo overlay simulating FFXIV combo style, with dash border circulating along the button edge.
+ * The dash border has outlines for each dash section.
+ * @param rx - The radius of the corners for the combo dash border.
+ * @returns The combo overlay that can be used to decorate an action button.
+ */
 function createComboOverlay(rx = '10'): SVGSVGElement {
   const comboOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   comboOverlay.setAttribute('width', '100%');
   comboOverlay.setAttribute('height', '100%');
   comboOverlay.setAttribute('class', 'animated-border');
 
+  // This will be the outlines of the dash sections, with orange color.
   const rect1 = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
   rect1.setAttribute('class', 'border-outer');
   rect1.setAttribute('fill', 'none');
   rect1.setAttribute('rx', rx);
-  rect1.setAttribute('stroke', '#ed632c');
+  rect1.setAttribute('stroke', COMBO_DASH_OUTLINE_COLOR);
   rect1.setAttribute('stroke-width', '9');
 
+  // This will be the fillings of the dash sections, with yellow color.
   const rect2 = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
   rect2.setAttribute('class', 'border-inner');
   rect2.setAttribute('fill', 'none');
   rect2.setAttribute('rx', rx);
-  rect2.setAttribute('stroke', '#edcd2c');
+  rect2.setAttribute('stroke', COMBO_DASH_FILL_COLOR);
   rect2.setAttribute('stroke-width', '7');
 
   comboOverlay.appendChild(rect1);
@@ -43,7 +54,6 @@ export class SkillBar {
   private abilityComboOverlays = new Map<AbilityId, SVGSVGElement>();
   private onSkill: ((skill: SkillId) => void) | null = null;
   private onAbility: ((ability: AbilityId) => void) | null = null;
-  private animationFrame: number | null = null;
   private skills: SkillSystem | null = null;
   private comboOverlay: SVGSVGElement | null = null;
 
@@ -89,7 +99,7 @@ export class SkillBar {
         e.stopPropagation();
         this.onSkill?.(id);
         btn.classList.add('is-pressed');
-        window.setTimeout(() => btn.classList.remove('is-pressed'), 100);
+        window.setTimeout(() => btn.classList.remove('is-pressed'), 10);
       });
 
       this.root.appendChild(btn);
@@ -97,6 +107,61 @@ export class SkillBar {
       this.overlays.set(id, overlay);
       this.labels.set(id, label);
     }
+  }
+
+  private buildHotbar() {
+    const hotbar = document.createElement('div');
+    hotbar.id = 'hotbar';
+  }
+
+  private buildButton(id: SkillId, className: string) {
+    const btn = document.createElement('button');
+  }
+
+  private buildHotbarSkillRow() {
+    const row = document.createElement('div');
+    row.id = 'hotbar-skill-row';
+
+    for (const id of [1, 2, 3, 4] as SkillId[]) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'skill-btn';
+      btn.dataset.skill = String(id);
+
+      const face = document.createElement('div');
+      face.className = 'skill-face';
+
+      const label = document.createElement('span');
+      label.className = 'skill-key';
+      label.textContent = String(id);
+      face.appendChild(label);
+
+      const overlay = document.createElement('div');
+      overlay.className = 'skill-gcd';
+      overlay.style.setProperty('--gcd-progress', '0');
+
+      btn.appendChild(face);
+      btn.appendChild(overlay);
+
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.onSkill?.(id);
+        btn.classList.add('is-pressed');
+        window.setTimeout(() => btn.classList.remove('is-pressed'), 10);
+      });
+
+      row.appendChild(btn);
+      this.buttons.set(id, btn);
+      this.overlays.set(id, overlay);
+      this.labels.set(id, label);
+    }
+
+    return row;
   }
 
   private buildAbilities() {
