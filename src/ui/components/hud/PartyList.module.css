@@ -1,0 +1,89 @@
+.partyList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 150px;
+  position: absolute;
+  top: 150px;
+  left: 20px;
+}
+
+.partyRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.playerRow .labelRow {
+  color: var(--ff-gold);
+}
+
+.labelRow {
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow:
+  1px 1px 1px rgba(0, 0, 0, 0.6),
+  1px -1px 1px rgba(0, 0, 0, 0.6),
+  -1px 1px 1px rgba(0, 0, 0, 0.6),
+  -1px -1px 1px rgba(0, 0, 0, 0.6);
+}
+
+.hpRow {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.hpText {
+  position: absolute;
+  top: 100%;
+  transform: translateY(-40%);
+  right: 0;
+  font-size: 14px;
+  text-shadow:
+    1px 1px 1px rgba(0, 0, 0, 0.8),
+    1px -1px 1px rgba(0, 0, 0, 0.8),
+    -1px 1px 1px rgba(0, 0, 0, 0.8),
+    -1px -1px 1px rgba(0, 0, 0, 0.8);
+}
+
+.hpBar {
+  flex: 1;
+  height: 15px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(200, 208, 232, 0.2);
+  border-radius: 3px;
+  position: relative;
+  overflow: hidden;
+  min-width: 100px;
+}
+
+.hpBarFill {
+  --fill-width: 100%;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: var(--fill-width);
+  background: linear-gradient(to bottom, var(--ff-hp-bright), var(--ff-hp));
+  border-radius: 2px;
+  transition: width 0.2s ease;
+}
+
+.hpBarLost {
+  --lost-width: 100%;
+
+  height: 100%;
+  width: var(--lost-width);
+  background: linear-gradient(to bottom, var(--ff-hp-lost-bright), var(--ff-hp-lost));
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.hpBarLost.active {
+  opacity: 1;
+  transition: none;
+}

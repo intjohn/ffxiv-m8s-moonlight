@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import {
   CARDINAL_POSITIONS,
   DANGER_ZONE_RADIUS,
-  DPS_SPREAD_ORDER,
   FIELD_RADIUS,
-  TH_SPREAD_ORDER,
   type Cardinal,
-  type PartyRoleName,
   type SwordSide,
 } from '../constants.ts';
+import { type PartyRoleName } from '@/party/partyRole';
+
+const TH_SPREAD_ORDER: PartyRoleName[] = ['MT', 'H1', 'ST', 'H2'];
+const DPS_SPREAD_ORDER: PartyRoleName[] = ['D3', 'D1', 'D2', 'D4'];
 
 export interface CloneData {
   cardinal: Cardinal;

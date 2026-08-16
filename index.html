@@ -10,8 +10,15 @@
       --ff-bg-deep-bot: #0a0a3a;
       --ff-bg-mid: #1a2a8a;
       --ff-bg-light: #2a3aa0;
+      --ff-bg-basic: #22009c;
+      --ff-btn-mid: #0e6cd6;
+      --ff-btn-light: #5d9ce4;
+      --ff-btn-hover: #89caff;
+      --ff-btn-disabled: #32374b;
       --ff-border: #c8d0e8;
+      --ff-border-disabled: #898989;
       --ff-text: #ffffff;
+      --ff-text-secondary: #c8d0e8cc;
       --ff-text-muted: #a8b0c8;
       --ff-gold: #ffcc33;
       --ff-gold-dim: #d4a017;
@@ -19,7 +26,12 @@
       --ff-fault: #ff8a80;
       --ff-hp: #3ce05a;
       --ff-hp-bright: #6ef58a;
+      --ff-hp-lost: #cb1606;
+      --ff-hp-lost-bright: #ff210d;
       --ff-panel-shadow: 0 0 0 1px rgba(10, 10, 40, 0.9), inset 0 1px 0 rgba(200, 208, 232, 0.35);
+      --btn-slant-width: 10px;
+      --btn-slant-height: 2px;
+      --btn-slant-width-opposite: 2px;
     }
     * { box-sizing: border-box; }
     body {
@@ -29,6 +41,11 @@
       background: #000;
       font-family: 'Segoe UI', Arial, sans-serif;
       color: var(--ff-text);
+    }
+    #main {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
     }
     #gameContainer {
       position: relative;
@@ -49,7 +66,7 @@
     }
     #ui {
       position: absolute;
-      top: 20px;
+      top: 100px;
       left: 20px;
       color: var(--ff-text);
       z-index: 100;
@@ -175,7 +192,7 @@
     #gamepadSettings.is-hidden {
       display: none;
     }
-    .skill-btn {
+    .skill-btn, .action-btn {
       position: relative;
       width: 64px;
       height: 64px;
@@ -195,17 +212,17 @@
       height: 52px;
       border-radius: 8px;
     }
-    .ability-btn .skill-face {
+    .ability-btn .skill-face, .ability-btn .action-face {
       border-radius: 6px;
       background: linear-gradient(180deg, #6a5270 0%, #4a334c 100%);
     }
-    .ability-btn .skill-key {
+    .ability-btn .skill-key, .ability-btn .action-key {
       font-size: 18px;
     }
-    .ability-btn .skill-gcd {
+    .ability-btn .skill-gcd, .ability-btn .action-gcd {
       border-radius: 6px;
     }
-    .skill-face {
+    .skill-face, .action-face {
       position: absolute;
       inset: 2px;
       border-radius: 8px;
@@ -216,7 +233,7 @@
       box-shadow: inset 0 1px 0 #ffffffc1;
       z-index: 1;
     }
-    .skill-key {
+    .skill-key, .action-key {
       font-size: 22px;
       font-weight: 700;
       color: var(--ff-text);
@@ -225,16 +242,20 @@
       pointer-events: none;
     }
     .skill-key .key-mod,
-    .skill-bind-btn .key-mod {
+    .skill-bind-btn .key-mod,
+    .action-key .key-mod,
+    .action-bind-btn .key-mod {
       font-size: 0.65em;
       font-weight: 600;
       opacity: 0.9;
     }
     .skill-key .key-base,
-    .skill-bind-btn .key-base {
+    .skill-bind-btn .key-base,
+    .action-key .key-base,
+    .action-bind-btn .key-base {
       font-size: 1em;
     }
-    .skill-gcd {
+    .skill-gcd, .action-gcd {
       position: absolute;
       inset: 1px;
       border-radius: 8px;
@@ -248,7 +269,7 @@
         rgba(8, 10, 16, 0.72) calc((1 - var(--gcd-progress, 0)) * 360deg)
       );
     }
-    .skill-gcd.is-active {
+    .skill-gcd.is-active, .action-gcd.is-active {
       opacity: 1;
     }
     .animated-border {
@@ -296,37 +317,42 @@
       }
     }
     .skill-btn.is-pressed,
-    .skill-btn:active {
+    .skill-btn:active,
+    .action-btn.is-pressed,
+    .action-btn:active {
       transform: scale(0.94);
       filter: brightness(0.88);
     }
-    .skill-btn:disabled {
+    .skill-btn:disabled,
+    .action-btn:disabled {
       cursor: not-allowed;
       filter: brightness(0.55) saturate(0.7);
     }
     .skill-btn:disabled.is-pressed,
-    .skill-btn:disabled:active {
+    .skill-btn:disabled:active,
+    .action-btn:disabled.is-pressed,
+    .action-btn:disabled:active {
       transform: none;
       filter: brightness(0.55) saturate(0.7);
     }
-    .skill-binds {
+    .skill-binds, .action-binds {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin: 8px 0 4px;
       text-align: left;
     }
-    .skill-bind-row {
+    .skill-bind-row, .action-bind-row {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .skill-bind-row label {
+    .skill-bind-row label, .action-bind-row label {
       min-width: 88px;
       font-size: 13px;
       color: var(--ff-text-muted);
     }
-    .skill-bind-btn {
+    .skill-bind-btn, .action-bind-btn {
       flex: 1;
       padding: 8px 10px;
       margin: 0;
@@ -339,15 +365,14 @@
       cursor: pointer;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
-    .skill-bind-btn.is-listening {
+    .skill-bind-btn.is-listening, .action-bind-btn.is-listening {
       color: var(--ff-select);
       outline: 2px solid var(--ff-gold);
     }
     #instructions, #results, #detailConfig {
       position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
+      top: 0%;
+      right: 0%;
       color: var(--ff-text);
       text-align: center;
       z-index: 200;

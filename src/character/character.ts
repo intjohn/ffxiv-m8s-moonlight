@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {
   MAX_HP,
-  PARTY_ROLES,
   PC_JUMP_GRAVITY,
   PC_JUMP_SPEED,
   type MarkType,
-  type PartyRoleName,
 } from '../constants.ts';
 import { gTimer } from '../events/eventTimer.ts';
-import { gameContext } from '../gameContext.ts';
+import { useGameStore } from '@/store/gameStore';
+import { type PartyRoleName, PARTY_ROLES } from '@/party/partyRole';
+import type { GameContext } from '../gameContext.ts';
 
 export interface CharacterPosition {
   x: number;
@@ -66,7 +66,7 @@ export class Character {
   private airVx = 0;
   private airVz = 0;
 
-  constructor(role: PartyRoleName, initialPosition: CharacterPosition) {
+  constructor(role: PartyRoleName, initialPosition: CharacterPosition, private gameContext: GameContext, private isPlayer: boolean = false) {
     this.group = new THREE.Group();
     this.bodyGroup = new THREE.Group();
     this.groundGroup = new THREE.Group();
@@ -468,7 +468,7 @@ export class Character {
   }
 
   showDamageNumber(amount: number) {
-    gameContext.playFloatingCombatText(this.group, amount, 'damage');
+    this.gameContext.floatingCombatTextManager?.playFloatingCombatText(this.group, amount, 'damage');
   }
 
   takeDamage(amount: number) {
@@ -478,7 +478,7 @@ export class Character {
     const delta = before - this.hp;
     this.updateHpVisual();
     if (delta > 0) {
-      gameContext.playFloatingCombatText(this.group, delta, 'damage');
+      this.gameContext.floatingCombatTextManager?.playFloatingCombatText(this.group, delta, 'damage');
     }
     if (this.hp <= 0) {
       this.knockDown();
@@ -492,7 +492,7 @@ export class Character {
     const delta = this.hp - before;
     this.updateHpVisual();
     if (delta > 0) {
-      gameContext.playFloatingCombatText(this.group, delta, 'heal');
+      this.gameContext.floatingCombatTextManager?.playFloatingCombatText(this.group, delta, 'heal');
     }
   }
 
@@ -507,6 +507,10 @@ export class Character {
     if (this.hpBarSprite) this.hpBarSprite.position.y = 1.5;
     this.resetLocomotionPose();
     this.resetArmPose();
+
+    if (this.isPlayer) {
+      useGameStore.getState().setPlayerDown(true);
+    }
   }
 
   isInDangerZone(dangerRadius: number): boolean {

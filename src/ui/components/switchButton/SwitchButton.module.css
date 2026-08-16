@@ -1,0 +1,125 @@
+.wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.option {
+  padding: 10px 20px;
+  border: 1px solid var(--ff-border);
+  border-radius: 0;
+  background: linear-gradient(to bottom, var(--ff-bg-deep-top), var(--ff-bg-deep-bot));
+  color: var(--ff-text-secondary);
+  font-size: 14px;
+  position: relative;
+  margin: 0;
+}
+
+.option:hover {
+  background: linear-gradient(to bottom, var(--ff-bg-light), var(--ff-bg-mid));
+  color: var(--ff-text);
+}
+
+.option.selected {
+  background: linear-gradient(to bottom, var(--ff-bg-light), var(--ff-bg-mid));
+  color: var(--ff-text);
+}
+
+.option:first-child {
+  clip-path: polygon(
+    var(--btn-slant-width) 0,
+    100% 0,
+    100% 100%,
+    var(--btn-slant-width-opposite) 100%,
+    0 calc(100% - var(--btn-slant-height))
+  );
+}
+
+.option:first-child:before {
+  content: '';
+  position: absolute;
+  inset: -1px -1px -1px -1px;
+  background: var(--ff-border);
+  clip-path: polygon(
+    var(--btn-slant-width) 0,
+    100% 0,
+    100% 100%,
+    var(--btn-slant-width-opposite) 100%,
+    0 calc(100% - var(--btn-slant-height))
+  );
+  z-index: -1;
+}
+
+.option:first-child:after {
+  content: '';
+  position: absolute;
+  inset: 0.5px 0.5px 0.5px 0.5px;
+  background: linear-gradient(to bottom, var(--ff-bg-deep-top), var(--ff-bg-deep-bot));
+  clip-path: polygon(
+    var(--btn-slant-width) 0,
+    100% 0,
+    100% 100%,
+    var(--btn-slant-width-opposite) 100%,
+    0 calc(100% - var(--btn-slant-height))
+  );
+  z-index: -1;
+}
+
+.option:first-child:hover:after {
+  background: linear-gradient(to bottom, var(--ff-bg-light), var(--ff-bg-mid));
+}
+
+.option:first-child.selected:after {
+  background: linear-gradient(to bottom, var(--ff-bg-light), var(--ff-bg-mid));
+}
+
+.option:last-child {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--btn-slant-width-opposite)) 0,
+    100% var(--btn-slant-height),
+    calc(100% - var(--btn-slant-width)) 100%,
+    0 100%
+  );
+}
+
+.option:last-child:before {
+  content: '';
+  position: absolute;
+  inset: -1px -1px -1px -1px;
+  background: var(--ff-border);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--btn-slant-width-opposite)) 0,
+    100% var(--btn-slant-height),
+    calc(100% - var(--btn-slant-width)) 100%,
+    0 100%
+  );
+  z-index: -1;
+}
+
+.option:last-child:after {
+  content: '';
+  position: absolute;
+  inset: 0.5px 0.5px 0.5px 0.5px;
+  background: linear-gradient(to bottom, var(--ff-bg-deep-top), var(--ff-bg-deep-bot));
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--btn-slant-width-opposite)) 0,
+    100% var(--btn-slant-height),
+    calc(100% - var(--btn-slant-width)) 100%,
+    0 100%
+  );
+  z-index: -1;
+}
+
+.option:last-child:hover:after {
+  background: linear-gradient(to bottom, var(--ff-bg-light), var(--ff-bg-mid));
+}
+
+.option:last-child.selected:after {
+  background: linear-gradient(to bottom, var(--ff-bg-light), var(--ff-bg-mid));
+}
+
+.option:not(:first-child) {
+  border-left: none;
+}

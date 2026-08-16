@@ -1,0 +1,77 @@
+.detailConfig {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--ff-bg-deep-top), var(--ff-bg-deep-bot));
+  border-radius: 12px;
+  border: 1px solid var(--ff-border);
+  box-shadow: 0 -5px 10px var(--ff-bg-deep-bot);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  overflow: hidden;
+  z-index: 1;
+
+  transform: translateY(100%);
+  transition: transform 0.3s ease-in-out;
+}
+
+.detailConfig.isOpen {
+  transform: translateY(0);
+}
+
+.detailConfig .closeButton {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  margin: 0;
+  margin-bottom: 20px;
+  padding: 0;
+  color: var(--ff-text);
+}
+
+.keyBindHeader {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.keyBindSectionTitle {
+  composes: strikeThroughLine from '../../styles/shared.module.css';
+  font-size: 14px;
+  font-weight: 300;
+  text-align: center;
+  margin: 10px 30px 5px;
+}
+
+.movementModeRow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 25px;
+  align-items: center;
+}
+
+.narrowButton button {
+  padding: 3px 20px;
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 70px;
+  margin: 15px 30px;
+}
+
+.toggleRow label {
+  font-size: 14px;
+  font-weight: 300;
+}

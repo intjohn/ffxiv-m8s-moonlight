@@ -8,7 +8,7 @@ import {
 } from '../constants.ts';
 import { createBossCloneMesh, createBossHitbox } from '../mechanics/bossCloneMesh.ts';
 import { createArenaFloorTexture } from './arenaTexture.ts';
-import { gameContext } from '../gameContext.ts';
+import type { GameContext } from '../gameContext.ts';
 
 const WAYMARK_DEFS = [
   { label: 'A', color: '#cc2222', x: 0, z: -1, angle: -Math.PI / 2 },
@@ -31,7 +31,7 @@ export class Arena {
   private safeHalfHighlight: THREE.Mesh | null = null;
   private centerBoss!: THREE.Group;
 
-  constructor(private scene: THREE.Scene) {
+  constructor(private scene: THREE.Scene, private gameContext: GameContext) {
     this.createFloor();
     this.createEdgeGlow();
     this.createWaymarks();
@@ -184,7 +184,7 @@ export class Arena {
 
   updateWaymarks() {
     for (const sprite of this.waymarkSprites) {
-      sprite.lookAt(gameContext.camera.position);
+      sprite.lookAt(this.gameContext.camera.position);
     }
   }
 

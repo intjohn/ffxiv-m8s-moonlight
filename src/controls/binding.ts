@@ -1,0 +1,392 @@
+import { z } from 'zod';
+import { isMacOS } from '../utils/utils';
+
+/* Bind slots */
+
+const keyboardBindSlotSchema = z.enum(['up', 'down', 'left', 'right', 'upLeft', 'upRight', 'jump', 'skill1', 'skill2', 'skill3', 'skill4', 'ability1', 'ability2']);
+const gamepadButtonBindSlotSchema = z.enum(['jump', 'skill1', 'skill2', 'skill3', 'skill4', 'ability1', 'ability2', 'zoomTrigger']);
+const gamepadToggleBindSlotSchema = z.enum(['southPawSticks']);
+
+export type KeyboardBindSlot = z.infer<typeof keyboardBindSlotSchema>;
+export type GamepadButtonBindSlot = z.infer<typeof gamepadButtonBindSlotSchema>;
+export type GamepadToggleBindSlot = z.infer<typeof gamepadToggleBindSlotSchema>;
+
+/* Bind codes */
+
+const KEYBOARD_BIND_CODE_MODIFIER_LABEL_MAP = {
+  'S': 'Shift',
+  'M': isMacOS() ? 'Opt' : 'Alt',
+  'C': 'Ctrl',
+  'Cmd': 'Cmd',
+} as const;
+
+export const KEYBOARD_BIND_CODE_KEY_LABEL_MAP = {
+  'Digit1': '1',
+  'Digit2': '2',
+  'Digit3': '3',
+  'Digit4': '4',
+  'Digit5': '5',
+  'Digit6': '6',
+  'Digit7': '7',
+  'Digit8': '8',
+  'Digit9': '9',
+  'Digit0': '0',
+  'Minus': '-',
+  'Equal': '=',
+  'KeyQ': 'Q',
+  'KeyW': 'W',
+  'KeyE': 'E',
+  'KeyR': 'R',
+  'KeyT': 'T',
+  'KeyY': 'Y',
+  'KeyU': 'U',
+  'KeyI': 'I',
+  'KeyO': 'O',
+  'KeyP': 'P',
+  'BracketLeft': '[',
+  'BracketRight': ']',
+  'Backslash': '\\',
+  'KeyA': 'A',
+  'KeyS': 'S',
+  'KeyD': 'D',
+  'KeyF': 'F',
+  'KeyG': 'G',
+  'KeyH': 'H',
+  'KeyJ': 'J',
+  'KeyK': 'K',
+  'KeyL': 'L',
+  'Semicolon': ';',
+  'Quote': "'",
+  'KeyZ': 'Z',
+  'KeyX': 'X',
+  'KeyC': 'C',
+  'KeyV': 'V',
+  'KeyB': 'B',
+  'KeyN': 'N',
+  'KeyM': 'M',
+  'Comma': ',',
+  'Period': '.',
+  'Slash': '/',
+  'Space': 'Space',
+  'Numpad1': 'Num1',
+  'Numpad2': 'Num2',
+  'Numpad3': 'Num3',
+  'Numpad4': 'Num4',
+  'Numpad5': 'Num5',
+  'Numpad6': 'Num6',
+  'Numpad7': 'Num7',
+  'Numpad8': 'Num8',
+  'Numpad9': 'Num9',
+  'Numpad0': 'Num0',
+} as const;
+
+type KeyboardBindCodeModifier = keyof typeof KEYBOARD_BIND_CODE_MODIFIER_LABEL_MAP;
+type KeyboardBindCodeKey = keyof typeof KEYBOARD_BIND_CODE_KEY_LABEL_MAP;
+
+const keyboardBindCodeModifierSchema = z.enum(Object.keys(KEYBOARD_BIND_CODE_MODIFIER_LABEL_MAP) as [KeyboardBindCodeModifier, ...KeyboardBindCodeModifier[]]);
+const keyboardBindCodeKeySchema = z.enum(Object.keys(KEYBOARD_BIND_CODE_KEY_LABEL_MAP) as [KeyboardBindCodeKey, ...KeyboardBindCodeKey[]]);
+
+export const keyboardBindCodeSchema = z.object({
+  modifier: keyboardBindCodeModifierSchema.or(z.literal('')),
+  key: keyboardBindCodeKeySchema,
+});
+
+export type KeyboardBindCode = z.infer<typeof keyboardBindCodeSchema>;
+
+export const gamepadButtonBindCodeSchema = z.enum(['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'DUp', 'DDown', 'DLeft', 'DRight']);
+
+const gamepadToggleBindCodeSchema = z.boolean();
+
+export type GamepadButtonBindCode = z.infer<typeof gamepadButtonBindCodeSchema>;
+
+export const GAMEPAD_BIND_CODE_BUTTON_ID_MAP = {
+  A: 0,
+  B: 1,
+  X: 2,
+  Y: 3,
+  LB: 4,
+  RB: 5,
+  LT: 6,
+  RT: 7,
+  DUp: 12,
+  DDown: 13,
+  DLeft: 14,
+  DRight: 15,
+} as const satisfies Record<GamepadButtonBindCode, number>;
+
+export const GAMEPAD_BUTTON_ID_BIND_CODE_MAP = Object.entries(GAMEPAD_BIND_CODE_BUTTON_ID_MAP).reduce<GamepadButtonBindCode[]>((acc, [code, id]) => {
+  acc[id] = code as GamepadButtonBindCode;
+  return acc;
+}, []);
+
+const GAMEPAD_BUTTON_BIND_CODE_LABEL_MAP = {
+  A: 'A',
+  B: 'B',
+  X: 'X',
+  Y: 'Y',
+  LB: 'LB',
+  RB: 'RB',
+  LT: 'LT',
+  RT: 'RT',
+  DUp: 'D↑',
+  DDown: 'D↓',
+  DLeft: 'D←',
+  DRight: 'D→',
+} as const satisfies Record<GamepadButtonBindCode, string>;
+
+export type GamepadToggleBindCode = z.infer<typeof gamepadToggleBindCodeSchema>;
+
+/* Bind data schemas */
+
+const keyboardBindPrototypeSchema = z.record(keyboardBindSlotSchema, keyboardBindCodeSchema);
+const gamepadButtonBindPrototypeSchema = z.record(gamepadButtonBindSlotSchema, gamepadButtonBindCodeSchema);
+const gamepadToggleBindPrototypeSchema = z.record(gamepadToggleBindSlotSchema, gamepadToggleBindCodeSchema);
+
+const DEFAULT_KEYBOARD_BIND = {
+  up: { modifier: '', key: 'KeyW' },
+  down: { modifier: '', key: 'KeyS' },
+  left: { modifier: '', key: 'KeyA' },
+  right: { modifier: '', key: 'KeyD' },
+  upLeft: { modifier: '', key: 'KeyQ' },
+  upRight: { modifier: '', key: 'KeyE' },
+  jump: { modifier: '', key: 'Space' },
+  skill1: { modifier: '', key: 'Digit1' },
+  skill2: { modifier: '', key: 'Digit2' },
+  skill3: { modifier: '', key: 'Digit3' },
+  skill4: { modifier: '', key: 'Digit4' },
+  ability1: { modifier: '', key: 'Digit5' },
+  ability2: { modifier: '', key: 'Digit6' },
+} as const satisfies z.infer<typeof keyboardBindPrototypeSchema>;
+
+const DEFAULT_GAMEPAD_BUTTON_BIND = {
+  skill1: 'X',
+  skill2: 'Y',
+  skill3: 'B',
+  skill4: 'DUp',
+  ability1: 'DDown',
+  ability2: 'DLeft',
+  jump: 'A',
+  zoomTrigger: 'RB',
+} as const satisfies z.infer<typeof gamepadButtonBindPrototypeSchema>;
+
+const DEFAULT_GAMEPAD_TOGGLE_BIND = {
+  southPawSticks: false,
+} as const satisfies z.infer<typeof gamepadToggleBindPrototypeSchema>;
+
+const keyboardBindSchema = keyboardBindPrototypeSchema.catch(DEFAULT_KEYBOARD_BIND);
+const gamepadButtonBindSchema = gamepadButtonBindPrototypeSchema.catch(DEFAULT_GAMEPAD_BUTTON_BIND);
+const gamepadToggleBindSchema = gamepadToggleBindPrototypeSchema.catch(DEFAULT_GAMEPAD_TOGGLE_BIND);
+
+/* Bind config schema */
+
+const keyBindConfigSchema = z.object({
+  keyboard: keyboardBindSchema,
+  gamepad: z.object({
+    button: gamepadButtonBindSchema,
+    toggle: gamepadToggleBindSchema,
+  }),
+}).catch({
+  keyboard: DEFAULT_KEYBOARD_BIND,
+  gamepad: {
+    button: DEFAULT_GAMEPAD_BUTTON_BIND,
+    toggle: DEFAULT_GAMEPAD_TOGGLE_BIND,
+  },
+}).brand('KeyBindConfig');
+
+/* Bind wrappers encapsulating the bind data */
+
+let keyBindConfig: BindWrapper | null = null;
+
+abstract class BaseBindWrapper<TSlot extends string, TCode> {
+  protected abstract getDefaultBind(): Record<TSlot, TCode>;
+  protected abstract isEqualBindCode(a: TCode, b: TCode): boolean;
+  protected abstract isValidBindCode(code: TCode): boolean;
+  protected abstract setBindCode(slot: TSlot, code: TCode): void;
+  protected abstract getBindCodeLabel(code: TCode): string;
+  protected abstract getBindCodeCopy(code: TCode): TCode;
+
+  constructor(protected bind: Record<TSlot, TCode>) {}
+
+  update(updateSlot: TSlot, updateCode: TCode) {
+    const defaultBind = this.getDefaultBind();
+    const candidates: TCode[] = [];
+    const used: TCode[] = [];
+
+    if (!this.isEqualBindCode(defaultBind[updateSlot], updateCode)) {
+      candidates.push(defaultBind[updateSlot]);
+    }
+    used.push(updateCode);
+    this.setBindCode(updateSlot, updateCode);
+
+    Object.keys(defaultBind).forEach((slot) => {
+      if (slot !== updateSlot) {
+        if (!used.find((c) => this.isEqualBindCode(c, defaultBind[slot as TSlot]))) {
+          candidates.push(defaultBind[slot as TSlot]);
+        }
+        let bindCode = this.bind[slot as TSlot];
+        if (used.find((c) => this.isEqualBindCode(c, bindCode)) || !this.isValidBindCode(bindCode)) {
+          bindCode = candidates.pop()!;
+        } else {
+          const bindCodeInCandidates = candidates.findIndex((c) => this.isEqualBindCode(c, bindCode));
+          if (bindCodeInCandidates !== -1) {
+            candidates.splice(bindCodeInCandidates, 1);
+          }
+        }
+        used.push(bindCode);
+        this.setBindCode(slot as TSlot, bindCode);
+      }
+    });
+
+    return this;
+  }
+
+  getLabelMap(): Record<TSlot, string> {
+    return Object.fromEntries(Object.entries(this.bind).map(([slot, code]) => [slot, this.getBindCodeLabel(code as TCode)])) as Record<TSlot, string>;
+  }
+
+  getBindSlot(code: TCode): TSlot | null {
+    return Object.keys(this.bind).find((slot) => this.isEqualBindCode(this.bind[slot as TSlot], code)) as TSlot | null;
+  }
+
+  getBindCode(slot: TSlot): TCode {
+    return this.getBindCodeCopy(this.bind[slot]);
+  }
+
+  getBindCopy(): Record<TSlot, TCode> {
+    return Object.fromEntries(Object.entries(this.bind).map(([slot, code]) => [slot, this.getBindCodeCopy(code as TCode)])) as Record<TSlot, TCode>;
+  }
+}
+
+export class KeyboardBindWrapper extends BaseBindWrapper<KeyboardBindSlot, KeyboardBindCode> {
+  protected getDefaultBind(): Record<KeyboardBindSlot, KeyboardBindCode> {
+    return DEFAULT_KEYBOARD_BIND;
+  }
+  protected isEqualBindCode(a: KeyboardBindCode, b: KeyboardBindCode): boolean {
+    return a.modifier === b.modifier && a.key === b.key;
+  }
+  protected isValidBindCode(code: KeyboardBindCode): boolean {
+    return keyboardBindCodeSchema.safeParse(code).success;
+  }
+  protected setBindCode(slot: KeyboardBindSlot, code: KeyboardBindCode): void {
+    this.bind[slot].modifier = code.modifier;
+    this.bind[slot].key = code.key;
+  }
+  protected getBindCodeLabel(code: KeyboardBindCode): string {
+    const { modifier, key } = code;
+    const prefix = modifier ? `${KEYBOARD_BIND_CODE_MODIFIER_LABEL_MAP[modifier]} + ` : '';
+    const keyLabel = KEYBOARD_BIND_CODE_KEY_LABEL_MAP[key];
+    return `${prefix}${keyLabel}`;
+  }
+  protected getBindCodeCopy(code: KeyboardBindCode): KeyboardBindCode {
+    return { modifier: code.modifier, key: code.key };
+  }
+}
+
+export class GamepadButtonBindWrapper extends BaseBindWrapper<GamepadButtonBindSlot, GamepadButtonBindCode> {
+  protected getDefaultBind(): Record<GamepadButtonBindSlot, GamepadButtonBindCode> {
+    return DEFAULT_GAMEPAD_BUTTON_BIND;
+  }
+  protected isEqualBindCode(a: GamepadButtonBindCode, b: GamepadButtonBindCode): boolean {
+    return a === b;
+  }
+  protected isValidBindCode(code: GamepadButtonBindCode): boolean {
+    return gamepadButtonBindCodeSchema.safeParse(code).success;
+  }
+  protected setBindCode(slot: GamepadButtonBindSlot, code: GamepadButtonBindCode): void {
+    this.bind[slot] = code;
+  }
+  protected getBindCodeLabel(code: GamepadButtonBindCode): string {
+    return GAMEPAD_BUTTON_BIND_CODE_LABEL_MAP[code];
+  }
+  protected getBindCodeCopy(code: GamepadButtonBindCode): GamepadButtonBindCode {
+    return code;
+  }
+}
+
+export class GamepadToggleBindWrapper extends BaseBindWrapper<GamepadToggleBindSlot, GamepadToggleBindCode> {
+  protected getDefaultBind(): Record<GamepadToggleBindSlot, GamepadToggleBindCode> {
+    return DEFAULT_GAMEPAD_TOGGLE_BIND;
+  }
+  protected isEqualBindCode(a: GamepadToggleBindCode, b: GamepadToggleBindCode): boolean {
+    return a === b;
+  }
+  protected isValidBindCode(code: GamepadToggleBindCode): boolean {
+    return gamepadToggleBindCodeSchema.safeParse(code).success;
+  }
+  protected setBindCode(slot: GamepadToggleBindSlot, code: GamepadToggleBindCode): void {
+    this.bind[slot] = code;
+  }
+  protected getBindCodeLabel(code: GamepadToggleBindCode): string {
+    return code ? 'True' : 'False'; // Might be useless for toggling
+  }
+  protected getBindCodeCopy(code: GamepadToggleBindCode): GamepadToggleBindCode {
+    return code;
+  }
+}
+
+/* External APIs */
+
+export type BindWrapper = {
+  keyboard: KeyboardBindWrapper;
+  gamepad: {
+    button: GamepadButtonBindWrapper;
+    toggle: GamepadToggleBindWrapper;
+  };
+};
+
+const LOCAL_STORAGE_KEY = 'keyBindConfig';
+
+function _loadKeyBindConfig(): BindWrapper {
+  const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+  if (!stored) {
+    return {
+      keyboard: new KeyboardBindWrapper(DEFAULT_KEYBOARD_BIND),
+      gamepad: {
+        button: new GamepadButtonBindWrapper(DEFAULT_GAMEPAD_BUTTON_BIND),
+        toggle: new GamepadToggleBindWrapper(DEFAULT_GAMEPAD_TOGGLE_BIND),
+      },
+    };
+  }
+
+  try {
+    const parsed = keyBindConfigSchema.parse(JSON.parse(stored));
+    return {
+      keyboard: new KeyboardBindWrapper(parsed.keyboard),
+      gamepad: {
+        button: new GamepadButtonBindWrapper(parsed.gamepad.button),
+        toggle: new GamepadToggleBindWrapper(parsed.gamepad.toggle),
+      },
+    };
+  } catch (error) {
+    console.error('Invalid key bind config', error);
+    return {
+      keyboard: new KeyboardBindWrapper(DEFAULT_KEYBOARD_BIND),
+      gamepad: {
+        button: new GamepadButtonBindWrapper(DEFAULT_GAMEPAD_BUTTON_BIND),
+        toggle: new GamepadToggleBindWrapper(DEFAULT_GAMEPAD_TOGGLE_BIND),
+      },
+    };
+  }
+}
+
+export function loadKeyBindConfig(): BindWrapper {
+  if (!keyBindConfig) {
+    keyBindConfig = _loadKeyBindConfig();
+  }
+  return keyBindConfig;
+}
+
+export function saveKeyBindConfig(bind: BindWrapper) {
+  try {
+    const newBind = keyBindConfigSchema.parse({
+      keyboard: bind.keyboard.getBindCopy(),
+      gamepad: {
+        button: bind.gamepad.button.getBindCopy(),
+        toggle: bind.gamepad.toggle.getBindCopy(),
+      },
+    });
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newBind));
+  } catch (error) {
+    console.error('Invalid key bind config', error);
+  }
+}

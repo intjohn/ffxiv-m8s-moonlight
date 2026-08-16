@@ -1,0 +1,42 @@
+.keyBindButtonWrapper {
+  display: inline-flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin: 5px 20px;
+  min-width: 180px;
+}
+
+.keyBindButtonLabel {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--ff-text);
+  margin: 0;
+  padding: 0;
+}
+
+.keyBindButton {
+  padding: 5px 10px;
+  border-radius: 0;
+  background: linear-gradient(to bottom, var(--ff-bg-light), var(--ff-bg-mid));
+  border: 1px solid var(--ff-border);
+  color: var(--ff-text);
+  font-size: 14px;
+  cursor: pointer;
+  margin: 0;
+  width: 100px;
+  height: 28px;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.keyBindButton:hover {
+  background: linear-gradient(to bottom, var(--ff-btn-light), var(--ff-btn-mid));
+}
+
+.keyBindButton:disabled {
+  background: var(--ff-btn-disabled);
+  border-color: var(--ff-border-disabled);
+  color: var(--ff-text-muted);
+  cursor: default;
+}

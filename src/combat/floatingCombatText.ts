@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { FLOATING_COMBAT_TEXT_DURATION } from '../mechanics/timing.ts';
 import { gTimer } from '../events/eventTimer.ts';
 
+export type FloatingCombatKind = 'damage' | 'heal' | 'score' | 'bonus';
+
 const DEFAULT_SPRITE_POOL_SIZE = 10;
 
 const START_Y = 3.5;
@@ -10,8 +12,6 @@ const DAMAGE_COLOR = '#ff3b3b';
 const HEAL_COLOR = '#3ce05a';
 const SCORE_COLOR = '#efefef';
 const BONUS_COLOR = '#ffd24a';
-
-export type FloatingCombatKind = 'damage' | 'heal' | 'score' | 'bonus';
 
 function formatAmount(amount: number, kind: FloatingCombatKind): string {
   if (kind === 'heal') return `+${amount}`;

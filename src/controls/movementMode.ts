@@ -1,11 +1,15 @@
+import { z } from 'zod';
+
 const STORAGE_KEY = 'movementMode';
 
-export type MovementMode = 'standard' | 'legacy';
+const movementModeSchema = z.enum(['standard', 'legacy']);
+export type MovementMode = z.infer<typeof movementModeSchema>;
 
 const DEFAULT_MODE: MovementMode = 'standard';
+const movementModeCatchSchema = movementModeSchema.catch(DEFAULT_MODE)
 
 export function loadMovementMode(): MovementMode {
-  return localStorage.getItem(STORAGE_KEY) === 'legacy' ? 'legacy' : DEFAULT_MODE;
+  return movementModeCatchSchema.parse(localStorage.getItem(STORAGE_KEY));
 }
 
 export function saveMovementMode(mode: MovementMode) {

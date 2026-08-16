@@ -1,0 +1,18 @@
+.crossBar {
+  display: flex;
+  gap: 80px;
+  align-items: center;
+}
+.crossBarHalf {
+  display: flex;
+  gap: 4px;
+}
+.crossSide {
+  display: flex;
+  align-items: center;
+}
+.crossMiddle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

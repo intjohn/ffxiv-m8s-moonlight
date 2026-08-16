@@ -1,0 +1,105 @@
+.startMenu {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  width: 550px;
+
+  background: linear-gradient(to bottom, var(--ff-bg-deep-top), var(--ff-bg-deep-bot));
+  border-radius: 4px;
+  border: 1px solid var(--ff-border);
+  box-shadow: var(--ff-panel-shadow);
+
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+
+  overflow: hidden;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+  margin: 0;
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--ff-gold);
+}
+
+.subtitle {
+  font-size: 16px;
+  font-weight: normal;
+  text-align: center;
+  margin: 0;
+  margin-bottom: 20px;
+  padding: 0;
+  color: var(--ff-text);
+}
+
+.inputDeviceRow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+}
+
+.inputDeviceRow .gearButton {
+  width: 20px;
+  height: 20px;
+}
+
+.inputDeviceRow .gearButton svg {
+  transform-origin: center;
+  transition: transform 0.5s ease-in-out;
+}
+
+.inputDeviceRow .gearButton:hover svg {
+  transform: rotate(180deg);
+}
+
+.inputDeviceSwitch {
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.controlHint, .gameModeHint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--ff-text-muted);
+  margin: 12px 0 24px;
+  line-height: 1.6;
+}
+
+.hintAbility {
+  border-bottom: 1px dotted var(--ff-border);
+}
+
+.roleSelectTitle {
+  font-size: 16px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.stratageHintWrapper {
+  display: flex;
+  justify-content: center;
+  padding: 20px 20px 0;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(to right, transparent, var(--ff-border), transparent) 1;
+  margin: 20px 0 10px;
+}
+
+.startButtonRow {
+  display: flex;
+  justify-content: center;
+}
+
+.startButtonRow .startButton {
+  padding: 10px 50px;
+}

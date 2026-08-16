@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { playSfx } from '../audio/audioManager.ts';
+import { LOGIC_STEP } from '@/constants.ts';
 
 const DEFAULT_BOLT_COUNT = 5;
 
@@ -11,7 +12,7 @@ const COLOR_RING_INNER = 0xaaffee;
 const ORB_RADIUS = 0.28;
 const TRAIL_RADIUS = 0.16;
 
-const ORB_FLIGHT_SPEED = 10;
+const ORB_FLIGHT_SPEED = 6;
 const ACCELERATE_DURATION = 0.2;
 const EXPLOSION_DURATION = 0.35;
 
@@ -98,6 +99,8 @@ export class ThunderBolt {
   private removeFromScene: (obj: THREE.Object3D) => void;
   private activeBolts: THREE.Group[] = [];
   private activeExplosions: THREE.Group[] = [];
+  private lastLogicTime = 0;
+  private lastLogicDelta = LOGIC_STEP;
 
   constructor(props: ThunderBoltProps) {
     this.addToScene = props.addToScene;
@@ -115,36 +118,35 @@ export class ThunderBolt {
     bolt.userData.elapsedTime = 0;
     bolt.userData.endPos = endPos;
     bolt.userData.onHit = onHit;
+    bolt.userData.prevPos = startPos.clone();
+    bolt.userData.currPos = startPos.clone();
+    bolt.userData.velocity = new THREE.Vector3().subVectors(endPos, startPos).normalize();
+    bolt.userData.distance = startPos.distanceTo(endPos);
+    bolt.userData.trailOffset = new THREE.Vector3(0, 0, 0);
     bolt.visible = true;
     this.activeBolts.push(bolt);
     this.addToScene(bolt);
   }
 
-  update(deltaTime: number) {
+  update(now: number, delta: number) {
+    this.lastLogicTime = now;
+    this.lastLogicDelta = delta;
     for (const bolt of this.activeBolts) {
-      bolt.userData.elapsedTime += deltaTime;
-      const trail = bolt.userData.trail;
-      const shell = bolt.userData.shell;
-      const core = bolt.userData.core;
-      const prevPos = bolt.position.clone();
-
+      bolt.userData.elapsedTime += delta;
       const t = Math.min(bolt.userData.elapsedTime / ACCELERATE_DURATION, 1);
-      const speed = ORB_FLIGHT_SPEED * (1 + t);
-      bolt.position.lerp(bolt.userData.endPos, speed * deltaTime);
+      const speed = ORB_FLIGHT_SPEED * (1 + 2 * t);
+      bolt.userData.prevPos.copy(bolt.userData.currPos);
+      bolt.userData.currPos.addScaledVector(bolt.userData.velocity, speed * delta);
+      bolt.userData.distance -= speed * delta;
 
-      const travel = new THREE.Vector3().subVectors(bolt.position, prevPos);
+      const travel = new THREE.Vector3().subVectors(bolt.userData.currPos, bolt.userData.prevPos);
       if (travel.lengthSq() > 0.0001) {
-        trail.position.copy(travel.clone().normalize().multiplyScalar(-0.35));
+        bolt.userData.trailOffset.z = -0.25;
       }
-      prevPos.copy(bolt.position);
 
-      const pulse = 1 + 0.12 * Math.sin(t * Math.PI * 6);
-      shell.scale.setScalar(pulse);
-      core.scale.setScalar(pulse);
-
-      if (t >= 1) {
+      if (bolt.userData.distance <= 0) {
         bolt.userData.onHit?.();
-        this.explode(bolt.position);
+        this.explode(bolt.userData.currPos);
         this.removeFromScene(bolt);
         this.activeBolts.splice(this.activeBolts.indexOf(bolt), 1);
         this.boltPool.push(bolt);
@@ -153,7 +155,35 @@ export class ThunderBolt {
     }
 
     for (const explosion of this.activeExplosions) {
-      explosion.userData.elapsedTime += deltaTime;
+      explosion.userData.elapsedTime += delta;
+
+      if (explosion.userData.elapsedTime >= EXPLOSION_DURATION) {
+        this.removeFromScene(explosion);
+        this.activeExplosions.splice(this.activeExplosions.indexOf(explosion), 1);
+        this.explosionPool.push(explosion);
+        explosion.visible = false;
+      }
+    }
+  }
+
+  updateRender(now: number, _delta: number) {
+    let alpha = (now - this.lastLogicTime) / this.lastLogicDelta;
+    alpha = Math.max(Math.min(alpha, 1), 0);
+
+    for (const bolt of this.activeBolts) {
+      const trail = bolt.userData.trail;
+      const shell = bolt.userData.shell;
+      const core = bolt.userData.core;
+
+      bolt.position.lerpVectors(bolt.userData.prevPos, bolt.userData.currPos, alpha);
+      trail.position.copy(bolt.userData.trailOffset);
+
+      const pulse = 1 + 0.12 * Math.sin(now * 6 * Math.PI);
+      shell.scale.setScalar(pulse);
+      core.scale.setScalar(pulse);
+    }
+
+    for (const explosion of this.activeExplosions) {
       const core = explosion.userData.core;
       const burst = explosion.userData.burst;
       const rings = explosion.userData.rings;
@@ -174,13 +204,6 @@ export class ThunderBolt {
         ring.mesh.rotation.x = i === 0 ? Math.PI * 0.2 : Math.PI * 0.55;
         ring.mesh.rotation.y = i === 0 ? 0 : Math.PI * 0.35;
         ring.material.opacity = ring.startOpacity * (1 - ringT);
-      }
-
-      if (t >= 1) {
-        this.removeFromScene(explosion);
-        this.activeExplosions.splice(this.activeExplosions.indexOf(explosion), 1);
-        this.explosionPool.push(explosion);
-        explosion.visible = false;
       }
     }
   }

@@ -1,0 +1,64 @@
+.button {
+  padding: 10px 20px;
+  border: 1px solid var(--ff-border);
+  border-radius: 0;
+  color: var(--ff-text);
+  font-size: 14px;
+  position: relative;
+  cursor: pointer;
+
+  clip-path: polygon(
+    var(--btn-slant-width) 0,
+    calc(100% - var(--btn-slant-width-opposite)) 0,
+    100% var(--btn-slant-height),
+    calc(100% - var(--btn-slant-width)) 100%,
+    var(--btn-slant-width-opposite) 100%,
+    0 calc(100% - var(--btn-slant-height))
+  );
+}
+
+.button:hover {
+  text-shadow:
+    0 0 2px var(--ff-bg-deep-top),
+    0 0 10px var(--ff-text);
+}
+
+.button:before {
+  content: '';
+  position: absolute;
+  inset: -1px -1px -1px -1px;
+  background: var(--ff-border);
+  clip-path: polygon(
+    var(--btn-slant-width) 0,
+    calc(100% - var(--btn-slant-width-opposite)) 0,
+    100% var(--btn-slant-height),
+    calc(100% - var(--btn-slant-width)) 100%,
+    var(--btn-slant-width-opposite) 100%,
+    0 calc(100% - var(--btn-slant-height))
+  );
+  z-index: -1;
+}
+
+.button:after {
+  content: '';
+  position: absolute;
+  inset: 0.5px 0.5px 0.5px 0.5px;
+  background: linear-gradient(to bottom, var(--ff-btn-light), var(--ff-btn-mid));
+  clip-path: polygon(
+    var(--btn-slant-width) 0,
+    calc(100% - var(--btn-slant-width-opposite)) 0,
+    100% var(--btn-slant-height),
+    calc(100% - var(--btn-slant-width)) 100%,
+    var(--btn-slant-width-opposite) 100%,
+    0 calc(100% - var(--btn-slant-height))
+  );
+  z-index: -1;
+}
+
+.button:hover:after {
+  background: linear-gradient(to bottom, var(--ff-btn-hover), var(--ff-btn-light));
+}
+
+.button:active:after {
+  background: linear-gradient(to bottom, var(--ff-bg-mid), var(--ff-bg-light));
+}

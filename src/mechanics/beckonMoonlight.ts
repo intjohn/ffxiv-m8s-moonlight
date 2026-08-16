@@ -1,12 +1,10 @@
 import * as THREE from 'three';
 import type { Character } from '../character/character.ts';
 import {
-  DPS_ROLES,
   POST_PATCH_HEAL,
-  TANK_HEALER_ROLES,
-  type PartyRoleName,
   type SwordSide,
 } from '../constants.ts';
+import { DPS_ROLES, TANK_HEALER_ROLES, type PartyRoleName } from '@/party/partyRole';
 import {
   applyHeal,
   resolveCleave,

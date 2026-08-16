@@ -1,25 +1,25 @@
 import * as THREE from 'three';
-import { FloatingCombatKind, FloatingCombatTextManager } from "./scene/floatingCombatText";
+import type { FloatingCombatTextManager } from "@/combat/floatingCombatText";
+import type { Character } from './character/character.ts';
+import { Arena } from '@/scene/arena.ts';
+import { ProjectileSystem } from './combat/projectileSystem.ts';
+
+export type GameDifficulty = 'normal' | 'advanced';
 
 export interface GameContext {
+  gameMode: {
+    difficulty: GameDifficulty;
+  }
+  gameState: {
+    isPlaying: boolean;
+  }
   camera: {
     horizontalAngle: number;
     position: THREE.Vector3;
   };
+  scene: THREE.Scene | null;
+  arena: Arena | null;
+  projectileSystem: ProjectileSystem | null;
   floatingCombatTextManager: FloatingCombatTextManager | null;
-  playFloatingCombatText: (parent: THREE.Object3D, amount: number, kind: FloatingCombatKind) => void;
-}
-
-export const gameContext: GameContext = {
-  camera: {
-    horizontalAngle: 0,
-    position: new THREE.Vector3(0, 0, 0),
-  },
-  floatingCombatTextManager: null,
-  playFloatingCombatText: (parent: THREE.Object3D, amount: number, kind: FloatingCombatKind) => {
-    if (!gameContext.floatingCombatTextManager) {
-      gameContext.floatingCombatTextManager = new FloatingCombatTextManager();
-    }
-    gameContext.floatingCombatTextManager.playFloatingCombatText(parent, amount, kind);
-  },
+  player: Character | null;
 }

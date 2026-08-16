@@ -1,0 +1,66 @@
+.scoreboard {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 400px;
+  color: var(--ff-text);
+  text-align: center;
+  z-index: 200;
+  background: linear-gradient(to bottom, var(--ff-bg-deep-top), var(--ff-bg-deep-bot));
+  padding: 30px 40px 25px;
+  border-radius: 4px;
+  border: 2px solid var(--ff-border);
+  box-shadow: var(--ff-panel-shadow), 0 8px 32px rgba(0, 0, 0, 0.55);
+  max-width: 480px;
+}
+
+.resultTitle {
+  --local-end-span-width: 15%;
+  --local-center-span-width: 20%;
+  composes: strikeThroughLine from '../../styles/shared.module.css';
+  color: var(--ff-text-muted);
+  font-size: 24px;
+  margin: 0 -20px 16px;
+  text-align: center;
+}
+
+.perfectRow {
+  color: var(--ff-gold);
+  font-size: 18px;
+  margin: 20px 0;
+  text-align: center;
+}
+
+.resultRow {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+  font-size: 18px;
+}
+.resultLabel {
+  color: var(--ff-text-muted);
+  font-size: 14px;
+  font-weight: normal;
+}
+.resultValue { color: var(--ff-gold); font-weight: bold; }
+.resultFaults {
+  text-align: left;
+  margin: 16px 0 8px;
+}
+.resultFaultsTitle {
+  color: var(--ff-text-muted);
+  font-size: 14px;
+  font-weight: normal;
+  margin-bottom: 8px;
+}
+.faultItem {
+  color: var(--ff-fault);
+  font-size: 15px;
+  margin: 4px 0;
+  line-height: 1.4;
+}
+
+.restartButtonRow {
+  margin: 25px 0 0;
+}

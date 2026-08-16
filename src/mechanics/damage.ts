@@ -11,6 +11,7 @@ import {
 } from '../constants.ts';
 import { isInDamagedHalf } from './positions.ts';
 import type { SafeHalfInfo } from './positions.ts';
+import { gameEventSystem } from '@/events/gameEventSystem.ts';
 
 export interface DamageEvent {
   role: string;
@@ -35,6 +36,7 @@ export function applyDeadZone(characters: Character[]): DamageEvent[] {
     if (!c.getIsDown() && c.isInDangerZone(DANGER_ZONE_RADIUS)) {
       c.knockDown();
       c.showDamageNumber(Number.MAX_VALUE);
+      gameEventSystem.emit('updatePartyHp', c.getRole(), c.getHp());
       events.push({ role: c.getRole(), amount: Infinity, source: 'deadZone' });
     }
   }
@@ -55,6 +57,7 @@ export function resolvePinkAoE(
       const dist = horizontalDistance(c.getPosition(), center);
       if (dist <= PINK_CIRCLE_RADIUS) {
         c.takeDamage(PINK_AOE_DAMAGE);
+        gameEventSystem.emit('updatePartyHp', c.getRole(), c.getHp());
         events.push({
           role: c.getRole(),
           amount: PINK_AOE_DAMAGE,
@@ -87,6 +90,7 @@ export function resolveStack(
   const perChar = Math.floor(STACK_TOTAL_DAMAGE / inRange.length);
   for (const c of inRange) {
     c.takeDamage(perChar);
+    gameEventSystem.emit('updatePartyHp', c.getRole(), c.getHp());
     events.push({
       role: c.getRole(),
       amount: perChar,
@@ -106,6 +110,7 @@ export function resolveCleave(
     if (c.getIsDown()) continue;
     if (isInDamagedHalf(c.getPosition(), damagedNormal)) {
       c.takeDamage(CLEAVE_DAMAGE);
+      gameEventSystem.emit('updatePartyHp', c.getRole(), c.getHp());
       events.push({ role: c.getRole(), amount: CLEAVE_DAMAGE, source: 'cleave' });
     }
   }
@@ -115,6 +120,7 @@ export function resolveCleave(
 export function applyHeal(characters: Character[]): void {
   for (const c of characters) {
     c.heal(POST_PATCH_HEAL);
+    gameEventSystem.emit('updatePartyHp', c.getRole(), c.getHp());
   }
 }
 

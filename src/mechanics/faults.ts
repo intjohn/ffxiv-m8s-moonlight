@@ -1,7 +1,38 @@
-import type { PartyRoleName } from '../constants.ts';
+import type { PartyRoleName } from '@/party/partyRole.ts';
 import type { DamageEvent } from './damage.ts';
 
 const EXPECTED_STACK_SHARE = 4;
+
+let faultId = 0;
+
+export type CleaveFault = {
+  id: number;
+  type: 'cleave';
+  wave: number;
+};
+
+export type MurdererFault = {
+  id: number;
+  type: 'murderer';
+  wave: number;
+  targets: PartyRoleName[];
+};
+
+export type VictimFault = {
+  id: number;
+  type: 'victim';
+  wave: number;
+  sources: PartyRoleName[];
+};
+
+export type StackFault = {
+  id: number;
+  type: 'stack';
+  wave: number;
+  shareCount: number;
+};
+
+export type Fault = CleaveFault | MurdererFault | VictimFault | StackFault;
 
 export type DamageResolvedPayload = {
   patch: 1 | 2 | 'cleave';
@@ -28,20 +59,20 @@ export function classifyPlayerFaults(
   pinkRoles: PartyRoleName[],
   playerDownBefore: boolean,
   playerDownAfter: boolean
-): { faults: string[]; closeRecording: boolean } {
+): { fault: Fault | null; closeRecording: boolean } {
   if (playerDownBefore) {
-    return { faults: [], closeRecording: true };
+    return { fault: null, closeRecording: true };
   }
 
-  const faults: string[] = [];
+  let fault: Fault | null = null;
 
   if (payload.patch === 'cleave') {
     const hit = payload.events.some((e) => e.role === playerRole && e.source === 'cleave');
     if (hit) {
       const wave = (payload.index ?? 0) + 1;
-      faults.push(`Cleave: Got hit by the ${ordinal(wave)} cleave`);
+      fault = { id: faultId++, type: 'cleave', wave };
     }
-    return { faults, closeRecording: playerDownAfter };
+    return { fault, closeRecording: playerDownAfter };
   }
 
   const label = patchLabel(payload.patch);
@@ -62,12 +93,12 @@ export function classifyPlayerFaults(
         e.role !== playerRole
     );
     if (clipped.length > 0) {
-      faults.push(`${label}: Hit ${clipped.map((e) => e.role).join(', ')}`);
+      fault = { id: faultId++, type: 'murderer', wave: payload.patch, targets: clipped.map((e) => e.role) as PartyRoleName[] };
     }
   } else {
     for (const e of pinkHitsOnPlayer) {
       if (e.fromRole) {
-        faults.push(`${label}: Got hit by ${e.fromRole}'s targeted AOE`);
+        fault = { id: faultId++, type: 'victim', wave: payload.patch, sources: [e.fromRole as PartyRoleName] };
       }
     }
 
@@ -79,10 +110,10 @@ export function classifyPlayerFaults(
       const shareCount = inRange.length;
       const playerInStack = inRange.includes(playerRole);
       if (!playerInStack || shareCount < EXPECTED_STACK_SHARE) {
-        faults.push(`${label}: Too few sharing damage`);
+        fault = { id: faultId++, type: 'stack', wave: payload.patch, shareCount };
       }
     }
   }
 
-  return { faults, closeRecording: playerDownAfter };
+  return { fault, closeRecording: playerDownAfter };
 }

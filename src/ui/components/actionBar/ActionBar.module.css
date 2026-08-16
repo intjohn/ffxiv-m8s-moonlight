@@ -1,0 +1,9 @@
+.actionBar {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 5px;
+  z-index: 100;
+  pointer-events: auto;
+}

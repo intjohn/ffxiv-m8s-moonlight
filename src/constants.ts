@@ -1,3 +1,7 @@
+// Animation
+export const LOGIC_FPS = 60;
+export const LOGIC_STEP = 1 / LOGIC_FPS;
+
 // Camera
 export const DEFAULT_CAMERA_DISTANCE = 30;
 export const CAMERA_DISTANCE_MIN = 8;
@@ -45,23 +49,6 @@ export const CHARACTER_COLOR_BLUE = 0x135cc4;
 export const CHARACTER_COLOR_RED = 0xff6b6b;
 export const CHARACTER_COLOR_GREEN = 0x26ae34;
 
-export const PARTY_ROLES = {
-  MT: { description: 'Main Tank', color: CHARACTER_COLOR_BLUE },
-  ST: { description: 'Sub Tank', color: CHARACTER_COLOR_BLUE },
-  H1: { description: 'Healer 1', color: CHARACTER_COLOR_GREEN },
-  H2: { description: 'Healer 2', color: CHARACTER_COLOR_GREEN },
-  D1: { description: 'DPS 1', color: CHARACTER_COLOR_RED },
-  D2: { description: 'DPS 2', color: CHARACTER_COLOR_RED },
-  D3: { description: 'DPS 3', color: CHARACTER_COLOR_RED },
-  D4: { description: 'DPS 4', color: CHARACTER_COLOR_RED },
-} as const;
-
-export type PartyRoleName = keyof typeof PARTY_ROLES;
-export const ALL_ROLES: PartyRoleName[] = ['MT', 'ST', 'H1', 'H2', 'D1', 'D2', 'D3', 'D4'];
-
-export const DPS_ROLES: PartyRoleName[] = ['D1', 'D2', 'D3', 'D4'];
-export const TANK_HEALER_ROLES: PartyRoleName[] = ['MT', 'ST', 'H1', 'H2'];
-
 export type Cardinal = 'N' | 'E' | 'S' | 'W';
 export type SwordSide = 'left' | 'right';
 export type MarkType = 'pink' | 'stack' | null;
@@ -74,18 +61,3 @@ export const CARDINAL_POSITIONS: Record<Cardinal, { x: number; z: number }> = {
   S: { x: 0, z: FIELD_RADIUS * 0.95 },
   W: { x: -FIELD_RADIUS * 0.95, z: 0 },
 };
-
-// Default starting positions (near boss center)
-export const DEFAULT_ROLE_POSITIONS: Record<PartyRoleName, { x: number; z: number; rotation: number }> = {
-  MT: { x: -1.5, z: 0, rotation: Math.PI / 2 },
-  ST: { x: 1.5, z: 0, rotation: -Math.PI / 2 },
-  H1: { x: -2, z: -1.5, rotation: Math.PI / 4 },
-  H2: { x: 2.5, z: 0, rotation: -Math.PI / 2 },
-  D1: { x: -1.5, z: 2, rotation: -Math.PI / 4 },
-  D2: { x: 1.5, z: 2, rotation: -Math.PI / 4 },
-  D3: { x: -3, z: 0, rotation: Math.PI / 2 },
-  D4: { x: 2, z: -2, rotation: 0 },
-};
-
-export const TH_SPREAD_ORDER: PartyRoleName[] = ['MT', 'H1', 'ST', 'H2'];
-export const DPS_SPREAD_ORDER: PartyRoleName[] = ['D3', 'D1', 'D2', 'D4'];

@@ -1,10 +1,17 @@
+import { BarButtonHandle } from '@/ui/components/actionBar/BarButton.tsx';
 import { playSfx } from '../audio/audioManager.ts';
 import { gTimer } from '../events/eventTimer.ts';
+import { type AllAction, type AttackAction, ACTION_METADATA } from './actions.ts';
+import { gameEventSystem } from '@/events/gameEventSystem.ts';
+import { ActionPressedEvent, BarButtonMountEvent } from '@/events/gameEvents.ts';
+import type { Movement } from '../controls/inputManager.ts';
+import { GameContext } from '@/gameContext.ts';
+import { useScoreStore } from '@/store/scoreStore.ts';
+import { useSkillStore } from '@/store/skillStore.ts';
+import { removeFromArray } from '@/utils/utils.ts';
 
 export type SkillId = 1 | 2 | 3 | 4;
 export type AbilityId = 1 | 2;
-
-export type AttackAction = 'skill1' | 'skill2' | 'skill3' | 'skill4' | 'ability1' | 'ability2';
 
 export interface SkillStats {
   score: number;
@@ -36,11 +43,14 @@ export type QueuedAction =
   | { kind: 'skill'; id: SkillId }
   | { kind: 'ability'; id: AbilityId };
 
-type AbilityWindow =
-  | { kind: 'none' }
-  | { kind: 'after2' }
-  | { kind: 'after3'; phase: 'both' | 'a1_done' | 'a2_done' }
-  | { kind: 'after4'; phase: 'both' | 'a2_done' | 'a1_done' };
+const actionMap = {
+  skill1: 1,
+  skill2: 2,
+  skill3: 3,
+  skill4: 4,
+  ability1: 1,
+  ability2: 2,
+} as const satisfies Record<AttackAction, SkillId | AbilityId>;
 
 const GCD_SEC = 2.5;
 const ABILITY_CD_SEC = 0.3;
@@ -61,30 +71,38 @@ export class SkillSystem {
   private systemLockEndsAt = 0;
   private abilityCdEndsAt: Record<AbilityId, number> = { 1: 0, 2: 0 };
   private queuedAction: QueuedAction | null = null;
-  private abilityWindow: AbilityWindow = { kind: 'none' };
-  private stats: SkillStats = {
-    score: 0,
-    combo: 0,
-    maxCombo: 0,
-    skillsUsed: 0,
-    comboBonusPoints: 0,
+  private buttonHandlers: Record<AllAction, BarButtonHandle | null> = {
+    skill1: null,
+    skill2: null,
+    skill3: null,
+    skill4: null,
+    ability1: null,
+    ability2: null,
+    jump: null,
+    zoomTrigger: null,
   };
-  private onUpdate: ((stats: SkillStats) => void) | null = null;
-  private onPoints: ((points: number, isBonus: boolean) => void) | null = null;
+  private cleanUpButtonMountListener = () => {};
+  private cleanUpActionPressedListener = () => {};
 
-  onStatsUpdate(cb: (stats: SkillStats) => void) {
-    this.onUpdate = cb;
+  constructor(private gameContext: GameContext) {
+    this.cleanUpButtonMountListener = gameEventSystem.on('barButtonMount', (event: BarButtonMountEvent) => {
+      const { actionId, handle } = event;
+      this.buttonHandlers[actionId] = handle;
+    });
+    this.cleanUpActionPressedListener = gameEventSystem.on('actionPressed', (event: ActionPressedEvent) => {
+      if (!this.enabled) return;
+      const { actionId } = event;
+      this.buttonHandlers[actionId]?.setPressed();
+    });
   }
 
-  onPointsAwarded(cb: (points: number, isBonus: boolean) => void) {
-    this.onPoints = cb;
+  destroy() {
+    this.cleanUpButtonMountListener();
+    this.cleanUpActionPressedListener();
   }
 
   setAdvancedMode(advanced: boolean) {
     this.advancedMode = advanced;
-    if (!advanced) {
-      this.abilityWindow = { kind: 'none' };
-    }
   }
 
   isAdvancedMode(): boolean {
@@ -97,15 +115,6 @@ export class SkillSystem {
     this.systemLockEndsAt = 0;
     this.abilityCdEndsAt = { 1: 0, 2: 0 };
     this.queuedAction = null;
-    this.abilityWindow = { kind: 'none' };
-    this.stats = {
-      score: 0,
-      combo: 0,
-      maxCombo: 0,
-      skillsUsed: 0,
-      comboBonusPoints: 0,
-    };
-    this.notify();
   }
 
   stop() {
@@ -114,15 +123,6 @@ export class SkillSystem {
     this.systemLockEndsAt = 0;
     this.abilityCdEndsAt = { 1: 0, 2: 0 };
     this.queuedAction = null;
-    this.abilityWindow = { kind: 'none' };
-  }
-
-  setEnabled(enabled: boolean) {
-    this.enabled = enabled;
-  }
-
-  getStats(): SkillStats {
-    return { ...this.stats };
   }
 
   /** 0 = ready, 1 = just started GCD; decreases toward 0 as GCD completes. */
@@ -144,12 +144,6 @@ export class SkillSystem {
     return now < this.abilityCdEndsAt[id];
   }
 
-  private getAbilityCdProgress(id: AbilityId, now: number): number {
-    const endsAt = this.abilityCdEndsAt[id];
-    if (now >= endsAt) return 0;
-    return Math.min(1, (endsAt - now) / ABILITY_CD_SEC);
-  }
-
   private getGcdRemaining(now: number): number {
     return Math.max(0, this.gcdEndsAt - now);
   }
@@ -166,53 +160,20 @@ export class SkillSystem {
     return this.isSystemLockActive(now) && this.getSystemLockRemaining(now) <= BUFFER_SEC;
   }
 
-  getNextSkill(): SkillId {
-    const next = (this.stats.combo + 1) as SkillId;
-    return next <= 4 ? next : 1;
-  }
-
   private isAbilityEnabled(id: AbilityId): boolean {
     if (!this.advancedMode) return false;
-    const w = this.abilityWindow;
-    if (w.kind === 'none') return false;
-    if (w.kind === 'after2') return id === 1;
-    if (w.kind === 'after3') {
-      if (w.phase === 'both') return true;
-      if (w.phase === 'a1_done') return id === 2;
-      if (w.phase === 'a2_done') return id === 1;
-    }
-    if (w.kind === 'after4') {
-      if (w.phase === 'both') return true;
-      if (w.phase === 'a2_done') return id === 1;
-      if (w.phase === 'a1_done') return id === 2;
-    }
-    return false;
-  }
-
-  private isAbilityHighlighted(id: AbilityId): boolean {
-    if (!this.advancedMode || !this.enabled) return false;
-    const w = this.abilityWindow;
-    if (w.kind === 'after2') return id === 1;
-    if (w.kind === 'after3') {
-      if (w.phase === 'both') return id === 1;
-      if (w.phase === 'a1_done') return id === 2;
-      return false;
-    }
-    if (w.kind === 'after4') {
-      if (w.phase === 'both') return id === 2;
-      if (w.phase === 'a2_done') return id === 1;
-      return false;
-    }
-    return false;
+    return useSkillStore.getState().abilitiesReady.includes(`ability${id}` as AttackAction);
   }
 
   private canExecuteSkillNow(now: number): boolean {
-    return !this.isGcdActive(now) && !this.isSystemLockActive(now);
+    return (
+      !this.isGcdActive(now) &&
+      !this.isSystemLockActive(now)
+    );
   }
 
   private canExecuteAbilityNow(id: AbilityId, now: number): boolean {
     return (
-      this.advancedMode &&
       this.isAbilityEnabled(id) &&
       !this.isSystemLockActive(now) &&
       !this.isAbilityCdActive(id, now)
@@ -234,30 +195,73 @@ export class SkillSystem {
     return !systemBlocking;
   }
 
-  getUiState(now: number): SkillUiState {
-    const progress = this.getGcdProgress(now);
-    const a1Progress = this.getAbilityCdProgress(1, now);
-    const a2Progress = this.getAbilityCdProgress(2, now);
-    return {
-      combo: this.stats.combo,
-      nextSkill: this.getNextSkill(),
-      gcdProgress: progress,
-      gcdActive: progress > 0,
-      enabled: this.enabled,
-      advancedMode: this.advancedMode,
-      ability1: {
-        enabled: this.enabled && this.isAbilityEnabled(1),
-        highlighted: this.isAbilityHighlighted(1),
-        cdProgress: a1Progress,
-        cdActive: a1Progress > 0,
-      },
-      ability2: {
-        enabled: this.enabled && this.isAbilityEnabled(2),
-        highlighted: this.isAbilityHighlighted(2),
-        cdProgress: a2Progress,
-        cdActive: a2Progress > 0,
-      },
-    };
+  update(now: number, _delta: number, movement: Movement | null) {
+    if (this.enabled) {
+      if (movement?.tryingAttack && !!this.gameContext.player && !this.gameContext.player.getIsDown()) {
+        if (movement.tryingAttack.startsWith('skill')) {
+          const skillId = actionMap[movement.tryingAttack as `skill${SkillId}`];
+          if (this.canExecuteSkillNow(now)) {
+            this.executeSkillNow(skillId, now);
+            this.queuedAction = null;
+          } else if (this.canQueueSkill(now)) {
+            this.queuedAction = { kind: 'skill', id: skillId };
+          }
+        } else {
+          const abilityId = actionMap[movement.tryingAttack as `ability${AbilityId}`];
+          if (this.canExecuteAbilityNow(abilityId, now)) {
+            this.executeAbilityNow(abilityId, now);
+            this.queuedAction = null;
+          } else if (this.canQueueAbility(abilityId, now)) {
+            this.queuedAction = { kind: 'ability', id: abilityId };
+          }
+        }
+      } else if (this.queuedAction) {
+        if (this.queuedAction.kind === 'skill') {
+          if (this.canExecuteSkillNow(now)) {
+            this.executeSkillNow(this.queuedAction.id, now);
+            this.queuedAction = null;
+          }
+        } else {
+          if (this.canExecuteAbilityNow(this.queuedAction.id, now)) {
+            this.executeAbilityNow(this.queuedAction.id, now);
+            this.queuedAction = null;
+          }
+        }
+      }
+    }
+  }
+
+  updateRender(now: number) {
+    let gcdProgress = null;
+    let a1Progress = null;
+    let a2Progress = null;
+    if (this.gcdEndsAt) {
+      if (this.gcdEndsAt <= now) {
+        this.gcdEndsAt = 0;
+        gcdProgress = 0;
+      } else {
+        gcdProgress = Math.max(0, this.gcdEndsAt - now) / GCD_SEC;
+      }
+    }
+    if (this.abilityCdEndsAt[1]) {
+      if (this.abilityCdEndsAt[1] <= now) {
+        this.abilityCdEndsAt[1] = 0;
+        a1Progress = 0;
+      } else {
+        a1Progress = Math.max(0, this.abilityCdEndsAt[1] - now) / ABILITY_CD_SEC;
+      }
+    }
+    if (this.abilityCdEndsAt[2]) {
+      if (this.abilityCdEndsAt[2] <= now) {
+        this.abilityCdEndsAt[2] = 0;
+        a2Progress = 0;
+      } else {
+        a2Progress = Math.max(0, this.abilityCdEndsAt[2] - now) / ABILITY_CD_SEC;
+      }
+    }
+    if (gcdProgress !== null || a1Progress !== null || a2Progress !== null) {
+      gameEventSystem.emit('setBarButtonCd', gcdProgress, a1Progress, a2Progress);
+    }
   }
 
   executeSkill(skill: SkillId): boolean {
@@ -292,156 +296,98 @@ export class SkillSystem {
     return false;
   }
 
-  tick(): QueuedAction | null {
-    if (!this.enabled || this.queuedAction === null) return null;
-
-    const now = gTimer.getElapsed();
-
-    const queued = this.queuedAction;
-    if (queued.kind === 'skill') {
-      if (!this.canExecuteSkillNow(now)) return null;
-      this.queuedAction = null;
-      this.executeSkillNow(queued.id, now);
-      return queued;
-    }
-
-    if (!this.canExecuteAbilityNow(queued.id, now)) {
-      if (!this.isAbilityEnabled(queued.id) || !this.advancedMode) {
-        this.queuedAction = null;
-      }
-      return null;
-    }
-    this.queuedAction = null;
-    this.executeAbilityNow(queued.id, now);
-    return queued;
-  }
-
   private executeSkillNow(skill: SkillId, now: number) {
     playSfx('playerAttack');
 
     let points = BASE_POINTS;
     let bonus = 0;
-    let inCombo = false;
+    // const prevCombo = this.stats.combo;
 
-    if (skill === 1) {
-      this.stats.combo = 1;
-      inCombo = true;
-    } else if (this.stats.combo === skill - 1) {
-      bonus = COMBO_BONUS[skill];
-      points += bonus;
-      inCombo = true;
-      if (skill === 4) {
-        this.stats.maxCombo = Math.max(this.stats.maxCombo, 4);
-        this.stats.combo = 0;
+    const actionId = `skill${skill}` as AttackAction;
+    const actionMetadata = ACTION_METADATA[actionId];
+
+    if (actionMetadata.type === 'skill') {
+      if (useSkillStore.getState().nextCombo.includes(actionId)) {
+        bonus = COMBO_BONUS[skill];
+        points += bonus;
+        useSkillStore.getState().setPrevCombo(actionId);
+        useSkillStore.getState().setNextCombo(actionMetadata.nextCombo);
+        useSkillStore.getState().setAbilitiesReady(actionMetadata.makeReady);
+        useSkillStore.getState().setAbilitiesHighlighted(actionMetadata.makeHighlighted);
+      } else if (actionMetadata.prevCombo.length === 0) {
+        useSkillStore.getState().setPrevCombo(actionId);
+        useSkillStore.getState().setNextCombo(actionMetadata.nextCombo);
+        useSkillStore.getState().setAbilitiesReady(actionMetadata.makeReady);
+        useSkillStore.getState().setAbilitiesHighlighted(actionMetadata.makeHighlighted);
       } else {
-        this.stats.combo = skill;
+        useSkillStore.getState().setPrevCombo(null);
+        useSkillStore.getState().setNextCombo([]);
+        useSkillStore.getState().setAbilitiesReady([]);
+        useSkillStore.getState().setAbilitiesHighlighted([]);
       }
-    } else {
-      this.stats.combo = 0;
+
+      useSkillStore.getState().setPrevAbility(null);
+
+      useScoreStore.getState().setScore(prev => prev + points);
+      useScoreStore.getState().setSkillsCast(prev => prev + 1);
+
+      this.gcdEndsAt = now + GCD_SEC;
+      this.systemLockEndsAt = now + SYSTEM_LOCK_SEC;
+
+      this.playActionPostEffect(points, bonus > 0);
     }
-
-    this.stats.score += points;
-    this.stats.comboBonusPoints += bonus;
-    this.stats.skillsUsed++;
-    this.stats.maxCombo = Math.max(this.stats.maxCombo, this.stats.combo);
-    this.onPoints?.(points, bonus > 0);
-
-    this.gcdEndsAt = now + GCD_SEC;
-    this.systemLockEndsAt = now + SYSTEM_LOCK_SEC;
-    this.updateAbilityWindowAfterSkill(skill, inCombo);
-    this.notify();
   }
 
   private executeAbilityNow(ability: AbilityId, now: number) {
-    playSfx('playerAttack');
+    const actionId = `ability${ability}` as AttackAction;
+    const actionMetadata = ACTION_METADATA[actionId];
 
-    const points = this.applyAbilityScore(ability);
-    this.stats.score += points;
-    this.stats.comboBonusPoints += points;
-    if (points > 0) this.onPoints?.(points, points > 3);
+    console.log(`executeAbilityNow ${actionId}`);
 
-    this.abilityCdEndsAt[ability] = now + ABILITY_CD_SEC;
-    this.systemLockEndsAt = now + SYSTEM_LOCK_SEC;
-    this.notify();
+    if (actionMetadata && actionMetadata.type === 'ability') {
+      playSfx('playerAttack');
+
+      let points = actionMetadata.baseScore;
+      const currentCombo = useSkillStore.getState().prevCombo;
+      const currentAbility = useSkillStore.getState().prevAbility;
+      let isBonus = false;
+      let postEffect = null;
+
+      if (currentCombo || currentAbility) {
+        const bonusData = actionMetadata.bonuses.find(({ prevCombo, prevAbility }) => {
+          return (!currentCombo || prevCombo === currentCombo) && (!currentAbility || prevAbility === currentAbility);
+        });
+        if (bonusData) {
+          points += bonusData.bonus;
+          isBonus = true;
+        }
+        postEffect = actionMetadata.postEffects.find(({ prevCombo }) => prevCombo === currentCombo);
+      }
+
+      // Update skill state.
+      useSkillStore.getState().setPrevAbility(actionId);
+      useSkillStore.getState().setAbilitiesReady(prev => removeFromArray(prev, actionId));
+      if (postEffect) {
+        useSkillStore.getState().setAbilitiesHighlighted(postEffect.makeHighlighted);
+      }
+
+      // Update score.
+      useScoreStore.getState().setScore(prev => prev + points);
+
+      // Update cooldown.
+      this.abilityCdEndsAt[ability] = now + ABILITY_CD_SEC;
+      this.systemLockEndsAt = now + SYSTEM_LOCK_SEC;
+
+      // Propagate the action.
+      this.playActionPostEffect(points, isBonus);
+    }
   }
 
-  private updateAbilityWindowAfterSkill(skill: SkillId, inCombo: boolean) {
-    if (!this.advancedMode) {
-      this.abilityWindow = { kind: 'none' };
-      return;
-    }
+  private playActionPostEffect(points: number, isBonus: boolean) {
+    const player = this.gameContext.player;
+    if (!player) return;
 
-    if (inCombo && skill === 2) {
-      this.abilityWindow = { kind: 'after2' };
-      return;
-    }
-    if (inCombo && skill === 3) {
-      this.abilityWindow = { kind: 'after3', phase: 'both' };
-      return;
-    }
-    if (inCombo && skill === 4) {
-      this.abilityWindow = { kind: 'after4', phase: 'both' };
-      return;
-    }
-    // Skill 1 or broken combo clears ability windows.
-    this.abilityWindow = { kind: 'none' };
-  }
-
-  private applyAbilityScore(ability: AbilityId): number {
-    const w = this.abilityWindow;
-
-    if (w.kind === 'after2') {
-      if (ability === 1) {
-        this.abilityWindow = { kind: 'none' };
-        return 5;
-      }
-      return 0;
-    }
-
-    if (w.kind === 'after3') {
-      if (w.phase === 'both') {
-        if (ability === 1) {
-          this.abilityWindow = { kind: 'after3', phase: 'a1_done' };
-          return 5;
-        }
-        if (ability === 2) {
-          this.abilityWindow = { kind: 'after3', phase: 'a2_done' };
-          return 3;
-        }
-      } else if (w.phase === 'a1_done' && ability === 2) {
-        this.abilityWindow = { kind: 'none' };
-        return 7;
-      } else if (w.phase === 'a2_done' && ability === 1) {
-        this.abilityWindow = { kind: 'none' };
-        return 3;
-      }
-      return 0;
-    }
-
-    if (w.kind === 'after4') {
-      if (w.phase === 'both') {
-        if (ability === 2) {
-          this.abilityWindow = { kind: 'after4', phase: 'a2_done' };
-          return 5;
-        }
-        if (ability === 1) {
-          this.abilityWindow = { kind: 'after4', phase: 'a1_done' };
-          return 3;
-        }
-      } else if (w.phase === 'a2_done' && ability === 1) {
-        this.abilityWindow = { kind: 'none' };
-        return 7;
-      } else if (w.phase === 'a1_done' && ability === 2) {
-        this.abilityWindow = { kind: 'none' };
-        return 3;
-      }
-      return 0;
-    }
-
-    return 0;
-  }
-
-  private notify() {
-    this.onUpdate?.({ ...this.stats });
+    player.playSkillSwing();
+    this.gameContext.projectileSystem?.castThunderBolt(points, isBonus);
   }
 }

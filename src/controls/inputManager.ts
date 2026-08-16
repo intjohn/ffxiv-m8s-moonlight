@@ -1,17 +1,17 @@
-import { GamepadActionBinds, GamepadController } from './gamepadController.ts';
-import { KeyboardMouseController, MovementKeyBinds, SkillKeyBinds } from './keyboardMouseController.ts';
-import { AttackAction } from '../skills/skillSystem.ts';
+import { GamepadController } from './gamepadController.ts';
+import { KeyboardMouseController } from './keyboardMouseController.ts';
+import { AttackAction } from '../skills/actions.ts';
 import { ControllerBase, ControllerRotation } from './controllerBase.ts';
 import { GAMEPAD_LS_SPEED } from '../constants.ts';
+import { gameEventSystem } from '@/events/gameEventSystem.ts';
+import { HotbarClickEvent } from '@/events/gameEvents.ts';
+import { useGameStore } from '@/store/gameStore.ts';
 
 const SQRT_0_5 = Math.sqrt(0.5);
 
 export interface InputManagerOptions {
   canvas: HTMLCanvasElement;
   isLegacyMovement?: boolean;
-  gamepadBinds?: GamepadActionBinds;
-  movementKeys?: MovementKeyBinds;
-  skillKeys?: SkillKeyBinds;
 };
 
 export interface Movement {
@@ -57,6 +57,8 @@ export class InputManager {
   private keyMainRotate: boolean = false;
   private keySubRotate: boolean = false;
 
+  private cleanupHotbarClickListener = () => {};
+
   constructor(options: InputManagerOptions) {
     this.isLegacyMovement = options.isLegacyMovement ?? false;
     this.keyboardMouseController = new KeyboardMouseController(options.canvas);
@@ -72,8 +74,8 @@ export class InputManager {
     this.keyboardMouseController.subscribeBtnSubRotatePressed(() => this.onSubRotatePressed());
     this.keyboardMouseController.subscribeBtnSubRotateReleased(() => this.onSubRotateReleased());
 
-    if (options.gamepadBinds) {
-      this.gamepadController = new GamepadController(options.gamepadBinds);
+    if (useGameStore.getState().inputDevice === 'gamepad') {
+      this.gamepadController = new GamepadController();
       this.gamepadController.subscribeMainRotation((rotation) => this.onCameraRotation(rotation));
       this.gamepadController.subscribeZoom((delta) => this.onZoom(delta));
       controller = this.gamepadController;
@@ -90,6 +92,12 @@ export class InputManager {
       this.keyboardMouseController.subscribeBtnUpLeftReleased(() => this.onKeyUpLeftReleased());
       this.keyboardMouseController.subscribeBtnUpRightPressed(() => this.onKeyUpRightPressed());
       this.keyboardMouseController.subscribeBtnUpRightReleased(() => this.onKeyUpRightReleased());
+
+      this.cleanupHotbarClickListener = gameEventSystem.on('hotbarClick', (event: HotbarClickEvent) => {
+        if (this.enabled) {
+          this.handleAttackAction(event.actionId);
+        }
+      });
     }
 
     // Wire key-pressing actions based on which controller player has chosen.
@@ -100,6 +108,10 @@ export class InputManager {
     controller.subscribeBtnAbility1Pressed(() => this.onAttackAction('ability1'));
     controller.subscribeBtnAbility2Pressed(() => this.onAttackAction('ability2'));
     controller.subscribeBtnJumpPressed(() => this.onJump());
+  }
+
+  destroy(): void {
+    this.cleanupHotbarClickListener();
   }
 
   enable(reset: boolean = true): void {
@@ -170,12 +182,25 @@ export class InputManager {
 
   private onAttackAction(action: AttackAction) {
     if (!this.enabled) return;
+    gameEventSystem.emit('actionPressed', { actionId: action });
+    this.handleAttackAction(action);
+  }
+
+  /**
+   * Handles the attack action. This is separated from the onAttackAction method
+   * to prevent actionPressed event being recursively triggered by the hotbarClick event.
+   * @param action - The attack action to handle.
+   * @returns 
+   */
+  private handleAttackAction(action: AttackAction) {
+    if (!this.enabled) return;
     this.tryingAttack = action;
   }
 
   private onJump() {
     if (!this.enabled) return;
     this.tryingJump = true;
+    gameEventSystem.emit('actionPressed', { actionId: 'jump' });
   }
 
   private onKeyUpPressed() {
