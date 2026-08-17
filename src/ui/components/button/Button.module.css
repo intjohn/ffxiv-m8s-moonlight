@@ -1,9 +1,11 @@
 .button {
   padding: 10px 20px;
+  margin: 12px 0 4px;
   border: 1px solid var(--ff-border);
   border-radius: 0;
   color: var(--ff-text);
   font-size: 14px;
+  font-weight: bold;
   position: relative;
   cursor: pointer;
 

@@ -9,6 +9,7 @@ import { ALL_ROLES } from '@/party/partyRole';
 import Countdown from './ui/components/countdown/Countdown';
 import Scoreboard from './ui/components/hud/Scoreboard';
 import CreditsFooter from './ui/components/footer/CreditsFooter';
+import styles from './Game.module.css';
 
 const Game = () => {
   const gameContainerRef = useRef<HTMLDivElement>(null);
@@ -37,13 +38,13 @@ const Game = () => {
   }, [showGameContainer]);
 
   return (
-    <div id="main">
-      {showGameContainer && <div id="gameContainer" ref={gameContainerRef}></div>}
+    <div className={styles.main}>
+      {showGameContainer && <div id="gameContainer" className={styles.gameContainer} ref={gameContainerRef}></div>}
 
       {showMenu && (
         <>
           <StartMenu />
-          <div id="menuBlur"></div>
+          <div className={styles.menuBlur}></div>
         </>
       )}
 
