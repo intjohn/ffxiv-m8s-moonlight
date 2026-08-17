@@ -1,15 +1,11 @@
-import { useCallback, useRef, memo, RefObject } from 'react';
+import { useCallback, useRef, memo, RefObject, useEffect } from 'react';
 import { useSkillStore } from '@/store/skillStore.ts';
 import clsx from 'clsx';
 import styles from './BarButton.module.css';
-import { AttackAction } from '@/skills/actions.ts';
-
-export interface BarButtonHandle {
-  setGcdProgress: (progress: number) => void;
-  setHighlight: (highlight: boolean) => void;
-  setReady: (ready: boolean) => void;
-  setPressed: () => void;
-}
+import { type AttackAction, type AllAction, isAttackAction } from '@/skills/actions.ts';
+import { getSkillSystem } from '@/skills/skillSystem';
+import { type ActionPressedEvent } from '@/events/gameEvents';
+import { gameEventSystem } from '@/events/gameEventSystem';
 
 const COMBO_DASH_OUTLINE_COLOR = '#ed632c';
 const COMBO_DASH_FILL_COLOR = '#edcd2c';
@@ -30,7 +26,6 @@ export interface BarButtonProps {
   disabled?: boolean;
   ready?: boolean;
   onMouseDown?: (actionId: string) => void;
-  onButtonMount?: (handle: BarButtonHandle | null) => void;
 };
 
 const FLASH_DURATION = 100;
@@ -52,7 +47,6 @@ const BarButton = ({
   disabled = false,
   ready: initialReady = true,
   onMouseDown = () => {},
-  onButtonMount = () => {},
 }: BarButtonProps) => {
   const buttonClasses = clsx(
     styles.actionButton,
@@ -72,6 +66,9 @@ const BarButton = ({
   const comboOverlayRef = useRef<SVGSVGElement>(null);
   const readyRef = useRef<boolean>(initialReady);
 
+  const cleanUpCdRadarHandler = useRef<() => void>(() => {});
+  const cleanUpActionPressedListener = useRef<() => void>(() => {});
+
   const highlighted = 
     (actionId.startsWith('ability') && useSkillStore(state => state.abilitiesHighlighted.includes(actionId as AttackAction))) ||
     (actionId.startsWith('skill') && useSkillStore(state => state.nextCombo.includes(actionId as AttackAction)));
@@ -79,30 +76,24 @@ const BarButton = ({
   
   const handleButtonMount = useCallback((buttonNode: HTMLButtonElement | null) => {
     buttonRef.current = buttonNode;
-    if (buttonNode) {
-      onButtonMount({
-        setGcdProgress: (progress: number) => {
-          gcdOverlayRef.current?.style.setProperty('--gcd-progress', String(progress));
-          gcdOverlayRef.current?.classList.toggle(styles.active, progress > 0);
-        },
-        setHighlight: (highlight: boolean) => {
-          if (highlight) {
-            comboOverlayRef.current?.classList.toggle(styles.active, true);
-          } else {
-            comboOverlayRef.current?.classList.toggle(styles.active, false);
-          }
-        },
-        setReady: (ready: boolean) => {
-          buttonNode.classList.toggle(styles.notReady, !ready);
-        },
-        setPressed: () => {
-          flashButton(buttonNode);
-        },
+    if (buttonNode && isAttackAction(actionId as AllAction)) {
+      cleanUpCdRadarHandler.current = getSkillSystem().registerCdRadarHandler(actionId as AttackAction, (percentage: number) => {
+        gcdOverlayRef.current?.style.setProperty('--gcd-progress', String(percentage));
+        gcdOverlayRef.current?.classList.toggle(styles.active, percentage > 0);
       });
-    } else {
-      onButtonMount(null);
     }
-  }, [onButtonMount, actionId]);
+    if (buttonNode) {
+      cleanUpActionPressedListener.current = gameEventSystem.on('actionPressed', (event: ActionPressedEvent) => {
+        if (event.actionId === actionId) {
+          flashButton(buttonNode);
+        }
+      });
+    }
+  }, [actionId]);
+
+  useEffect(() => {
+    return cleanUpCdRadarHandler.current;
+  }, []);
 
   return (
     <button
@@ -115,7 +106,7 @@ const BarButton = ({
     >
       <div className={styles.buttonFace}>
         <div className={styles.keyHint}>
-          {keyMod ? <span className={styles.keyMod}>{keyMod}</span> : null}
+          {keyMod ? <span className={styles.keyMod}>{keyMod}-</span> : null}
           <span className={styles.keyBase}>{keyBase}</span>
         </div>
         <div className={styles.buttonLabel}>{label}</div>

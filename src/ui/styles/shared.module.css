@@ -1,3 +1,8 @@
+:root {
+  --local-end-span-width: 10%;
+  --local-center-span-width: 10%;
+}
+
 .strikeThroughLine {
   position: relative;
 }

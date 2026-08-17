@@ -46,3 +46,7 @@ export function removeFromArray<T>(arr: T[], target: T, isEqual: (a: T, b: T) =>
   const filtered = arr.filter(item => !isEqual(item, target));
   return filtered.length === arr.length ? arr : filtered;
 }
+
+export function capitalize(str: string): string {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}

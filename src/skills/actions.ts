@@ -10,7 +10,14 @@ export const KEYBOARD_BIND_SLOT_TO_ACTION = {
   skill4: 'skill4',
   ability1: 'ability1',
   ability2: 'ability2',
-} as const satisfies Partial<Record<KeyboardBindSlot, AllAction>>;
+  jump: 'jump',
+  up: undefined,
+  down: undefined,
+  left: undefined,
+  right: undefined,
+  upLeft: undefined,
+  upRight: undefined,
+} as const satisfies Record<KeyboardBindSlot, AllAction | undefined>;
 
 export const GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION = {
   skill1: 'skill1',
@@ -33,21 +40,16 @@ type SkillMetadata = {
   makeHighlighted: AttackAction[];
 };
 
-type AbilityPostEffect = {
-  prevCombo: AttackAction;
-  makeHighlighted: AttackAction[];
-}
-
 type AbilityBonus = {
   prevCombo: AttackAction | null;
   prevAbility: AttackAction | null;
   bonus: number;
+  makeHighlighted: AttackAction[];
 };
 
 type AbilityMetadata = {
   type: 'ability';
   baseScore: number;
-  postEffects: AbilityPostEffect[];
   bonuses: AbilityBonus[];
 };
 
@@ -91,27 +93,22 @@ export const ACTION_METADATA = {
   ability1: {
     type: 'ability',
     baseScore: 3,
-    postEffects: [
-      { prevCombo: 'skill2', makeHighlighted: [] as AttackAction[] },
-      { prevCombo: 'skill3', makeHighlighted: ['ability2'] as AttackAction[] },
-      { prevCombo: 'skill4', makeHighlighted: [] as AttackAction[] },
-    ],
     bonuses: [
-      { prevCombo: 'skill2', prevAbility: null, bonus: 2 },
-      { prevCombo: 'skill3', prevAbility: null, bonus: 2 },
-      { prevCombo: 'skill4', prevAbility: 'ability2', bonus: 4 },
+      { prevCombo: 'skill2', prevAbility: null, bonus: 2, makeHighlighted: [] as AttackAction[] },
+      { prevCombo: 'skill3', prevAbility: null, bonus: 2, makeHighlighted: ['ability2'] as AttackAction[] },
+      { prevCombo: 'skill4', prevAbility: 'ability2', bonus: 4, makeHighlighted: [] as AttackAction[] },
     ] as AbilityBonus[],
   },
   ability2: {
     type: 'ability',
     baseScore: 3,
-    postEffects: [
-      { prevCombo: 'skill3', makeHighlighted: [] as AttackAction[] },
-      { prevCombo: 'skill4', makeHighlighted: ['ability1'] as AttackAction[] },
-    ],
     bonuses: [
-      { prevCombo: 'skill3', prevAbility: 'ability1', bonus: 4 },
-      { prevCombo: 'skill4', prevAbility: null, bonus: 2 },
+      { prevCombo: 'skill3', prevAbility: 'ability1', bonus: 4, makeHighlighted: [] as AttackAction[] },
+      { prevCombo: 'skill4', prevAbility: null, bonus: 2, makeHighlighted: ['ability1'] as AttackAction[] },
     ],
   },
 } as const satisfies Partial<Record<AllAction, SkillMetadata | AbilityMetadata>>;
+
+export function isAttackAction(action: AllAction): action is AttackAction {
+  return action.startsWith('skill') || action.startsWith('ability');
+}

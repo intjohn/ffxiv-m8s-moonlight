@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import styles from './CrossBar.module.css';
-import BarButton, { BarButtonHandle } from "./BarButton";
+import BarButton from "./BarButton";
 import { type AllAction, GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION } from "@/skills/actions";
 import { useGameStore } from "@/store/gameStore";
 import { GamepadButtonBindCode, GamepadButtonBindSlot } from "@/controls/binding";
@@ -8,7 +8,6 @@ import { useKeyBind } from "@/ui/hooks/useKeyBind";
 
 export interface CrossBarProps {
   disabled: boolean;
-  onButtonMount: (actionId: AllAction, handle: BarButtonHandle | null) => void;
 };
 
 type CrossBarButton = Extract<GamepadButtonBindCode, 'DUp' | 'DDown' | 'DLeft' | 'DRight' | 'A' | 'B' | 'X' | 'Y'>;
@@ -28,54 +27,48 @@ type CrossBarButtonMetadata = {
   actionId: AllAction | '';
   label: string;
   ready: boolean;
-  onButtonMount: (handle: BarButtonHandle | null) => void;
 };
 
 function getButtonMetadata(
   bindSlot: GamepadButtonBindSlot | '',
   isAdvanced: boolean,
-  onButtonMount: (actionId: AllAction, handle: BarButtonHandle | null) => void
 ): CrossBarButtonMetadata {
   const actionId = bindSlot ? GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION[bindSlot] ?? '' : '';
   return {
     actionId,
     label: actionId ? GAMEPAD_ACTION_LABEL_MAP[actionId] : '',
     ready: (!isAdvanced && (actionId === 'ability1' || actionId === 'ability2')) || !actionId,
-    onButtonMount: actionId ?
-      (handle: BarButtonHandle | null) => onButtonMount(actionId, handle) :
-      () => {},
   };
 }
 
 function getButtonMetadataMap(
   bind: Record<GamepadButtonBindSlot, GamepadButtonBindCode>,
   isAdvanced: boolean,
-  onButtonMount: (actionId: AllAction, handle: BarButtonHandle | null) => void
 ): Record<CrossBarButton, CrossBarButtonMetadata> {
   const bindCodetoSlotMap = Object.fromEntries(
     Object.entries(bind).map(([bindSlot, bindCode]) => [bindCode, bindSlot as GamepadButtonBindSlot])
   ) as Partial<Record<GamepadButtonBindCode, GamepadButtonBindSlot>>;
   return {
-    DUp: getButtonMetadata(bindCodetoSlotMap['DUp'] ?? '', isAdvanced, onButtonMount),
-    DDown: getButtonMetadata(bindCodetoSlotMap['DDown'] ?? '', isAdvanced, onButtonMount),
-    DLeft: getButtonMetadata(bindCodetoSlotMap['DLeft'] ?? '', isAdvanced, onButtonMount),
-    DRight: getButtonMetadata(bindCodetoSlotMap['DRight'] ?? '', isAdvanced, onButtonMount),
-    A: getButtonMetadata(bindCodetoSlotMap['A'] ?? '', isAdvanced, onButtonMount),
-    B: getButtonMetadata(bindCodetoSlotMap['B'] ?? '', isAdvanced, onButtonMount),
-    X: getButtonMetadata(bindCodetoSlotMap['X'] ?? '', isAdvanced, onButtonMount),
-    Y: getButtonMetadata(bindCodetoSlotMap['Y'] ?? '', isAdvanced, onButtonMount),
+    DUp: getButtonMetadata(bindCodetoSlotMap['DUp'] ?? '', isAdvanced),
+    DDown: getButtonMetadata(bindCodetoSlotMap['DDown'] ?? '', isAdvanced),
+    DLeft: getButtonMetadata(bindCodetoSlotMap['DLeft'] ?? '', isAdvanced),
+    DRight: getButtonMetadata(bindCodetoSlotMap['DRight'] ?? '', isAdvanced),
+    A: getButtonMetadata(bindCodetoSlotMap['A'] ?? '', isAdvanced),
+    B: getButtonMetadata(bindCodetoSlotMap['B'] ?? '', isAdvanced),
+    X: getButtonMetadata(bindCodetoSlotMap['X'] ?? '', isAdvanced),
+    Y: getButtonMetadata(bindCodetoSlotMap['Y'] ?? '', isAdvanced),
   };
 }
 
-const CrossBar = ({ disabled, onButtonMount }: CrossBarProps) => {
+const CrossBar = ({ disabled }: CrossBarProps) => {
   const gameMode = useGameStore(state => state.gameMode);
   const isAdvanced = gameMode === 'advanced';
 
   const { gamepadButtonBindCodeMap } = useKeyBind();
 
   const crossBarButtonMetadata: Record<CrossBarButton, CrossBarButtonMetadata> = useMemo(() => {
-    return getButtonMetadataMap(gamepadButtonBindCodeMap, isAdvanced, onButtonMount);
-  }, [gamepadButtonBindCodeMap, isAdvanced, onButtonMount]);
+    return getButtonMetadataMap(gamepadButtonBindCodeMap, isAdvanced);
+  }, [gamepadButtonBindCodeMap, isAdvanced]);
 
   return (
     <div className={styles.crossBar}>

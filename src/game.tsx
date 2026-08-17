@@ -8,6 +8,7 @@ import StartMenu from './ui/components/menu/StartMenu';
 import { ALL_ROLES } from '@/party/partyRole';
 import Countdown from './ui/components/countdown/Countdown';
 import Scoreboard from './ui/components/hud/Scoreboard';
+import CreditsFooter from './ui/components/footer/CreditsFooter';
 
 const Game = () => {
   const gameContainerRef = useRef<HTMLDivElement>(null);
@@ -22,6 +23,8 @@ const Game = () => {
   const showGameStatus = gameState === 'playing';
   const showActionBar = ['playing', 'gameover'].includes(gameState);
   const showScoreboard = ['gameover'].includes(gameState);
+  const showCountdown = ['playing'].includes(gameState);
+  const showCreditsFooter = ['menu', 'gameover', 'paused'].includes(gameState);
 
   useEffect(() => {
     if (showGameContainer) {
@@ -47,23 +50,13 @@ const Game = () => {
       {showGameStatus && <GameStatus />}
       {showGameStatus && <PartyList partyRoles={ALL_ROLES} playerRole={playerRole} fullHp={10000} />}
 
-      <Countdown />
+      {showCountdown && <Countdown />}
 
       {showActionBar && <ActionBar disabled={playerDown} />}
 
       {showScoreboard && <Scoreboard />}
 
-      <footer id="creditsFooter" className="credits-footer" aria-expanded="false">
-        <div className="credits-bar">
-          <div className="credits-edge-line credits-edge-line--left" aria-hidden="true"></div>
-          <button type="button" id="creditsToggle" className="credits-toggle">Credits</button>
-          <div className="credits-edge-line credits-edge-line--right" aria-hidden="true"></div>
-        </div>
-        <div id="creditsPanel" className="credits-panel">
-          <p>Background Music by <a href="https://amachamusic.chagasi.com/" target="_blank" rel="noopener noreferrer">Amacha Music Factory</a></p>
-          <p>Sound Effects by <a href="https://soundeffect-lab.info/" target="_blank" rel="noopener noreferrer">Sound Effect Lab</a></p>
-        </div>
-      </footer>
+      {showCreditsFooter && <CreditsFooter />}
     </div>
   );
 };

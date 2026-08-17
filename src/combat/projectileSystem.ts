@@ -1,3 +1,4 @@
+import { SkillCastEvent } from "@/events/gameEvents";
 import { gameEventSystem } from "@/events/gameEventSystem";
 import { GameContext } from "@/gameContext";
 import { getBossHitImpactPoint } from "@/mechanics/bossCloneMesh";
@@ -5,12 +6,22 @@ import { ThunderBolt } from "@/skills/thunerBolt";
 
 export class ProjectileSystem {
   private thunderBolt: ThunderBolt;
+  private cleanUpSkillCastListener = () => {};
 
   constructor(private gameContext: GameContext) {
     this.thunderBolt = new ThunderBolt({
       addToScene: obj => this.gameContext.scene?.add(obj),
       removeFromScene: obj => this.gameContext.scene?.remove(obj),
     });
+
+    this.cleanUpSkillCastListener = gameEventSystem.on('skillCast', (event: SkillCastEvent) => {
+      const { points, isBonus } = event;
+      this.castThunderBolt(points, isBonus);
+    });
+  }
+
+  destroy() {
+    this.cleanUpSkillCastListener();
   }
 
   castThunderBolt(points: number, isBonus: boolean) {

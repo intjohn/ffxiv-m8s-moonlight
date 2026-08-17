@@ -1,14 +1,12 @@
-import { BarButtonHandle } from '@/ui/components/actionBar/BarButton.tsx';
 import { playSfx } from '../audio/audioManager.ts';
 import { gTimer } from '../events/eventTimer.ts';
-import { type AllAction, type AttackAction, ACTION_METADATA } from './actions.ts';
+import { type AttackAction, ACTION_METADATA } from './actions.ts';
 import { gameEventSystem } from '@/events/gameEventSystem.ts';
-import { ActionPressedEvent, BarButtonMountEvent } from '@/events/gameEvents.ts';
 import type { Movement } from '../controls/inputManager.ts';
-import { GameContext } from '@/gameContext.ts';
 import { useScoreStore } from '@/store/scoreStore.ts';
 import { useSkillStore } from '@/store/skillStore.ts';
 import { removeFromArray } from '@/utils/utils.ts';
+import { useGameStore } from '@/store/gameStore.ts';
 
 export type SkillId = 1 | 2 | 3 | 4;
 export type AbilityId = 1 | 2;
@@ -43,6 +41,13 @@ export type QueuedAction =
   | { kind: 'skill'; id: SkillId }
   | { kind: 'ability'; id: AbilityId };
 
+type ActionCdState = {
+  endsAt: number;
+  fullCycle: number;
+};
+
+type CdRadarHandler = (percentage: number) => void;
+
 const actionMap = {
   skill1: 1,
   skill2: 2,
@@ -53,7 +58,7 @@ const actionMap = {
 } as const satisfies Record<AttackAction, SkillId | AbilityId>;
 
 const GCD_SEC = 2.5;
-const ABILITY_CD_SEC = 0.3;
+const ABILITY_CD_SEC = 0.5;
 const SYSTEM_LOCK_SEC = 0.5;
 const BUFFER_SEC = 0.5;
 const BASE_POINTS = 10;
@@ -64,6 +69,8 @@ const COMBO_BONUS: Record<SkillId, number> = {
   4: 7,
 };
 
+let skillSystem: SkillSystem | null = null;
+
 export class SkillSystem {
   private enabled = false;
   private advancedMode = false;
@@ -71,34 +78,36 @@ export class SkillSystem {
   private systemLockEndsAt = 0;
   private abilityCdEndsAt: Record<AbilityId, number> = { 1: 0, 2: 0 };
   private queuedAction: QueuedAction | null = null;
-  private buttonHandlers: Record<AllAction, BarButtonHandle | null> = {
-    skill1: null,
-    skill2: null,
-    skill3: null,
-    skill4: null,
-    ability1: null,
-    ability2: null,
-    jump: null,
-    zoomTrigger: null,
-  };
   private cleanUpButtonMountListener = () => {};
   private cleanUpActionPressedListener = () => {};
-
-  constructor(private gameContext: GameContext) {
-    this.cleanUpButtonMountListener = gameEventSystem.on('barButtonMount', (event: BarButtonMountEvent) => {
-      const { actionId, handle } = event;
-      this.buttonHandlers[actionId] = handle;
-    });
-    this.cleanUpActionPressedListener = gameEventSystem.on('actionPressed', (event: ActionPressedEvent) => {
-      if (!this.enabled) return;
-      const { actionId } = event;
-      this.buttonHandlers[actionId]?.setPressed();
-    });
-  }
+  private actionCdStates: Record<AttackAction, ActionCdState> = {
+    skill1: { endsAt: 0, fullCycle: GCD_SEC },
+    skill2: { endsAt: 0, fullCycle: GCD_SEC },
+    skill3: { endsAt: 0, fullCycle: GCD_SEC },
+    skill4: { endsAt: 0, fullCycle: GCD_SEC },
+    ability1: { endsAt: 0, fullCycle: ABILITY_CD_SEC },
+    ability2: { endsAt: 0, fullCycle: ABILITY_CD_SEC },
+  };
+  private cdRadarHandlers: Record<AttackAction, CdRadarHandler[]> = {
+    skill1: [],
+    skill2: [],
+    skill3: [],
+    skill4: [],
+    ability1: [],
+    ability2: [],
+  };
 
   destroy() {
     this.cleanUpButtonMountListener();
     this.cleanUpActionPressedListener();
+  }
+
+  registerCdRadarHandler(actionId: AttackAction, handler: CdRadarHandler) {
+    const _handler = (percentage: number) => handler(percentage);
+    this.cdRadarHandlers[actionId].push(_handler);
+    return () => {
+      this.cdRadarHandlers[actionId] = removeFromArray(this.cdRadarHandlers[actionId], _handler);
+    };
   }
 
   setAdvancedMode(advanced: boolean) {
@@ -196,8 +205,8 @@ export class SkillSystem {
   }
 
   update(now: number, _delta: number, movement: Movement | null) {
-    if (this.enabled) {
-      if (movement?.tryingAttack && !!this.gameContext.player && !this.gameContext.player.getIsDown()) {
+    if (this.enabled && !useGameStore.getState().playerDown) {
+      if (movement?.tryingAttack) {
         if (movement.tryingAttack.startsWith('skill')) {
           const skillId = actionMap[movement.tryingAttack as `skill${SkillId}`];
           if (this.canExecuteSkillNow(now)) {
@@ -232,35 +241,48 @@ export class SkillSystem {
   }
 
   updateRender(now: number) {
-    let gcdProgress = null;
-    let a1Progress = null;
-    let a2Progress = null;
-    if (this.gcdEndsAt) {
-      if (this.gcdEndsAt <= now) {
-        this.gcdEndsAt = 0;
-        gcdProgress = 0;
-      } else {
-        gcdProgress = Math.max(0, this.gcdEndsAt - now) / GCD_SEC;
+    // let gcdProgress = null;
+    // let a1Progress = null;
+    // let a2Progress = null;
+    // if (this.gcdEndsAt) {
+    //   if (this.gcdEndsAt <= now) {
+    //     this.gcdEndsAt = 0;
+    //     gcdProgress = 0;
+    //   } else {
+    //     gcdProgress = Math.max(0, this.gcdEndsAt - now) / GCD_SEC;
+    //   }
+    // }
+    // if (this.abilityCdEndsAt[1]) {
+    //   if (this.abilityCdEndsAt[1] <= now) {
+    //     this.abilityCdEndsAt[1] = 0;
+    //     a1Progress = 0;
+    //   } else {
+    //     a1Progress = Math.max(0, this.abilityCdEndsAt[1] - now) / ABILITY_CD_SEC;
+    //   }
+    // }
+    // if (this.abilityCdEndsAt[2]) {
+    //   if (this.abilityCdEndsAt[2] <= now) {
+    //     this.abilityCdEndsAt[2] = 0;
+    //     a2Progress = 0;
+    //   } else {
+    //     a2Progress = Math.max(0, this.abilityCdEndsAt[2] - now) / ABILITY_CD_SEC;
+    //   }
+    // }
+    // if (gcdProgress !== null || a1Progress !== null || a2Progress !== null) {
+    //   gameEventSystem.emit('setBarButtonCd', gcdProgress, a1Progress, a2Progress);
+    // }
+    for (const actionId in this.actionCdStates) {
+      const state = this.actionCdStates[actionId as AttackAction];
+      if (state.endsAt) {
+        let percentage = 0;
+        if (state.endsAt > now) {
+          percentage = Math.min(1, (state.endsAt - now) / state.fullCycle);
+        } else {
+          // Make sure we fire the last callback to zero out the CD radar.
+          state.endsAt = 0;
+        }
+        this.cdRadarHandlers[actionId as AttackAction].forEach(handler => handler(percentage));
       }
-    }
-    if (this.abilityCdEndsAt[1]) {
-      if (this.abilityCdEndsAt[1] <= now) {
-        this.abilityCdEndsAt[1] = 0;
-        a1Progress = 0;
-      } else {
-        a1Progress = Math.max(0, this.abilityCdEndsAt[1] - now) / ABILITY_CD_SEC;
-      }
-    }
-    if (this.abilityCdEndsAt[2]) {
-      if (this.abilityCdEndsAt[2] <= now) {
-        this.abilityCdEndsAt[2] = 0;
-        a2Progress = 0;
-      } else {
-        a2Progress = Math.max(0, this.abilityCdEndsAt[2] - now) / ABILITY_CD_SEC;
-      }
-    }
-    if (gcdProgress !== null || a1Progress !== null || a2Progress !== null) {
-      gameEventSystem.emit('setBarButtonCd', gcdProgress, a1Progress, a2Progress);
     }
   }
 
@@ -296,6 +318,18 @@ export class SkillSystem {
     return false;
   }
 
+  private setGcdState(now: number) {
+    const endsAt = now + GCD_SEC;
+    this.actionCdStates['skill1'].endsAt = endsAt;
+    this.actionCdStates['skill1'].fullCycle = GCD_SEC;
+    this.actionCdStates['skill2'].endsAt = endsAt;
+    this.actionCdStates['skill2'].fullCycle = GCD_SEC;
+    this.actionCdStates['skill3'].endsAt = endsAt;
+    this.actionCdStates['skill3'].fullCycle = GCD_SEC;
+    this.actionCdStates['skill4'].endsAt = endsAt;
+    this.actionCdStates['skill4'].fullCycle = GCD_SEC;
+  }
+
   private executeSkillNow(skill: SkillId, now: number) {
     playSfx('playerAttack');
 
@@ -314,6 +348,7 @@ export class SkillSystem {
         useSkillStore.getState().setNextCombo(actionMetadata.nextCombo);
         useSkillStore.getState().setAbilitiesReady(actionMetadata.makeReady);
         useSkillStore.getState().setAbilitiesHighlighted(actionMetadata.makeHighlighted);
+        useScoreStore.getState().setComboCast(prev => prev + 1);
       } else if (actionMetadata.prevCombo.length === 0) {
         useSkillStore.getState().setPrevCombo(actionId);
         useSkillStore.getState().setNextCombo(actionMetadata.nextCombo);
@@ -334,15 +369,15 @@ export class SkillSystem {
       this.gcdEndsAt = now + GCD_SEC;
       this.systemLockEndsAt = now + SYSTEM_LOCK_SEC;
 
-      this.playActionPostEffect(points, bonus > 0);
+      this.setGcdState(now);
+
+      gameEventSystem.emit('skillCast', {actionId, points, isBonus: bonus > 0});
     }
   }
 
   private executeAbilityNow(ability: AbilityId, now: number) {
     const actionId = `ability${ability}` as AttackAction;
     const actionMetadata = ACTION_METADATA[actionId];
-
-    console.log(`executeAbilityNow ${actionId}`);
 
     if (actionMetadata && actionMetadata.type === 'ability') {
       playSfx('playerAttack');
@@ -351,7 +386,7 @@ export class SkillSystem {
       const currentCombo = useSkillStore.getState().prevCombo;
       const currentAbility = useSkillStore.getState().prevAbility;
       let isBonus = false;
-      let postEffect = null;
+      let highlighted = [] as AttackAction[];
 
       if (currentCombo || currentAbility) {
         const bonusData = actionMetadata.bonuses.find(({ prevCombo, prevAbility }) => {
@@ -360,16 +395,14 @@ export class SkillSystem {
         if (bonusData) {
           points += bonusData.bonus;
           isBonus = true;
+          highlighted = [...highlighted, ...bonusData.makeHighlighted];
         }
-        postEffect = actionMetadata.postEffects.find(({ prevCombo }) => prevCombo === currentCombo);
       }
 
       // Update skill state.
       useSkillStore.getState().setPrevAbility(actionId);
       useSkillStore.getState().setAbilitiesReady(prev => removeFromArray(prev, actionId));
-      if (postEffect) {
-        useSkillStore.getState().setAbilitiesHighlighted(postEffect.makeHighlighted);
-      }
+      useSkillStore.getState().setAbilitiesHighlighted(highlighted);
 
       // Update score.
       useScoreStore.getState().setScore(prev => prev + points);
@@ -378,16 +411,18 @@ export class SkillSystem {
       this.abilityCdEndsAt[ability] = now + ABILITY_CD_SEC;
       this.systemLockEndsAt = now + SYSTEM_LOCK_SEC;
 
+      this.actionCdStates[actionId].endsAt = now + ABILITY_CD_SEC;
+      this.actionCdStates[actionId].fullCycle = ABILITY_CD_SEC;
+
       // Propagate the action.
-      this.playActionPostEffect(points, isBonus);
+      gameEventSystem.emit('skillCast', {actionId, points, isBonus});
     }
   }
+}
 
-  private playActionPostEffect(points: number, isBonus: boolean) {
-    const player = this.gameContext.player;
-    if (!player) return;
-
-    player.playSkillSwing();
-    this.gameContext.projectileSystem?.castThunderBolt(points, isBonus);
+export function getSkillSystem(): SkillSystem {
+  if (!skillSystem) {
+    skillSystem = new SkillSystem();
   }
+  return skillSystem;
 }

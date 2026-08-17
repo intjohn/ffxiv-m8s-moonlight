@@ -27,7 +27,7 @@ function getFaultRow(fault: Fault) {
 }
 
 function getPerfectRow() {
-  return <div className={styles.perfectRow}>完美無失誤！太棒了！</div>
+  return <div className={styles.perfectRow}>Perfect! You are awesome!</div>
 }
 
 const Scoreboard = () => {

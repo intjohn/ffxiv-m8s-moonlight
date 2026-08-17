@@ -141,12 +141,11 @@ export class GamepadController extends ControllerBase {
 
     this.moveStick = applyDeadzone(moveX, moveY);
 
-    for (const bindCode of (Object.keys(this.bindCodeHandlerMap) as GamepadButtonBindCode[])) {
+    for (const [bindCode, handler] of this.bindCodeHandlerMap) {
       const pressed = buttonPressed(pad, bindCode);
       const wasPressed = this.prevButtons.get(bindCode) ?? false;
       if (pressed === wasPressed) continue;
       this.prevButtons.set(bindCode, pressed);
-      const handler = this.bindCodeHandlerMap.get(bindCode);
       if (!handler) continue;
       if (pressed) handler.press();
       else handler.release();

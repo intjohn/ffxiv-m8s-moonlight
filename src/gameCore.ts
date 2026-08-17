@@ -34,7 +34,7 @@ import {
 } from './mechanics/faults.ts';
 import { COUNTDOWN_DURATION } from './mechanics/timing.ts';
 import { NpcStrategyAI } from './ai/npcStrategy.ts';
-import { SkillSystem, type AbilityId, type SkillId } from './skills/skillSystem.ts';
+import { getSkillSystem, SkillSystem, type AbilityId, type SkillId } from './skills/skillSystem.ts';
 import { AttackAction } from './skills/actions.ts';
 import { InputManager, Movement } from './controls/inputManager.ts';
 import { eventTimer, gTimer } from './events/eventTimer.ts';
@@ -163,17 +163,7 @@ export class Game {
     this.arena = new Arena(this.scene, this.gameContext);
     this.gameContext.arena = this.arena;
     this.mechanic = new BeckonMoonlightMechanic(this.scene);
-    this.skills = new SkillSystem(this.gameContext);
-    // this.skillBar = new SkillBar('skillBar');
-    // this.skillBar.setKeyLabels(loadSkillKeys());
-
-    // this.skills.onPointsAwarded((points, isBonus) => {
-    //   this.pendingScorePoints = points;
-    //   this.isPendingScoreBonus = isBonus;
-    // });
-    // this.skillBar.onSkillClick((skill) => this.tryExecuteSkill(skill));
-    // this.skillBar.onAbilityClick((ability) => this.tryExecuteAbility(ability));
-    // this.skillBar.attach(this.skills);
+    this.skills = getSkillSystem();
 
     this.mechanic.onEvent((event, data) => {
       if (event === 'phaseChange') {
@@ -250,7 +240,7 @@ export class Game {
     this.controlEnabled = true;
     this.inputManager.enable();
     this.runCountdown();
-    useGameStore.setState({ gameState: 'playing', playerRole: this.playerRole });
+    useGameStore.getState().setPlayerRole(this.playerRole);
   }
 
   private spawnCharacters(playerRole: PartyRoleName) {

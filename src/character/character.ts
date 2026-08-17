@@ -9,6 +9,7 @@ import { gTimer } from '../events/eventTimer.ts';
 import { useGameStore } from '@/store/gameStore';
 import { type PartyRoleName, PARTY_ROLES } from '@/party/partyRole';
 import type { GameContext } from '../gameContext.ts';
+import { gameEventSystem } from '@/events/gameEventSystem.ts';
 
 export interface CharacterPosition {
   x: number;
@@ -66,6 +67,8 @@ export class Character {
   private airVx = 0;
   private airVz = 0;
 
+  private cleanUpSkillCastListener = () => {};
+
   constructor(role: PartyRoleName, initialPosition: CharacterPosition, private gameContext: GameContext, private isPlayer: boolean = false) {
     this.group = new THREE.Group();
     this.bodyGroup = new THREE.Group();
@@ -83,6 +86,18 @@ export class Character {
     this.createMesh(PARTY_ROLES[role].color, initialPosition);
     this.createLabel();
     this.createHpBar();
+
+    if (isPlayer) {
+      this.cleanUpSkillCastListener = gameEventSystem.on('skillCast', () => {
+        if (!this.isDown) {
+          this.playSkillSwing();
+        }
+      });
+    }
+  }
+
+  destroy() {
+    this.cleanUpSkillCastListener();
   }
 
   private createMesh(color: number, position: CharacterPosition) {

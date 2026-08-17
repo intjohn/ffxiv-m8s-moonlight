@@ -1,6 +1,5 @@
 import type { PartyRoleName } from "@/party/partyRole";
 import type { AllAction, AttackAction } from "@/skills/actions";
-import type { BarButtonHandle } from "@/ui/components/actionBar/BarButton";
 
 export interface DamageResolveEvent {
   ole: string;
@@ -12,11 +11,6 @@ export interface DamageResolveEvent {
 
 export interface HotbarClickEvent {
   actionId: AttackAction;
-}
-
-export interface BarButtonMountEvent {
-  actionId: AllAction;
-  handle: BarButtonHandle | null;
 }
 
 export interface ActionPressedEvent {
@@ -41,7 +35,6 @@ export interface CounterAnimationScoreEvent {
 export interface GameEventMap {
   'damageResolve': DamageResolveEvent;
   'hotbarClick': HotbarClickEvent;
-  'barButtonMount': BarButtonMountEvent;
   'actionPressed': ActionPressedEvent;
   'skillCast': SkillCastEvent;
   'score': ScoreEvent;

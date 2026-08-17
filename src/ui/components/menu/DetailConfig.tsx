@@ -194,10 +194,9 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
                     isPolling={gamepadButtonListeningSlot === item.slot}
                   />
                 ) : (
-                  <div className={styles.toggleRow}>
+                  <div className={styles.toggleRow} key={item.slot}>
                     <label>{item.label}</label>
                     <SwitchButton
-                      key={item.slot}
                       options={item.options}
                       selectedValue={gamepadToggleBindMap[item.slot]}
                       slotName={item.slot}
