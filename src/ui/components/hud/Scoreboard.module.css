@@ -32,6 +32,23 @@
   text-align: center;
 }
 
+.excellentRow {
+  background-image: linear-gradient(
+    180deg,
+    var(--ff-text-secondary) 20%,
+    var(--ff-text) 50%,
+    var(--ff-text-secondary) 60%,
+    var(--ff-text) 90%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  font-size: 18px;
+  margin: 20px 0;
+  text-align: center;
+}
+
 .resultRow {
   display: flex;
   justify-content: space-between;

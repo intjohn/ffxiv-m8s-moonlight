@@ -9,7 +9,7 @@ const GameStatus = () => {
   const scoreRef = useRef<HTMLElement>(null);
 
   const skillCast = useScoreStore(state => state.skillsCast);
-  const comboCast = useScoreStore(state => state.comboCast);
+  const comboBreak = useScoreStore(state => state.comboBreak);
 
   const handleStatusMount = useCallback((statusNode: HTMLElement | null) => {
     if (statusNode) {
@@ -25,7 +25,7 @@ const GameStatus = () => {
     <div className={styles.gameStatus} ref={handleStatusMount}>
       <div className={styles.row}>分數：<span ref={scoreRef}>0</span></div>
       <div className={styles.row}>施放技能：<span>{skillCast}</span></div>
-      <div className={styles.row}>成功連擊：<span>{comboCast}</span></div>
+      <div className={styles.row}>連擊中斷：<span>{comboBreak}</span></div>
     </div>
   );
 };

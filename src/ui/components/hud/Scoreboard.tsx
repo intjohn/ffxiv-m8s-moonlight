@@ -30,9 +30,17 @@ function getPerfectRow() {
   return <div className={styles.perfectRow}>Perfect! You are awesome!</div>
 }
 
+function getExcellentRow() {
+  return <div className={styles.excellentRow}>Excellent! You are prepared!</div>
+}
+
+function getNoFaultRow(comboBreak: number) {
+  return comboBreak ? getExcellentRow() : getPerfectRow();
+}
+
 const Scoreboard = () => {
   const score = useScoreStore(state => state.score);
-  const comboCast = useScoreStore(state => state.comboCast);
+  const comboBreak = useScoreStore(state => state.comboBreak);
   const survived = useGameStore(state => !state.playerDown);
   const faults = useScoreStore(state => state.faults);
 
@@ -47,8 +55,8 @@ const Scoreboard = () => {
       <span className={styles.resultValue}>{score}</span>
     </div>
     <div className={styles.resultRow}>
-      <span className={styles.resultLabel}>連擊成功次數</span>
-      <span className={styles.resultValue}>{comboCast}</span>
+      <span className={styles.resultLabel}>連擊中斷次數</span>
+      <span className={styles.resultValue}>{comboBreak}</span>
     </div>
     <div className={styles.resultRow}>
       <span className={styles.resultLabel}>存活狀態</span>
@@ -56,7 +64,7 @@ const Scoreboard = () => {
     </div>
     <div className={styles.resultFaults}>
       <div className={styles.resultFaultsTitle}>表現點評</div>
-      {faults.length > 0 ? faults.map(fault => getFaultRow(fault)) : getPerfectRow()}
+      {faults.length > 0 ? faults.map(fault => getFaultRow(fault)) : getNoFaultRow(comboBreak)}
     </div>
     <div className={styles.restartButtonRow}>
       <Button onClick={restartGame}>重新開始</Button>

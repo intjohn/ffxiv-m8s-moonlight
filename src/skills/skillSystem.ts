@@ -241,36 +241,6 @@ export class SkillSystem {
   }
 
   updateRender(now: number) {
-    // let gcdProgress = null;
-    // let a1Progress = null;
-    // let a2Progress = null;
-    // if (this.gcdEndsAt) {
-    //   if (this.gcdEndsAt <= now) {
-    //     this.gcdEndsAt = 0;
-    //     gcdProgress = 0;
-    //   } else {
-    //     gcdProgress = Math.max(0, this.gcdEndsAt - now) / GCD_SEC;
-    //   }
-    // }
-    // if (this.abilityCdEndsAt[1]) {
-    //   if (this.abilityCdEndsAt[1] <= now) {
-    //     this.abilityCdEndsAt[1] = 0;
-    //     a1Progress = 0;
-    //   } else {
-    //     a1Progress = Math.max(0, this.abilityCdEndsAt[1] - now) / ABILITY_CD_SEC;
-    //   }
-    // }
-    // if (this.abilityCdEndsAt[2]) {
-    //   if (this.abilityCdEndsAt[2] <= now) {
-    //     this.abilityCdEndsAt[2] = 0;
-    //     a2Progress = 0;
-    //   } else {
-    //     a2Progress = Math.max(0, this.abilityCdEndsAt[2] - now) / ABILITY_CD_SEC;
-    //   }
-    // }
-    // if (gcdProgress !== null || a1Progress !== null || a2Progress !== null) {
-    //   gameEventSystem.emit('setBarButtonCd', gcdProgress, a1Progress, a2Progress);
-    // }
     for (const actionId in this.actionCdStates) {
       const state = this.actionCdStates[actionId as AttackAction];
       if (state.endsAt) {
@@ -341,24 +311,28 @@ export class SkillSystem {
     const actionMetadata = ACTION_METADATA[actionId];
 
     if (actionMetadata.type === 'skill') {
-      if (useSkillStore.getState().nextCombo.includes(actionId)) {
+      const nextCombo = useSkillStore.getState().nextCombo;
+      if (nextCombo.includes(actionId)) {
         bonus = COMBO_BONUS[skill];
         points += bonus;
         useSkillStore.getState().setPrevCombo(actionId);
         useSkillStore.getState().setNextCombo(actionMetadata.nextCombo);
         useSkillStore.getState().setAbilitiesReady(actionMetadata.makeReady);
         useSkillStore.getState().setAbilitiesHighlighted(actionMetadata.makeHighlighted);
-        useScoreStore.getState().setComboCast(prev => prev + 1);
       } else if (actionMetadata.prevCombo.length === 0) {
         useSkillStore.getState().setPrevCombo(actionId);
         useSkillStore.getState().setNextCombo(actionMetadata.nextCombo);
         useSkillStore.getState().setAbilitiesReady(actionMetadata.makeReady);
         useSkillStore.getState().setAbilitiesHighlighted(actionMetadata.makeHighlighted);
+        if (nextCombo.length) {
+          useScoreStore.getState().setComboBreak(prev => prev + 1);
+        }
       } else {
         useSkillStore.getState().setPrevCombo(null);
         useSkillStore.getState().setNextCombo([]);
         useSkillStore.getState().setAbilitiesReady([]);
         useSkillStore.getState().setAbilitiesHighlighted([]);
+        useScoreStore.getState().setComboBreak(prev => prev + 1);
       }
 
       useSkillStore.getState().setPrevAbility(null);
