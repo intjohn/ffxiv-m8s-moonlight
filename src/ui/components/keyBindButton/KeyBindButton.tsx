@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import styles from './KeyBindButton.module.css';
+import { useControlStore } from '@/store/controlStore';
 
 export type KeyBindButtonProps<T extends string> = {
   label: string;
@@ -24,11 +25,14 @@ const KeyBindButton = <T extends string>({
     }
   }, [isReadOnly, bindSlot, startPollingKey]);
 
+  const gamepadTriggerState = useControlStore(state => state.gamepadTriggerState);
+  const pollingText = gamepadTriggerState ? `${gamepadTriggerState}....` : '按壓按鍵....';
+
   return (
     <div className={styles.keyBindButtonWrapper}>
       <label className={styles.keyBindButtonLabel}>{label}</label>
       <button type="button" className={styles.keyBindButton} onClick={handleButtonClick} disabled={isReadOnly}>
-        {isPolling ? '按壓按鍵...' : bindDisplay}
+        {isPolling ? pollingText : bindDisplay}
       </button>
     </div>
   );

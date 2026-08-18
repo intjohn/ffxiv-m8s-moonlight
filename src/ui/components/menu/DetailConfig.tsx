@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import styles from './DetailConfig.module.css';
 import { InputDevice } from '@/controls/inputDevice';
 import { type MovementMode } from '@/controls/movementMode';
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, useCallback } from 'react';
 import type {
   KeyboardBindSlot,
   GamepadButtonBindSlot,
@@ -12,7 +12,7 @@ import type {
 import SwitchButton from '../switchButton/SwitchButton';
 import KeyBindButton from '../keyBindButton/KeyBindButton';
 import { useKeyBindConfig } from '@/ui/hooks/useKeyBindConfig';
-import { useGameStore } from '@/store/gameStore';
+import { GamepadTriggerMode, useGameStore } from '@/store/gameStore';
 
 interface KeyBindUiItem<T> {
   slot: T;
@@ -118,6 +118,9 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
   const gameMode = useGameStore(state => state.gameMode);
   const showAbilities = gameMode === 'advanced';
 
+  const gamepadTriggerMode = useGameStore(state => state.gamepadTriggerMode);
+  const setGamepadTriggerMode = useGameStore(state => state.setGamepadTriggerMode);
+
   const {
     startKeyboardListening,
     startGamepadButtonListening,
@@ -132,6 +135,17 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
 
   const keyboardBindUiSchema = useMemo(() => getKeyboardBindUiSchema(movementMode, showAbilities), [movementMode, showAbilities]);
   const gamepadBindUiSchema = useMemo(() => getGamepadBindUiSchema(showAbilities), [showAbilities]);
+
+  const handleTriggerModeChange = useCallback((value: GamepadTriggerMode) => {
+    setGamepadTriggerMode(value);
+    stopListening();
+  }, [setGamepadTriggerMode, stopListening]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      stopListening();
+    }
+  }, [isOpen])
 
   useEffect(() => {
     return () => stopListening();
@@ -181,6 +195,15 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
         ) : (
           <div id="gamepadSettings">
             <div className={styles.keyBindHeader}><label>手把綁定</label></div>
+              <h4 className={styles.keyBindSectionTitle}>板機模式</h4>
+              <div className={styles.toggleRow}>
+                <SwitchButton
+                  options={[{ label: '按住', value: 'hold' }, { label: '單次點擊', value: 'oneClick' }, { label: '混合', value: 'both' }]}
+                  selectedValue={gamepadTriggerMode}
+                  onChange={handleTriggerModeChange}
+                  className={styles.narrowButton}
+                />
+              </div>
               <h4 className={styles.keyBindSectionTitle}>{gamepadBindUiSchema.movementControl.sectionTitle}</h4>
               {gamepadBindUiSchema.movementControl.items.map((item) => (
                 item.type === 'keyBindButton' ? (

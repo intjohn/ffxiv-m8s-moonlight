@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import { isMacOS } from '../utils/utils';
+import { gamepadTriggerStateSchema } from '../store/controlStore';
 
 /* Bind slots */
 
 const keyboardBindSlotSchema = z.enum(['up', 'down', 'left', 'right', 'upLeft', 'upRight', 'jump', 'skill1', 'skill2', 'skill3', 'skill4', 'ability1', 'ability2']);
-const gamepadButtonBindSlotSchema = z.enum(['jump', 'skill1', 'skill2', 'skill3', 'skill4', 'ability1', 'ability2', 'zoomTrigger']);
+const gamepadButtonBindSlotSchema = z.enum(['jump', 'skill1', 'skill2', 'skill3', 'skill4', 'ability1', 'ability2']);
 const gamepadToggleBindSlotSchema = z.enum(['southPawSticks']);
 
 export type KeyboardBindSlot = z.infer<typeof keyboardBindSlotSchema>;
@@ -93,13 +94,9 @@ export const keyboardBindCodeSchema = z.object({
 
 export type KeyboardBindCode = z.infer<typeof keyboardBindCodeSchema>;
 
-export const gamepadButtonBindCodeSchema = z.enum(['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'DUp', 'DDown', 'DLeft', 'DRight']);
+/* Gamepad button bind codes */
 
-const gamepadToggleBindCodeSchema = z.boolean();
-
-export type GamepadButtonBindCode = z.infer<typeof gamepadButtonBindCodeSchema>;
-
-export const GAMEPAD_BIND_CODE_BUTTON_ID_MAP = {
+export const GAMEPAD_BUTTON_ID_MAP = {
   A: 0,
   B: 1,
   X: 2,
@@ -112,27 +109,35 @@ export const GAMEPAD_BIND_CODE_BUTTON_ID_MAP = {
   DDown: 13,
   DLeft: 14,
   DRight: 15,
-} as const satisfies Record<GamepadButtonBindCode, number>;
+} as const;
 
-export const GAMEPAD_BUTTON_ID_BIND_CODE_MAP = Object.entries(GAMEPAD_BIND_CODE_BUTTON_ID_MAP).reduce<GamepadButtonBindCode[]>((acc, [code, id]) => {
-  acc[id] = code as GamepadButtonBindCode;
-  return acc;
-}, []);
+export type GamepadButton = keyof typeof GAMEPAD_BUTTON_ID_MAP;
 
-const GAMEPAD_BUTTON_BIND_CODE_LABEL_MAP = {
+const gamepadButtonBindCodeKeys = [
+  'A', 'B', 'X', 'Y', 'DUp', 'DDown', 'DLeft', 'DRight'
+] as const satisfies readonly GamepadButton[];
+export const gamepadButtonBindCodeKeySchema = z.enum(gamepadButtonBindCodeKeys);
+
+export const gamepadButtonBindCodeSchema = z.object({
+  key: gamepadButtonBindCodeKeySchema,
+  trigger: gamepadTriggerStateSchema.or(z.literal('')),
+});
+
+const gamepadToggleBindCodeSchema = z.boolean();
+
+export type GamepadButtonBindCode = z.infer<typeof gamepadButtonBindCodeSchema>;
+export type GamepadButtonBindCodeKey = z.infer<typeof gamepadButtonBindCodeKeySchema>;
+
+const GAMEPAD_BUTTON_BIND_CODE_KEY_LABEL_MAP = {
   A: 'A',
   B: 'B',
   X: 'X',
   Y: 'Y',
-  LB: 'LB',
-  RB: 'RB',
-  LT: 'LT',
-  RT: 'RT',
   DUp: 'D↑',
   DDown: 'D↓',
   DLeft: 'D←',
   DRight: 'D→',
-} as const satisfies Record<GamepadButtonBindCode, string>;
+} as const satisfies Record<GamepadButtonBindCodeKey, string>;
 
 export type GamepadToggleBindCode = z.infer<typeof gamepadToggleBindCodeSchema>;
 
@@ -159,14 +164,13 @@ const DEFAULT_KEYBOARD_BIND = {
 } as const satisfies z.infer<typeof keyboardBindPrototypeSchema>;
 
 const DEFAULT_GAMEPAD_BUTTON_BIND = {
-  skill1: 'X',
-  skill2: 'Y',
-  skill3: 'B',
-  skill4: 'DUp',
-  ability1: 'DDown',
-  ability2: 'DLeft',
-  jump: 'A',
-  zoomTrigger: 'RB',
+  skill1: { key: 'X', trigger: '' },
+  skill2: { key: 'Y', trigger: '' },
+  skill3: { key: 'B', trigger: '' },
+  skill4: { key: 'DUp', trigger: '' },
+  ability1: { key: 'DDown', trigger: '' },
+  ability2: { key: 'DLeft', trigger: '' },
+  jump: { key: 'A', trigger: '' },
 } as const satisfies z.infer<typeof gamepadButtonBindPrototypeSchema>;
 
 const DEFAULT_GAMEPAD_TOGGLE_BIND = {
@@ -287,19 +291,23 @@ export class GamepadButtonBindWrapper extends BaseBindWrapper<GamepadButtonBindS
     return DEFAULT_GAMEPAD_BUTTON_BIND;
   }
   protected isEqualBindCode(a: GamepadButtonBindCode, b: GamepadButtonBindCode): boolean {
-    return a === b;
+    return a.key === b.key && a.trigger === b.trigger;
   }
   protected isValidBindCode(code: GamepadButtonBindCode): boolean {
     return gamepadButtonBindCodeSchema.safeParse(code).success;
   }
   protected setBindCode(slot: GamepadButtonBindSlot, code: GamepadButtonBindCode): void {
-    this.bind[slot] = code;
+    this.bind[slot].key = code.key;
+    this.bind[slot].trigger = code.trigger;
   }
   protected getBindCodeLabel(code: GamepadButtonBindCode): string {
-    return GAMEPAD_BUTTON_BIND_CODE_LABEL_MAP[code];
+    const { key, trigger } = code;
+    const base = GAMEPAD_BUTTON_BIND_CODE_KEY_LABEL_MAP[key];
+    const prefix = trigger ? `${trigger}-` : '';
+    return `${prefix}${base}`;
   }
   protected getBindCodeCopy(code: GamepadButtonBindCode): GamepadButtonBindCode {
-    return code;
+    return { key: code.key, trigger: code.trigger };
   }
 }
 

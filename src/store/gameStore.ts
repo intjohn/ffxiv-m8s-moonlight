@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { subscribeWithSelector } from 'zustand/middleware';
 import { z } from 'zod';
 import { type PartyRoleName, partyRoleCatchSchema } from '@/party/partyRole';
 import { type InputDevice, loadInputDevice, saveInputDevice } from '@/controls/inputDevice';
@@ -6,13 +7,30 @@ import { type MovementMode, loadMovementMode, saveMovementMode } from '@/control
 
 const GAME_MODE_STORAGE_KEY = 'gameMode';
 const PLAYER_ROLE_STORAGE_KEY = 'playerRole';
+const GAMEPAD_TRIGGER_MODE_STORAGE_KEY = 'gamepadTriggerMode';
+
+// Type of gamepad trigger mode
+const gamepadTriggerModeSchema = z.enum(['oneClick', 'hold', 'both']);
+export type GamepadTriggerMode = z.infer<typeof gamepadTriggerModeSchema>;
+
+const DEFAULT_GAMEPAD_TRIGGER_MODE: GamepadTriggerMode = 'oneClick';
+
+function loadGamepadTriggerMode(): GamepadTriggerMode {
+  return gamepadTriggerModeSchema.catch(DEFAULT_GAMEPAD_TRIGGER_MODE).parse(localStorage.getItem(GAMEPAD_TRIGGER_MODE_STORAGE_KEY));
+}
+
+function saveGamepadTriggerMode(gamepadTriggerMode: GamepadTriggerMode) {
+  localStorage.setItem(GAMEPAD_TRIGGER_MODE_STORAGE_KEY, gamepadTriggerMode);
+}
 
 // Type of game mode
 const gameModeSchema = z.enum(['normal', 'advanced']);
 export type GameMode = z.infer<typeof gameModeSchema>;
 
+const DEFAULT_GAME_MODE: GameMode = 'normal';
+
 function loadGameMode(): GameMode {
-  return gameModeSchema.parse(localStorage.getItem(GAME_MODE_STORAGE_KEY));
+  return gameModeSchema.catch(DEFAULT_GAME_MODE).parse(localStorage.getItem(GAME_MODE_STORAGE_KEY));
 }
 
 function saveGameMode(gameMode: GameMode) {
@@ -22,8 +40,11 @@ function saveGameMode(gameMode: GameMode) {
 // Type of game state
 export type GameState = 'menu' | 'playing' | 'paused' | 'gameover';
 
+// Party role
+const DEFAULT_PLAYER_ROLE: PartyRoleName = 'MT';
+
 function loadPlayerRole(): PartyRoleName {
-  return partyRoleCatchSchema.parse(localStorage.getItem(PLAYER_ROLE_STORAGE_KEY));
+  return partyRoleCatchSchema.catch(DEFAULT_PLAYER_ROLE).parse(localStorage.getItem(PLAYER_ROLE_STORAGE_KEY));
 }
 
 function savePlayerRole(role: PartyRoleName) {
@@ -34,6 +55,7 @@ type GameStoreState = {
   gameMode: GameMode;
   inputDevice: InputDevice;
   movementMode: MovementMode;
+  gamepadTriggerMode: GamepadTriggerMode;
   gameState: GameState;
   countdown: number;
   playerDown: boolean;
@@ -44,6 +66,7 @@ type GameStoreActions = {
   setGameMode: (gameMode: GameMode) => void;
   setInputDevice: (inputDevice: InputDevice) => void;
   setMovementMode: (movementMode: MovementMode) => void;
+  setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => void;
   setGameState: (gameState: GameState) => void;
   setCountdown: (countdown: number) => void;
   setPlayerDown: (down: boolean) => void;
@@ -52,10 +75,11 @@ type GameStoreActions = {
 
 type GameStore = GameStoreState & GameStoreActions;
 
-export const useGameStore = create<GameStore>((set) => ({
+export const useGameStore = create(subscribeWithSelector<GameStore>((set) => ({
   gameMode: loadGameMode(),
   inputDevice: loadInputDevice(),
   movementMode: loadMovementMode(),
+  gamepadTriggerMode: loadGamepadTriggerMode(),
   gameState: 'menu',
   countdown: 0,
   playerDown: false,
@@ -72,6 +96,10 @@ export const useGameStore = create<GameStore>((set) => ({
     saveMovementMode(movementMode);
     set({ movementMode });
   },
+  setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => {
+    saveGamepadTriggerMode(gamepadTriggerMode);
+    set({ gamepadTriggerMode });
+  },
   setGameState: (gameState: GameState) => set({ gameState }),
   setCountdown: (countdown: number) => set({ countdown }),
   setPlayerDown: (down: boolean) => set({ playerDown: down }),
@@ -79,4 +107,4 @@ export const useGameStore = create<GameStore>((set) => ({
     savePlayerRole(role);
     set({ playerRole: role });
   },
-}));
+})));

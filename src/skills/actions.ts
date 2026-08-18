@@ -1,7 +1,7 @@
 import type { KeyboardBindSlot, GamepadButtonBindSlot } from "@/controls/binding";
 
 export type AttackAction = 'skill1' | 'skill2' | 'skill3' | 'skill4' | 'ability1' | 'ability2';
-export type AllAction = AttackAction | 'jump' | 'zoomTrigger';
+export type AllAction = AttackAction | 'jump';
 
 export const KEYBOARD_BIND_SLOT_TO_ACTION = {
   skill1: 'skill1',
@@ -27,7 +27,6 @@ export const GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION = {
   ability1: 'ability1',
   ability2: 'ability2',
   jump: 'jump',
-  zoomTrigger: 'zoomTrigger',
 } as const satisfies Partial<Record<GamepadButtonBindSlot, AllAction>>;
 
 type SkillMetadata = {

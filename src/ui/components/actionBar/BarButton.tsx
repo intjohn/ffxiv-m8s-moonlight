@@ -6,6 +6,7 @@ import { type AttackAction, type AllAction, isAttackAction } from '@/skills/acti
 import { getSkillSystem } from '@/skills/skillSystem';
 import { type ActionPressedEvent } from '@/events/gameEvents';
 import { gameEventSystem } from '@/events/gameEventSystem';
+import { useControlStore } from '@/store/controlStore';
 
 const COMBO_DASH_OUTLINE_COLOR = '#ed632c';
 const COMBO_DASH_FILL_COLOR = '#edcd2c';
@@ -69,6 +70,13 @@ const BarButton = ({
   const cleanUpCdRadarHandler = useRef<() => void>(() => {});
   const cleanUpActionPressedListener = useRef<() => void>(() => {});
 
+  const gamepadTriggerState = useControlStore(state => state.gamepadTriggerState);
+  const indicatorLeftClass = clsx(
+    styles.gamepadTriggerIndicator,
+    gamepadTriggerState === 'LT' && styles.ltIndicator,
+    gamepadTriggerState === 'RT' && styles.rtIndicator,
+  );
+
   const highlighted = 
     (actionId.startsWith('ability') && useSkillStore(state => state.abilitiesHighlighted.includes(actionId as AttackAction))) ||
     (actionId.startsWith('skill') && useSkillStore(state => state.nextCombo.includes(actionId as AttackAction)));
@@ -114,6 +122,7 @@ const BarButton = ({
       <div className={styles.gcdOverlay} ref={gcdOverlayRef}></div>
       <div className={styles.flashOverlay} ref={flashOverlayRef}></div>
       <ComboOverlay ref={comboOverlayRef} highlighted={highlighted} />
+      <div className={indicatorLeftClass}></div>
     </button>
   );
 };

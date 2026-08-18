@@ -88,7 +88,7 @@
 .actionButton.pressed .flashOverlay {
   opacity: 1;
 }
-.actionButton:disabled {
+.actionButton:disabled .buttonFace {
   cursor: not-allowed;
   filter: brightness(0.55) saturate(0.7);
 }
@@ -151,4 +151,19 @@
   to {
     stroke-dashoffset: 24;
   }
+}
+
+.gamepadTriggerIndicator {
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  pointer-events: none;
+  background: transparent;
+  border-radius: 13px;
+}
+.gamepadTriggerIndicator.ltIndicator {
+  background: linear-gradient(to right, var(--ff-button-indicator-left-glow) 50%, transparent 100%);
+}
+.gamepadTriggerIndicator.rtIndicator {
+  background: linear-gradient(to left, var(--ff-button-indicator-right-glow) 50%, transparent 100%);
 }

@@ -18,14 +18,12 @@ import {
   PC_BACKOFF_SPEED,
   PC_MOVE_SPEED,
   PC_ROTATE_SPEED,
-  ORB_START_Y,
 } from './constants.ts';
 import { ALL_ROLES, type PartyRoleName } from '@/party/partyRole';
 import { Arena } from './scene/arena.ts';
 import { Environment } from './scene/environment.ts';
 import { FloatingCombatTextManager } from './combat/floatingCombatText.ts';
 import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
-import { getBossHitImpactPoint } from './mechanics/bossCloneMesh.ts';
 import { playSfx } from './audio/audioManager.ts';
 import { applyDeadZone } from './mechanics/damage.ts';
 import {
@@ -34,16 +32,13 @@ import {
 } from './mechanics/faults.ts';
 import { COUNTDOWN_DURATION } from './mechanics/timing.ts';
 import { NpcStrategyAI } from './ai/npcStrategy.ts';
-import { getSkillSystem, SkillSystem, type AbilityId, type SkillId } from './skills/skillSystem.ts';
-import { AttackAction } from './skills/actions.ts';
+import { getSkillSystem, SkillSystem } from './skills/skillSystem.ts';
 import { InputManager, Movement } from './controls/inputManager.ts';
 import { eventTimer, gTimer } from './events/eventTimer.ts';
 import { cameraContext } from './camera/cameraContext.ts';
 import type { GameContext } from './gameContext.ts';
-import { ThunderBolt } from './skills/thunerBolt.ts';
 import { useGameStore } from './store/gameStore.ts';
 import { ProjectileSystem } from './combat/projectileSystem.ts';
-import { CounterAnimation } from './ui/counterAnimation.ts';
 import { useScoreStore } from './store/scoreStore.ts';
 
 const DEFAULT_ROLE_POSITIONS: Record<PartyRoleName, { x: number; z: number; rotation: number }> = {
@@ -70,7 +65,6 @@ export class Game {
   private mechanic!: BeckonMoonlightMechanic;
   private npcAI!: NpcStrategyAI;
   private skills!: SkillSystem;
-  // private skillBar!: SkillBar;
   private gameContext: GameContext;
 
   private cameraAngle = {
@@ -87,23 +81,8 @@ export class Game {
   private playerRole: PartyRoleName = 'MT';
   private lastAnimationTime = 0;
 
-  private actionIdMap: Record<AttackAction, number> = {
-    skill1: 1,
-    skill2: 2,
-    skill3: 3,
-    skill4: 4,
-    ability1: 1,
-    ability2: 2,
-  };
-
-  private playerFaults: string[] = [];
   private faultsClosed = false;
-  private pendingScorePoints = 0;
-  private isPendingScoreBonus = false;
   private eventTimer = eventTimer;
-  private thunderBolt!: ThunderBolt;
-
-  private scoreSystem: CounterAnimation;
 
   private cleanUpCountdownListener = () => {};
 
@@ -128,7 +107,6 @@ export class Game {
     this.initThree();
     this.startGame();
     gTimer.connect(document);
-    this.scoreSystem = new CounterAnimation();
     this.animate(gTimer.getElapsed());
   }
 
@@ -182,50 +160,11 @@ export class Game {
     });
   }
 
-  // private playActionFeedback() {
-  //   this.player.playSkillSwing();
-  //   const points = this.pendingScorePoints;
-  //   this.pendingScorePoints = 0;
-  //   const boss = this.arena.getCenterBoss();
-  //   const isBonus = this.isPendingScoreBonus;
-  //   this.isPendingScoreBonus = false;
-
-  //   const playerPos = this.player.getPosition();
-  //   const startPos = new THREE.Vector3(playerPos.x, playerPos.y + ORB_START_Y, playerPos.z);
-  //   const endPos = getBossHitImpactPoint(boss, startPos);
-
-  //   this.thunderBolt.shootbolt(startPos, endPos, () => {
-  //     if (points > 0) {
-  //       this.arena.vibrateBoss();
-  //       this.gameContext.floatingCombatTextManager?.playFloatingCombatText(boss, points, isBonus ? 'bonus' : 'score');
-  //     }
-  //   });
-  // }
-
-  // private tryExecuteSkill(skill: SkillId) {
-  //   if (!this.isPlaying || this.player.getIsDown()) return;
-  //   if (this.skills.executeSkill(skill)) {
-  //     // this.skillBar.flash(skill);
-  //     this.playActionFeedback();
-  //   }
-  // }
-
-  // private tryExecuteAbility(ability: AbilityId) {
-  //   if (!this.isPlaying || this.player.getIsDown()) return;
-  //   if (this.skills.executeAbility(ability)) {
-  //     // this.skillBar.flashAbility(ability);
-  //     this.playActionFeedback();
-  //   }
-  // }
-
   private startGame() {
     eventTimer.reset();
     this.playerRole = useGameStore.getState().playerRole;
-    this.playerFaults = [];
     this.faultsClosed = false;
     this.skills.setAdvancedMode(useGameStore.getState().gameMode === 'advanced');
-    // this.skillBar.setSkillBarVisible(true);
-    // this.skillBar.setAdvancedVisible(advancedMode);
 
     this.inputManager = new InputManager({
       canvas: this.renderer.domElement,
@@ -442,14 +381,6 @@ export class Game {
     if (this.player.getIsDown()) this.faultsClosed = true;
 
     useGameStore.getState().setGameState('gameover');
-
-    // const stats = this.skills.getStats();
-    // showResults(
-    //   stats,
-    //   this.player.getHp(),
-    //   !this.player.getIsDown(),
-    //   this.playerFaults
-    // );
   }
 
   private animate(ts: DOMHighResTimeStamp) {
@@ -472,17 +403,6 @@ export class Game {
       this.skills.update(now, dt, movement);
       this.skills.updateRender(now);
 
-      // const queued = this.skills.tick();
-      // if (queued !== null) {
-      //   if (queued.kind === 'skill') {
-      //     this.skillBar.flash(queued.id);
-      //   } else {
-      //     this.skillBar.flashAbility(queued.id);
-      //   }
-      //   this.playActionFeedback();
-      // }
-      // this.skillBar.update();
-
       this.updatePlayer(ts, dt, movement);
       this.npcAI?.update();
       for (const char of this.allCharacters) {
@@ -492,6 +412,8 @@ export class Game {
       this.gameContext.projectileSystem?.updateRender(now, dt);
       applyDeadZone(this.npcs);
       this.updateCamera(movement);
+    } else {
+      this.inputManager.update(ts, dt);
     }
 
     this.gameContext.floatingCombatTextManager?.update();

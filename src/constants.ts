@@ -18,7 +18,10 @@ export const CAMERA_TILT_UNIT = 0.5;
 export const CAMERA_ROTATION_SCALE = 0.003;
 
 // Gamepad
+// Speed factor of movement stick
 export const GAMEPAD_LS_SPEED = 0.1;
+// Threshold in seconds, to distinguish between hold and click on trigger buttons
+export const GAMEPAD_TRIGGER_HOLD_THRESHOLD = 0.3;
 
 // Field
 export const FIELD_RADIUS = 14;
