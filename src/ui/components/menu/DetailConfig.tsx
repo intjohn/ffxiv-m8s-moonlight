@@ -13,6 +13,8 @@ import SwitchButton from '../switchButton/SwitchButton';
 import KeyBindButton from '../keyBindButton/KeyBindButton';
 import { useKeyBindConfig } from '@/ui/hooks/useKeyBindConfig';
 import { GamepadTriggerMode, useGameStore } from '@/store/gameStore';
+import { CAMERA_TILT_MIN, CAMERA_TILT_MAX } from '@/constants';
+import Slider from '../slider/Slider';
 
 interface KeyBindUiItem<T> {
   slot: T;
@@ -93,7 +95,7 @@ const getGamepadBindUiSchema = (showAbilities: boolean): GamepadBindUiSchema => 
       ],
     },
     combatSkills: {
-      sectionTitle: '搖桿綁定',
+      sectionTitle: '戰鬥技能',
       items: ([
         { slot: 'skill1', label: '技能1', type: 'keyBindButton'},
         { slot: 'skill2', label: '技能2', type: 'keyBindButton'},
@@ -117,6 +119,8 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
   const setMovementMode = useGameStore(state => state.setMovementMode);
   const gameMode = useGameStore(state => state.gameMode);
   const showAbilities = gameMode === 'advanced';
+  const cameraTilt = useGameStore(state => state.cameraTilt);
+  const setCameraTilt = useGameStore(state => state.setCameraTilt);
 
   const gamepadTriggerMode = useGameStore(state => state.gamepadTriggerMode);
   const setGamepadTriggerMode = useGameStore(state => state.setGamepadTriggerMode);
@@ -155,94 +159,101 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
     <div className={clsx(styles.detailConfig, isOpen && styles.isOpen)}>
       <CloseButton onClick={onClose} className={styles.closeButton} />
       <h2 className={styles.title}>{inputDevice === 'keyboard' ? '鍵鼠' : '手把'}詳細設定</h2>
-      <div className={styles.movementModeRow}>
+      <div className={styles.twoColumn}>
         <label>移動模式</label>
         <SwitchButton
           options={[{ label: '標準 (角色基準)', value: 'standard' }, { label: '傳統 (相機基準)', value: 'legacy' }]}
           selectedValue={movementMode}
           onChange={setMovementMode}
-          className={styles.narrowButton}
+          narrow
         />
       </div>
       <div className={styles.keyBindSection}>
         {inputDevice === 'keyboard' ? (
           <div id="keyboardSettings">
-            <div className={styles.keyBindHeader}><label>按鍵綁定</label></div>
-              <h4 className={styles.keyBindSectionTitle}>{keyboardBindUiSchema.movementControl.sectionTitle}</h4>
-              {keyboardBindUiSchema.movementControl.items.map((item) => (
-                <KeyBindButton
-                  key={item.slot}
-                  label={item.label}
-                  bindSlot={item.slot}
-                  isReadOnly={item.isReadOnly}
-                  bindDisplay={(item.slot && keyboardBindLabelMap[item.slot]) || ''}
-                  startPollingKey={startKeyboardListening}
-                  isPolling={keyboardListeningSlot === item.slot}
-                />
-              ))}
-              <h4 className={styles.keyBindSectionTitle}>{keyboardBindUiSchema.combatSkills.sectionTitle}</h4>
-              {keyboardBindUiSchema.combatSkills.items.map((item) => (
-                <KeyBindButton
-                  key={item.slot}
-                  label={item.label}
-                  bindSlot={item.slot}
-                  bindDisplay={keyboardBindLabelMap[item.slot]}
-                  startPollingKey={startKeyboardListening}
-                  isPolling={keyboardListeningSlot === item.slot}
-                />
-              ))}
+            <h4 className={styles.keyBindSectionTitle}>{keyboardBindUiSchema.movementControl.sectionTitle}</h4>
+            {keyboardBindUiSchema.movementControl.items.map((item) => (
+              <KeyBindButton
+                key={item.slot}
+                label={item.label}
+                bindSlot={item.slot}
+                isReadOnly={item.isReadOnly}
+                bindDisplay={(item.slot && keyboardBindLabelMap[item.slot]) || ''}
+                startPollingKey={startKeyboardListening}
+                isPolling={keyboardListeningSlot === item.slot}
+              />
+            ))}
+            <h4 className={styles.keyBindSectionTitle}>{keyboardBindUiSchema.combatSkills.sectionTitle}</h4>
+            {keyboardBindUiSchema.combatSkills.items.map((item) => (
+              <KeyBindButton
+                key={item.slot}
+                label={item.label}
+                bindSlot={item.slot}
+                bindDisplay={keyboardBindLabelMap[item.slot]}
+                startPollingKey={startKeyboardListening}
+                isPolling={keyboardListeningSlot === item.slot}
+              />
+            ))}
           </div>
         ) : (
           <div id="gamepadSettings">
-            <div className={styles.keyBindHeader}><label>手把綁定</label></div>
-              <h4 className={styles.keyBindSectionTitle}>板機模式</h4>
-              <div className={styles.toggleRow}>
-                <SwitchButton
-                  options={[{ label: '按住', value: 'hold' }, { label: '單次點擊', value: 'oneClick' }, { label: '混合', value: 'both' }]}
-                  selectedValue={gamepadTriggerMode}
-                  onChange={handleTriggerModeChange}
-                  className={styles.narrowButton}
-                />
-              </div>
-              <h4 className={styles.keyBindSectionTitle}>{gamepadBindUiSchema.movementControl.sectionTitle}</h4>
-              {gamepadBindUiSchema.movementControl.items.map((item) => (
-                item.type === 'keyBindButton' ? (
-                  <KeyBindButton
-                    key={item.slot}
-                    label={item.label}
-                    bindSlot={item.slot as GamepadButtonBindSlot}
-                    isReadOnly={item.isReadOnly}
-                    bindDisplay={gamepadButtonBindLabelMap[item.slot as GamepadButtonBindSlot]}
-                    startPollingKey={startGamepadButtonListening}
-                    isPolling={gamepadButtonListeningSlot === item.slot}
-                  />
-                ) : (
-                  <div className={styles.toggleRow} key={item.slot}>
-                    <label>{item.label}</label>
-                    <SwitchButton
-                      options={item.options}
-                      selectedValue={gamepadToggleBindMap[item.slot]}
-                      slotName={item.slot}
-                      onChange={switchGamepadToggle}
-                      className={styles.narrowButton}
-                    />
-                  </div>
-                )
-              ))}
-              <h4 className={styles.keyBindSectionTitle}>{gamepadBindUiSchema.combatSkills.sectionTitle}</h4>
-              {gamepadBindUiSchema.combatSkills.items.map((item) => (
+            <div className={styles.twoColumn}>
+              <label>板機模式</label>
+              <SwitchButton
+                options={[{ label: '按住', value: 'hold' }, { label: '單次點擊', value: 'oneClick' }, { label: '混合', value: 'both' }]}
+                selectedValue={gamepadTriggerMode}
+                onChange={handleTriggerModeChange}
+                narrow
+              />
+            </div>
+            <h4 className={styles.keyBindSectionTitle}>{gamepadBindUiSchema.movementControl.sectionTitle}</h4>
+            {gamepadBindUiSchema.movementControl.items.map((item) => (
+              item.type === 'keyBindButton' ? (
                 <KeyBindButton
                   key={item.slot}
                   label={item.label}
-                  bindSlot={item.slot}
+                  bindSlot={item.slot as GamepadButtonBindSlot}
                   isReadOnly={item.isReadOnly}
-                  bindDisplay={gamepadButtonBindLabelMap[item.slot]}
+                  bindDisplay={gamepadButtonBindLabelMap[item.slot as GamepadButtonBindSlot]}
                   startPollingKey={startGamepadButtonListening}
                   isPolling={gamepadButtonListeningSlot === item.slot}
                 />
-              ))}
+              ) : (
+                <div className={styles.twoColumn} key={item.slot}>
+                  <label>{item.label}</label>
+                  <SwitchButton
+                    options={item.options}
+                    selectedValue={gamepadToggleBindMap[item.slot]}
+                    slotName={item.slot}
+                    onChange={switchGamepadToggle}
+                    narrow
+                  />
+                </div>
+              )
+            ))}
+            <h4 className={styles.keyBindSectionTitle}>{gamepadBindUiSchema.combatSkills.sectionTitle}</h4>
+            {gamepadBindUiSchema.combatSkills.items.map((item) => (
+              <KeyBindButton
+                key={item.slot}
+                label={item.label}
+                bindSlot={item.slot}
+                isReadOnly={item.isReadOnly}
+                bindDisplay={gamepadButtonBindLabelMap[item.slot]}
+                startPollingKey={startGamepadButtonListening}
+                isPolling={gamepadButtonListeningSlot === item.slot}
+              />
+            ))}
           </div>
         )}
+      </div>
+      <div className={styles.cameraTiltRow}>
+        <Slider
+          label="相機高度"
+          min={CAMERA_TILT_MIN}
+          max={CAMERA_TILT_MAX}
+          value={cameraTilt}
+          onChange={setCameraTilt}
+        />
       </div>
     </div>
   );

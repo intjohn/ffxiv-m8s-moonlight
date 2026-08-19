@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { type PartyRoleName, partyRoleCatchSchema } from '@/party/partyRole';
 import { type InputDevice, loadInputDevice, saveInputDevice } from '@/controls/inputDevice';
 import { type MovementMode, loadMovementMode, saveMovementMode } from '@/controls/movementMode';
+import { clampTiltCamera, loadTiltCamera, saveTiltCamera } from '@/camera/tiltCamera';
 
 const GAME_MODE_STORAGE_KEY = 'gameMode';
 const PLAYER_ROLE_STORAGE_KEY = 'playerRole';
@@ -69,6 +70,7 @@ type GameStoreState = {
   gameMode: GameMode;
   inputDevice: InputDevice;
   movementMode: MovementMode;
+  cameraTilt: number;
   gamepadTriggerMode: GamepadTriggerMode;
   forceSecondPatch: boolean;
   gameState: GameState;
@@ -81,6 +83,7 @@ type GameStoreActions = {
   setGameMode: (gameMode: GameMode) => void;
   setInputDevice: (inputDevice: InputDevice) => void;
   setMovementMode: (movementMode: MovementMode) => void;
+  setCameraTilt: (cameraTilt: number) => void;
   setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => void;
   setForceSecondPatch: (forceSecondPatch: boolean) => void;
   setGameState: (gameState: GameState) => void;
@@ -95,6 +98,7 @@ export const useGameStore = create(subscribeWithSelector<GameStore>((set) => ({
   gameMode: loadGameMode(),
   inputDevice: loadInputDevice(),
   movementMode: loadMovementMode(),
+  cameraTilt: loadTiltCamera(),
   gamepadTriggerMode: loadGamepadTriggerMode(),
   forceSecondPatch: loadForceSecondPatch(),
   gameState: 'menu',
@@ -112,6 +116,11 @@ export const useGameStore = create(subscribeWithSelector<GameStore>((set) => ({
   setMovementMode: (movementMode: MovementMode) => {
     saveMovementMode(movementMode);
     set({ movementMode });
+  },
+  setCameraTilt: (cameraTilt: number) => {
+    const clampedCameraTilt = clampTiltCamera(cameraTilt);
+    saveTiltCamera(clampedCameraTilt);
+    set({ cameraTilt: clampedCameraTilt });
   },
   setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => {
     saveGamepadTriggerMode(gamepadTriggerMode);

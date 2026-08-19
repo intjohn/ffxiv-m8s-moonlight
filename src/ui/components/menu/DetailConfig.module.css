@@ -51,27 +51,30 @@
   margin: 10px 30px 5px;
 }
 
-.movementModeRow {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 25px;
+.twoColumn {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
   align-items: center;
+  justify-content: center;
+  margin: 20px 30px 25px 50px;
 }
 
-.narrowButton button {
-  padding: 3px 20px;
+.twoColumn label {
+  font-family: var(--inner-text-font-family);
+  font-size: 14px;
+  font-weight: 300;
+  text-align: center;
 }
 
-.toggleRow {
+.cameraTiltRow {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 70px;
-  margin: 15px 30px;
+  gap: 10px;
+  margin: 35px 50px 0;
 }
 
-.toggleRow label {
+.cameraTiltRow label {
   font-size: 14px;
   font-weight: 300;
 }

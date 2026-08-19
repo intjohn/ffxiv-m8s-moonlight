@@ -38,21 +38,18 @@
   color: var(--ff-text);
 }
 
-.configRow {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 25px;
+.twoColumn {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
   align-items: center;
-  gap: 25px;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px 30px 25px 50px;
 }
 
-.configRow label {
-  font-size: 16px;
+.twoColumn label {
+  font-family: var(--inner-text-font-family);
+  font-size: 14px;
   font-weight: 300;
-  width: 200px;
-  text-align: right;
-}
-
-.narrowButton button {
-  padding: 3px 20px;
+  text-align: center;
 }

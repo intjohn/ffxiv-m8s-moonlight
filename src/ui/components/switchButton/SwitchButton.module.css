@@ -124,3 +124,15 @@
 .option:not(:first-child) {
   border-left: none;
 }
+
+.option.narrow {
+  padding: 3px 8px;
+}
+
+.option.narrow:first-child {
+  padding: 3px 8px 3px 15px;
+}
+
+.option.narrow:last-child {
+  padding: 3px 15px 3px 8px;
+}
