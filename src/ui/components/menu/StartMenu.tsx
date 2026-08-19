@@ -7,6 +7,7 @@ import { type PartyRoleName } from '@/party/partyRole';
 import GearButton from '../button/GearButton';
 import DetailConfig from './DetailConfig';
 import { useGameStore } from '@/store/gameStore';
+import MechanismConfig from './MechanismConfig';
 
 const KEYBOARD_HINT = (
   <>
@@ -44,20 +45,30 @@ const StartMenu = () => {
   const playerRole = useGameStore(state => state.playerRole);
   const setPlayerRole = useGameStore(state => state.setPlayerRole);
   const [showDetailConfig, setShowDetailConfig] = useState(false);
+  const [showMechanismConfig, setShowMechanismConfig] = useState(false);
   const setGameState = useGameStore(state => state.setGameState);
   const startGame = useCallback(() => {
     setGameState('playing');
   }, [setGameState]);
 
+  const flipShowDetailConfig = useCallback(() => {
+    setShowDetailConfig(prev => !prev);
+  }, [setShowDetailConfig]);
+
+  const flipShowMechanismConfig = useCallback(() => {
+    setShowMechanismConfig(prev => !prev);
+  }, [setShowMechanismConfig]);
+
   return (
     <div className={styles.startMenu}>
-      <DetailConfig isOpen={showDetailConfig} inputDevice={inputDevice} onClose={() => setShowDetailConfig(false)} />
+      <DetailConfig isOpen={showDetailConfig} inputDevice={inputDevice} onClose={flipShowDetailConfig} />
+      <MechanismConfig isOpen={showMechanismConfig} onClose={flipShowMechanismConfig} />
       <div className={styles.startMenuContent}>
         <h1 className={styles.title}>M8S「幻狼招來」模擬器</h1>
         <h4 className={styles.subtitle}>— 閃躲的同時打出技能連段 —</h4>
         <div className={styles.inputDeviceRow}>
           <SwitchButton options={[{ label: '鍵鼠 Keyboard/Mouse', value: 'keyboard' }, { label: '手把 Gamepad', value: 'gamepad' }]} selectedValue={inputDevice} onChange={setInputDevice} />
-          <GearButton onClick={() => setShowDetailConfig(!showDetailConfig)} className={styles.gearButton} />
+          <GearButton onClick={flipShowDetailConfig} className={styles.gearButton} />
         </div>
         <div className={styles.controlHint}>
           {inputDevice === 'keyboard' ? KEYBOARD_HINT : GAMEPAD_HINT}
@@ -66,7 +77,10 @@ const StartMenu = () => {
         <div className={styles.gameModeHint}>
           {gameMode === 'normal' ? NORMAL_HINT : TRAINING_HINT}
         </div>
-        <div className={styles.roleSelectTitle}>選擇團隊角色</div>
+        <div className={styles.roleSelectTitle}>
+          選擇團隊角色
+          <GearButton onClick={flipShowMechanismConfig} className={styles.gearButton} />
+        </div>
         <SwitchButton options={[
           { label: 'MT', value: 'MT' },
           { label: 'ST', value: 'ST' },

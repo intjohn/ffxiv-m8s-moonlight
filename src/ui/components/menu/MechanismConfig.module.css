@@ -1,0 +1,58 @@
+.mechanismConfig {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--ff-bg-deep-top), var(--ff-bg-deep-bot));
+  border-radius: 12px;
+  border: 1px solid var(--ff-border);
+  box-shadow: 0 -5px 10px var(--ff-bg-deep-bot);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  overflow: hidden;
+  z-index: 1;
+
+  transform: translateY(100%);
+  transition: transform 0.3s ease-in-out;
+}
+
+.mechanismConfig.isOpen {
+  transform: translateY(0);
+}
+
+.mechanismConfig .closeButton {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  margin: 0;
+  margin-bottom: 20px;
+  padding: 0;
+  color: var(--ff-text);
+}
+
+.configRow {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
+  align-items: center;
+  gap: 25px;
+}
+
+.configRow label {
+  font-size: 16px;
+  font-weight: 300;
+  width: 200px;
+  text-align: right;
+}
+
+.narrowButton button {
+  padding: 3px 20px;
+}

@@ -45,17 +45,17 @@
   gap: 15px;
 }
 
-.inputDeviceRow .gearButton {
+.startMenu .gearButton {
   width: 20px;
   height: 20px;
 }
 
-.inputDeviceRow .gearButton svg {
+.startMenu .gearButton svg {
   transform-origin: center;
   transition: transform 0.5s ease-in-out;
 }
 
-.inputDeviceRow .gearButton:hover svg {
+.startMenu .gearButton:hover svg {
   transform: rotate(180deg);
 }
 
@@ -80,6 +80,10 @@
   font-size: 16px;
   text-align: center;
   margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
 }
 
 .stratageHintWrapper {

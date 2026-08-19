@@ -1,0 +1,33 @@
+import CloseButton from '../button/CloseButton';
+import clsx from 'clsx';
+import styles from './MechanismConfig.module.css';
+import SwitchButton from '../switchButton/SwitchButton';
+import { useGameStore } from '@/store/gameStore';
+
+export type MechanismConfigProps = {
+  isOpen: boolean;
+  onClose: () => void;
+};
+
+const MechanismConfig = ({ isOpen, onClose }: MechanismConfigProps) => {
+  const forceSecondPatch = useGameStore(state => state.forceSecondPatch);
+  const setForceSecondPatch = useGameStore(state => state.setForceSecondPatch);
+
+  return (
+    <div className={clsx(styles.mechanismConfig, isOpen && styles.isOpen)}>
+      <CloseButton onClick={onClose} className={styles.closeButton} />
+      <h2 className={styles.title}>機制設定</h2>
+      <div className={styles.configRow}>
+        <label>練習第二波分散</label>
+        <SwitchButton
+          options={[{ label: '開啟', value: true }, { label: '關閉 (隨機)', value: false }]}
+          selectedValue={forceSecondPatch}
+          onChange={setForceSecondPatch}
+          className={styles.narrowButton}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default MechanismConfig;

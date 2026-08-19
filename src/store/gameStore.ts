@@ -8,6 +8,7 @@ import { type MovementMode, loadMovementMode, saveMovementMode } from '@/control
 const GAME_MODE_STORAGE_KEY = 'gameMode';
 const PLAYER_ROLE_STORAGE_KEY = 'playerRole';
 const GAMEPAD_TRIGGER_MODE_STORAGE_KEY = 'gamepadTriggerMode';
+const FORCE_SECOND_PATCH_STORAGE_KEY = 'forceSecondPatch';
 
 // Type of gamepad trigger mode
 const gamepadTriggerModeSchema = z.enum(['oneClick', 'hold', 'both']);
@@ -21,6 +22,19 @@ function loadGamepadTriggerMode(): GamepadTriggerMode {
 
 function saveGamepadTriggerMode(gamepadTriggerMode: GamepadTriggerMode) {
   localStorage.setItem(GAMEPAD_TRIGGER_MODE_STORAGE_KEY, gamepadTriggerMode);
+}
+
+// Force second patch
+
+function loadForceSecondPatch(): boolean {
+  return z.enum(['true', 'True', 'TRUE'])
+    .transform((value) => value.toLowerCase() === 'true')
+    .catch(false)
+    .parse(localStorage.getItem(FORCE_SECOND_PATCH_STORAGE_KEY));
+}
+
+function saveForceSecondPatch(forceSecondPatch: boolean) {
+  localStorage.setItem(FORCE_SECOND_PATCH_STORAGE_KEY, forceSecondPatch.toString());
 }
 
 // Type of game mode
@@ -56,6 +70,7 @@ type GameStoreState = {
   inputDevice: InputDevice;
   movementMode: MovementMode;
   gamepadTriggerMode: GamepadTriggerMode;
+  forceSecondPatch: boolean;
   gameState: GameState;
   countdown: number;
   playerDown: boolean;
@@ -67,6 +82,7 @@ type GameStoreActions = {
   setInputDevice: (inputDevice: InputDevice) => void;
   setMovementMode: (movementMode: MovementMode) => void;
   setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => void;
+  setForceSecondPatch: (forceSecondPatch: boolean) => void;
   setGameState: (gameState: GameState) => void;
   setCountdown: (countdown: number) => void;
   setPlayerDown: (down: boolean) => void;
@@ -80,6 +96,7 @@ export const useGameStore = create(subscribeWithSelector<GameStore>((set) => ({
   inputDevice: loadInputDevice(),
   movementMode: loadMovementMode(),
   gamepadTriggerMode: loadGamepadTriggerMode(),
+  forceSecondPatch: loadForceSecondPatch(),
   gameState: 'menu',
   countdown: 0,
   playerDown: false,
@@ -99,6 +116,10 @@ export const useGameStore = create(subscribeWithSelector<GameStore>((set) => ({
   setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => {
     saveGamepadTriggerMode(gamepadTriggerMode);
     set({ gamepadTriggerMode });
+  },
+  setForceSecondPatch: (forceSecondPatch: boolean) => {
+    saveForceSecondPatch(forceSecondPatch);
+    set({ forceSecondPatch });
   },
   setGameState: (gameState: GameState) => set({ gameState }),
   setCountdown: (countdown: number) => set({ countdown }),

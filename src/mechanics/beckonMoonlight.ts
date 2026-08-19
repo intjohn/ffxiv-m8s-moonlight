@@ -39,6 +39,7 @@ import { eventTimer, gTimer } from '../events/eventTimer.ts';
 import { BossCleaveClone } from './bossCleaveClone.ts';
 import { PinkAoeMark } from './pinkAoeMark.ts';
 import { StackAoeMark } from './stackAoeMark.ts';
+import { useGameStore } from '@/store/gameStore.ts';
 
 export type MechanicPhase =
   | 'countdown'
@@ -51,6 +52,8 @@ export type MechanicPhase =
   | 'ending'
   | 'complete';
 
+type PatchGroup = 'dps' | 'tankHealer';
+
 export interface MechanicState {
   phase: MechanicPhase;
   clones: CloneData[];
@@ -61,10 +64,23 @@ export interface MechanicState {
   patch2StackRole: PartyRoleName | null;
   safeHalf: SafeHalfInfo | null;
   cleaveIndex: number;
-  patch1Group: 'dps' | 'tankHealer';
+  patch1Group: PatchGroup;
 }
 
 export type MechanicCallback = (event: string, data?: unknown) => void;
+
+function getRandomPatchGroup(): PatchGroup {
+  return Math.random() < 0.5 ? 'dps' : 'tankHealer';
+}
+
+function getPlayerPatchGroup(): PatchGroup {
+  const playerRole = useGameStore.getState().playerRole;
+  return playerRole.startsWith('D') ? 'dps' : 'tankHealer';
+}
+
+function getAnotherPatchGroup(group: PatchGroup): PatchGroup {
+  return group === 'dps' ? 'tankHealer' : 'dps';
+}
 
 export class BeckonMoonlightMechanic {
   private state: MechanicState;
@@ -93,7 +109,9 @@ export class BeckonMoonlightMechanic {
       patch2StackRole: null,
       safeHalf: null,
       cleaveIndex: 0,
-      patch1Group: Math.random() < 0.5 ? 'dps' : 'tankHealer',
+      patch1Group: useGameStore.getState().forceSecondPatch ?
+        getAnotherPatchGroup(getPlayerPatchGroup()) :
+        getRandomPatchGroup(),
     };
   }
 
@@ -215,11 +233,9 @@ export class BeckonMoonlightMechanic {
       const c = this.characters.find((ch) => ch.getRole() === role);
       if (!c) continue;
       c.setMarkType('pink');
-      // const mark = createPinkCircleMark();
       const mark = new PinkAoeMark(() => this.pinkAoeMarks.splice(this.pinkAoeMarks.indexOf(mark), 1));
       c.addEffect(mark.getEffect());
       this.pinkAoeMarks.push(mark);
-      // this.markMeshes.set(role, [mark]);
     }
     if (this.state.patch1StackRole) {
       const c = this.characters.find((ch) => ch.getRole() === this.state.patch1StackRole);
@@ -228,7 +244,6 @@ export class BeckonMoonlightMechanic {
         const mark = new StackAoeMark(() => this.stackAoeMark = null);
         c.addEffect(mark.getEffect());
         this.stackAoeMark = mark;
-        // this.markMeshes.set(this.state.patch1StackRole, [mark]);
       }
     }
 
@@ -236,8 +251,6 @@ export class BeckonMoonlightMechanic {
     if (this.state.safeHalf) {
       this.emit('safeHalf', this.state.safeHalf);
     }
-
-    // this.startMarkBlink(this.state.patch1PinkRoles, this.state.patch1StackRole, RESOLVE_PATCH1_DELAY);
 
     eventTimer.setTimeout(() => this.resolvePatch1(), RESOLVE_PATCH1_DELAY);
   }
