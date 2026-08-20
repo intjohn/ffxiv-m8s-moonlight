@@ -117,6 +117,8 @@ export type DetailConfigProps = {
 const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
   const movementMode = useGameStore(state => state.movementMode);
   const setMovementMode = useGameStore(state => state.setMovementMode);
+  const disableCameraPivot = useGameStore(state => state.disableCameraPivot);
+  const setDisableCameraPivot = useGameStore(state => state.setDisableCameraPivot);
   const gameMode = useGameStore(state => state.gameMode);
   const showAbilities = gameMode === 'advanced';
   const cameraTilt = useGameStore(state => state.cameraTilt);
@@ -166,6 +168,16 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
           selectedValue={movementMode}
           onChange={setMovementMode}
           narrow
+        />
+      </div>
+      <div className={clsx(styles.twoColumn, movementMode === 'standard' && styles.disabled)}>
+        <label>固定視角修正</label>
+        <SwitchButton
+          options={[{ label: 'ON', value: true }, { label: 'OFF', value: false }]}
+          selectedValue={disableCameraPivot}
+          onChange={setDisableCameraPivot}
+          narrow
+          disabled={movementMode === 'standard'}
         />
       </div>
       <div className={styles.keyBindSection}>

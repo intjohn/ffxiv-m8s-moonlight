@@ -52,6 +52,10 @@ const DEFAULT_ROLE_POSITIONS: Record<PartyRoleName, { x: number; z: number; rota
   D4: { x: 2, z: -2, rotation: 0 },
 };
 
+function calculateXzDistance(playerPosition: THREE.Vector3, cameraPosition: THREE.Vector3) {
+  return Math.hypot(playerPosition.x - cameraPosition.x, playerPosition.z - cameraPosition.z);
+}
+
 export class Game {
   private scene!: THREE.Scene;
   private camera!: THREE.PerspectiveCamera;
@@ -66,6 +70,10 @@ export class Game {
   private npcAI!: NpcStrategyAI;
   private skills!: SkillSystem;
   private gameContext: GameContext;
+
+  private isLegacyMovement = useGameStore.getState().movementMode === 'legacy';
+  private isCameraPivotDisabled = useGameStore.getState().disableCameraPivot;
+  private isCameraPivot = this.isLegacyMovement && !this.isCameraPivotDisabled;
 
   private cameraAngle = {
     horizontal: DEFAULT_CAMERA_HORIZONTAL_ANGLE,
@@ -168,7 +176,7 @@ export class Game {
 
     this.inputManager = new InputManager({
       canvas: this.renderer.domElement,
-      isLegacyMovement: useGameStore.getState().movementMode === 'legacy',
+      isLegacyMovement: this.isLegacyMovement,
     });
 
     this.cameraTilt = loadTiltCamera();
@@ -277,6 +285,16 @@ export class Game {
       // Movement moving is character based.
       moveSpeed = movement.moving.forward < 0 ? PC_BACKOFF_SPEED * dt : PC_MOVE_SPEED * dt;
       moveYaw = faceYaw + Math.atan2(movement.moving.left, movement.moving.forward);
+
+      const yawDiffX = Math.sin(faceYaw - camYaw);
+      if (yawDiffX && this.isCameraPivot) {
+        const currentCameraDistance = calculateXzDistance(this.player.getPosition(), this.camera.position);
+        const yawOffset = yawDiffX * 0.03 * (currentCameraDistance - this.cameraDistance) / currentCameraDistance;
+        faceYaw += yawOffset;
+        this.player.rotateTo(faceYaw);
+        this.cameraAngle.horizontal -= yawOffset;
+      }
+
       airVx = Math.sin(moveYaw) * moveSpeed;
       airVz = Math.cos(moveYaw) * moveSpeed;
     }
@@ -325,6 +343,12 @@ export class Game {
 
     const playerPos = this.player.getPosition();
     const dist = this.cameraDistance;
+    if (movement.canAdjustCamera) {
+      const current = this.cameraAngle.horizontal;
+      const target = this.player.getRotation() - Math.PI;
+      const shortest = THREE.MathUtils.euclideanModulo(target - current + Math.PI, Math.PI * 2) - Math.PI;
+      this.cameraAngle.horizontal = current + shortest * 0.15;
+    }
     const h = this.cameraAngle.horizontal;
     const v = this.cameraAngle.vertical;
     const tilt = this.cameraTilt * CAMERA_TILT_UNIT;

@@ -23,6 +23,7 @@ export interface Movement {
   cameraRotationDeltaX: number;
   cameraRotationDeltaY: number;
   cameraZoomDelta: number;
+  canAdjustCamera: boolean;
 };
 
 export class InputManager {
@@ -141,12 +142,20 @@ export class InputManager {
       this.gamepadController.update(ts);
       const moveStick = this.gamepadController.getMoveStick();
       if (moveStick) {
-        this.facing = true;
-        this.facingLeft = -moveStick.x;
-        this.facingForward = -moveStick.y;
-        this.moving = true;
-        this.movingLeft = 0;
-        this.movingForward = Math.hypot(moveStick.x, moveStick.y) * SQRT_0_5 * GAMEPAD_LS_SPEED * dt;
+        if (this.isLegacyMovement) {
+          this.facing = true;
+          this.facingLeft = -moveStick.x;
+          this.facingForward = -moveStick.y;
+          this.moving = true;
+          this.movingLeft = 0;
+          this.movingForward = Math.hypot(moveStick.x, moveStick.y) * SQRT_0_5 * GAMEPAD_LS_SPEED * dt;
+        } else {
+          this.keyForward = moveStick.y < 0 && Math.abs(moveStick.y) >= Math.abs(moveStick.x);
+          this.keyBackward = moveStick.y > 0 && Math.abs(moveStick.y) >= Math.abs(moveStick.x);
+          this.keyStrafeLeft = moveStick.x < 0;
+          this.keyStrafeRight = moveStick.x > 0;
+          this.determineMoving();
+        }
       } else {
         this.facing = false;
         this.moving = false;
@@ -165,6 +174,7 @@ export class InputManager {
       cameraRotationDeltaX: this.cameraRotationDeltaX,
       cameraRotationDeltaY: this.cameraRotationDeltaY,
       cameraZoomDelta: this.cameraZoomDelta,
+      canAdjustCamera: !this.keyMainRotate && !this.keySubRotate && !this.isLegacyMovement && (this.moving || this.rotating),
     };
     this.cameraRotationDeltaX = 0;
     this.cameraRotationDeltaY = 0;

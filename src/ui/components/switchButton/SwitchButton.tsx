@@ -10,6 +10,7 @@ interface BaseProps<T> {
   selectedValue: T;
   className?: string;
   narrow?: boolean;
+  disabled?: boolean;
 }
 
 type LinkedProps<T, S extends string> =
@@ -31,6 +32,7 @@ const SwitchButton = <T, S extends string>({
   className,
   slotName,
   narrow = false,
+  disabled = false,
 }: SwitchButtonProps<T, S>) => {
   const enrichedOptions = useMemo(() => {
     return options.map((option) => ({
@@ -46,13 +48,14 @@ const SwitchButton = <T, S extends string>({
   }, [options, slotName, onChange]);
 
   return (
-    <div className={clsx(styles.wrapper, className)}>
+    <div className={clsx(styles.wrapper, className, disabled && styles.disabled)}>
       {enrichedOptions.map((option) => (
         <button
           key={option.label}
           type="button"
           className={clsx(styles.option, selectedValue === option.value && styles.selected, narrow && styles.narrow)}
           onClick={option.onClick}
+          disabled={disabled}
         >
           {option.label}
         </button>

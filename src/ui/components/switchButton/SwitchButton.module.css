@@ -3,6 +3,21 @@
   justify-content: center;
 }
 
+.wrapper.disabled .option,
+.wrapper.disabled .option:hover,
+.wrapper.disabled .option.selected,
+.wrapper.disabled .option.selected:hover {
+  cursor: not-allowed;
+  color: var(--ff-text-muted);
+}
+
+.wrapper.disabled .option:after,
+.wrapper.disabled .option:hover:after,
+.wrapper.disabled .option.selected:after,
+.wrapper.disabled .option.selected:hover:after {
+  background: var(--ff-btn-disabled);
+}
+
 .option {
   padding: 10px 20px;
   border: 1px solid var(--ff-border);

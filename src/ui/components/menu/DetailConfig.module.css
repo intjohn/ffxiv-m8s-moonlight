@@ -33,7 +33,7 @@
   font-weight: bold;
   text-align: center;
   margin: 0;
-  margin-bottom: 20px;
+  margin-bottom: 30px;
   padding: 0;
   color: var(--ff-text);
 }
@@ -56,7 +56,7 @@
   grid-template-columns: 1fr 1.5fr;
   align-items: center;
   justify-content: center;
-  margin: 20px 30px 25px 50px;
+  margin: 0 30px 25px 50px;
 }
 
 .twoColumn label {
@@ -64,6 +64,10 @@
   font-size: 14px;
   font-weight: 300;
   text-align: center;
+}
+
+.twoColumn.disabled label {
+  color: var(--ff-text-muted);
 }
 
 .cameraTiltRow {
