@@ -41,17 +41,6 @@ export type DamageResolvedPayload = {
   stackInRange?: string[];
 };
 
-function patchLabel(patch: 1 | 2): string {
-  return patch === 1 ? 'First wave AOE' : 'Second wave AOE';
-}
-
-function ordinal(n: number): string {
-  if (n === 1) return '1st';
-  if (n === 2) return '2nd';
-  if (n === 3) return '3rd';
-  return `${n}th`;
-}
-
 /** Classify player faults for one damageResolved step. Returns messages and whether recording should stop. */
 export function classifyPlayerFaults(
   payload: DamageResolvedPayload,
@@ -75,7 +64,6 @@ export function classifyPlayerFaults(
     return { fault, closeRecording: playerDownAfter };
   }
 
-  const label = patchLabel(payload.patch);
   const inPinkGroup = pinkRoles.includes(playerRole);
   const pinkHitsOnPlayer = payload.events.filter(
     (e) => e.role === playerRole && e.source === 'pink' && e.fromRole

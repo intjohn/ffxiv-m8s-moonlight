@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { playSfx } from '../audio/audioManager.ts';
-import { LOGIC_STEP } from '@/constants.ts';
 
 const DEFAULT_BOLT_COUNT = 5;
 

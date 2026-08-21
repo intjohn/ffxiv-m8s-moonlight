@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { PartyRoleName } from '@/constants';
+import { PartyRoleName } from '@/party/partyRole';
 
 import styles from './SpreadHint.module.css';
 

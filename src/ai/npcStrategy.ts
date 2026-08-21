@@ -4,7 +4,7 @@ import { DANGER_ZONE_RADIUS, FIELD_RADIUS, NPC_MOVE_SPEED } from '../constants.t
 import type { PartyRoleName } from '../party/partyRole.ts';
 import type { BeckonMoonlightMechanic } from '../mechanics/beckonMoonlight.ts';
 // import type { MechanicPhase } from '../mechanics/beckonMoonlight.ts';
-import { getSafeHalfFromCleave, computeSpreadPosition, computeStackPosition } from '../mechanics/positions.ts';
+import { getSafeHalfFromCleave, computeSpreadPosition } from '../mechanics/positions.ts';
 
 export type NpcState = 'wait' | 'spread' | 'stack' | 'hold' | 'reposition';
 
