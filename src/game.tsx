@@ -19,8 +19,9 @@ const Game = () => {
 
   const gameCoreRef = useRef<GameCore | null>(null);
 
-  const showGameContainer = ['playing', 'paused', 'gameover'].includes(gameState);
+  const showGameContainer = ['loading', 'playing', 'paused', 'gameover'].includes(gameState);
   const showMenu = gameState === 'menu';
+  const showBlur = ['menu', 'loading'].includes(gameState);
   const showGameStatus = gameState === 'playing';
   const showActionBar = ['playing', 'gameover'].includes(gameState);
   const showScoreboard = ['gameover'].includes(gameState);
@@ -41,12 +42,8 @@ const Game = () => {
     <div className={styles.main}>
       {showGameContainer && <div id="gameContainer" className={styles.gameContainer} ref={gameContainerRef}></div>}
 
-      {showMenu && (
-        <>
-          <StartMenu />
-          <div className={styles.menuBlur}></div>
-        </>
-      )}
+      {showMenu && <StartMenu />}
+      {showBlur && <div className={styles.menuBlur}></div>}
 
       {showGameStatus && <GameStatus />}
       {showGameStatus && <PartyList partyRoles={ALL_ROLES} playerRole={playerRole} fullHp={10000} />}

@@ -187,12 +187,13 @@ export class Game {
     this.cameraTilt = loadTiltCamera();
     this.cameraDistance = loadCameraDistance();
     this.spawnCharacters(this.playerRole);
+    this.updateCamera(null);
     this.isPlaying = true;
     this.gameContext.gameState.isPlaying = true;
     this.controlEnabled = true;
     this.inputManager.enable();
+    useGameStore.getState().setGameState('playing');
     this.runCountdown();
-    useGameStore.getState().setPlayerRole(this.playerRole);
   }
 
   private spawnCharacters(playerRole: PartyRoleName) {
@@ -323,20 +324,18 @@ export class Game {
   }
 
   private updateCamera(movement: Movement | null) {
-    if (!movement) return;
-
-    if (movement.cameraRotationDeltaX) {
+    if (movement?.cameraRotationDeltaX) {
       this.cameraAngle.horizontal -= movement.cameraRotationDeltaX * CAMERA_ROTATION_SCALE;
     }
 
-    if (movement.cameraRotationDeltaY) {
+    if (movement?.cameraRotationDeltaY) {
       this.cameraAngle.vertical = Math.max(
         0.1,
         Math.min(Math.PI / 2.5, this.cameraAngle.vertical + movement.cameraRotationDeltaY * CAMERA_ROTATION_SCALE)
       );
     }
 
-    if (movement.cameraZoomDelta) {
+    if (movement?.cameraZoomDelta) {
       this.cameraTargetDistance = clampCameraDistance(
         this.cameraDistance + movement.cameraZoomDelta * CAMERA_ZOOM_STEP
       );
@@ -348,7 +347,7 @@ export class Game {
 
     const playerPos = this.player.getPosition();
     const dist = this.cameraDistance;
-    if (movement.canAdjustCamera) {
+    if (movement?.canAdjustCamera) {
       const current = this.cameraAngle.horizontal;
       const target = this.player.getRotation() - Math.PI;
       const shortest = THREE.MathUtils.euclideanModulo(target - current + Math.PI, Math.PI * 2) - Math.PI;

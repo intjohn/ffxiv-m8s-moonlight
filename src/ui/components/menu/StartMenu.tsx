@@ -48,7 +48,7 @@ const StartMenu = () => {
   const [showMechanismConfig, setShowMechanismConfig] = useState(false);
   const setGameState = useGameStore(state => state.setGameState);
   const startGame = useCallback(() => {
-    setGameState('playing');
+    setGameState('loading');
   }, [setGameState]);
 
   const flipShowDetailConfig = useCallback(() => {

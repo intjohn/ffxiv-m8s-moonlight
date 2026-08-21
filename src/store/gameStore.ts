@@ -54,7 +54,7 @@ function saveGameMode(gameMode: GameMode) {
 }
 
 // Type of game state
-export type GameState = 'menu' | 'playing' | 'paused' | 'gameover';
+export type GameState = 'menu' | 'loading' | 'playing' | 'paused' | 'gameover';
 
 // Party role
 const DEFAULT_PLAYER_ROLE: PartyRoleName = 'MT';
