@@ -5,6 +5,7 @@ import { ControllerBase, ControllerRotation } from './controllerBase.ts';
 import { gameEventSystem } from '@/events/gameEventSystem.ts';
 import { HotbarClickEvent } from '@/events/gameEvents.ts';
 import { useGameStore } from '@/store/gameStore.ts';
+import { MOUSE_ZOOM_FACTOR } from '@/constants.ts';
 
 const SQRT_0_5 = Math.sqrt(0.5);
 
@@ -67,7 +68,7 @@ export class InputManager {
     // Wire mouse control for both keyboard/mouse and gamepad controllers.
     this.keyboardMouseController.subscribeMainRotation((rotation) => this.onMainRotation(rotation));
     this.keyboardMouseController.subscribeSubRotation((rotation) => this.onSubRotation(rotation));
-    this.keyboardMouseController.subscribeZoom((delta) => this.onZoom(-delta));
+    this.keyboardMouseController.subscribeZoom((delta) => this.onZoom(delta * MOUSE_ZOOM_FACTOR));
     this.keyboardMouseController.subscribeBtnAutoMovePressed(() => this.onAutoRunningClicked());
     this.keyboardMouseController.subscribeBtnMainRotatePressed(() => this.onMainRotatePressed());
     this.keyboardMouseController.subscribeBtnMainRotateReleased(() => this.onMainRotateReleased());

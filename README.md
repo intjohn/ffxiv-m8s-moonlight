@@ -33,16 +33,11 @@ Rhythm key is configurable at start (SPACE, 1, or left mouse).
 
 ## Todos
 
-- Refactor: separate logic/canvas update
 - Refactor: destroy
 
 - Refactor: controller base
-- Refactor: key bind / hotbar
 - Refactor: action set
-- Refactor: boss class
-- Refactor: sync event with update()
-- Refactor: fault analyzer
-- Refactor: extract types
+- Refactor: separate character logic/canvas update
 
 - Enhance: waymark
 - Enhance: character and boss

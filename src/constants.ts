@@ -17,6 +17,7 @@ export const CAMERA_TILT_MIN = 0;
 export const CAMERA_TILT_MAX = 10;
 export const CAMERA_TILT_UNIT = 0.5;
 export const CAMERA_ROTATION_SCALE = 0.003;
+export const MOUSE_ZOOM_FACTOR = 50;
 
 // Gamepad
 // Speed factor of movement stick

@@ -1,6 +1,9 @@
 import { ControllerBase } from './controllerBase.ts';
 import type { ControllerRotation } from './controllerBase.ts';
 import { KeyboardBindCode, keyboardBindCodeSchema, type KeyboardBindSlot, loadKeyBindConfig } from './binding.ts';
+import { isMacOS } from '@/utils/utils.ts';
+
+const IS_MAC_OS = isMacOS();
 
 const MouseButtonCode = {
   primary: 0,
@@ -161,7 +164,8 @@ export class KeyboardMouseController extends ControllerBase {
     }
     this.wheelHandler = (e: WheelEvent) => {
       e.preventDefault();
-      this._onZoom(e.deltaY);
+      const normalized = Math.sign(e.deltaY);
+      this._onZoom(IS_MAC_OS ? -normalized : normalized);
     };
     this.canvas.addEventListener('wheel', this.wheelHandler);
 
