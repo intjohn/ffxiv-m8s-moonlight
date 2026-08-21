@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Character } from '../character/character.ts';
-import { DANGER_ZONE_RADIUS, FIELD_RADIUS, NPC_MOVE_SPEED, type PartyRoleName } from '../constants.ts';
+import { DANGER_ZONE_RADIUS, FIELD_RADIUS, NPC_MOVE_SPEED } from '../constants.ts';
+import type { PartyRoleName } from '../party/partyRole.ts';
 import type { BeckonMoonlightMechanic } from '../mechanics/beckonMoonlight.ts';
 // import type { MechanicPhase } from '../mechanics/beckonMoonlight.ts';
 import { getSafeHalfFromCleave, computeSpreadPosition, computeStackPosition } from '../mechanics/positions.ts';

@@ -15,6 +15,8 @@ import {
   DEFAULT_CAMERA_DISTANCE,
   DEFAULT_CAMERA_HORIZONTAL_ANGLE,
   DEFAULT_CAMERA_VERTICAL_ANGLE,
+  MAX_DELTA,
+  LOGIC_STEP,
   PC_BACKOFF_SPEED,
   PC_MOVE_SPEED,
   PC_ROTATE_SPEED,
@@ -84,10 +86,13 @@ export class Game {
   private cameraTargetDistance = DEFAULT_CAMERA_DISTANCE;
 
   private isPlaying = false;
+  // Whether the player can control the character.
   private controlEnabled = false;
+  // Whether the character can move its position, jump and cast skills.
   private movementEnabled = false;
+
   private playerRole: PartyRoleName = 'MT';
-  private lastAnimationTime = 0;
+  private accumulatedTime = 0;
 
   private faultsClosed = false;
   private eventTimer = eventTimer;
@@ -255,7 +260,7 @@ export class Game {
     };
   }
 
-  private updatePlayer(ts: DOMHighResTimeStamp, dt: number, movement: Movement | null) {
+  private updatePlayer(dt: number, movement: Movement | null) {
     if (!this.controlEnabled || this.player.getIsDown() || !movement) return;
 
     const camYaw = this.cameraAngle.horizontal - Math.PI;
@@ -276,14 +281,14 @@ export class Game {
       return;
     }
 
-    let moveSpeed = 0;
+    let moveDistance = 0;
     let airVx = 0;
     let airVz = 0;
     let moveYaw = faceYaw;
 
     if (movement.moving) {
       // Movement moving is character based.
-      moveSpeed = movement.moving.forward < 0 ? PC_BACKOFF_SPEED * dt : PC_MOVE_SPEED * dt;
+      moveDistance = movement.moving.forward < 0 ? PC_BACKOFF_SPEED * dt : PC_MOVE_SPEED * dt;
       moveYaw = faceYaw + Math.atan2(movement.moving.left, movement.moving.forward);
 
       const yawDiffX = Math.sin(faceYaw - camYaw);
@@ -295,8 +300,8 @@ export class Game {
         this.cameraAngle.horizontal -= yawOffset;
       }
 
-      airVx = Math.sin(moveYaw) * moveSpeed;
-      airVz = Math.cos(moveYaw) * moveSpeed;
+      airVx = Math.sin(moveYaw) * moveDistance;
+      airVz = Math.cos(moveYaw) * moveDistance;
     }
 
     if (movement.tryingJump) {
@@ -399,12 +404,46 @@ export class Game {
     this.movementEnabled = false;
     this.isPlaying = false;
     this.gameContext.gameState.isPlaying = false;
-    this.skills.stop();
     this.arena.hideSafeHalfHighlight();
 
     if (this.player.getIsDown()) this.faultsClosed = true;
 
     useGameStore.getState().setGameState('gameover');
+  }
+
+  private updateLogic(dt: number) {
+    if (this.isPlaying) {
+      const movement = this.inputManager.update(dt);
+      this.eventTimer.update(dt);
+      this.skills.update(dt, movement);
+
+      this.updatePlayer(dt, movement);
+
+      this.npcAI?.update();
+      this.gameContext.projectileSystem?.update(dt);
+
+      applyDeadZone(this.npcs);
+      this.updateCamera(movement);
+    } else {
+      this.inputManager.update(dt);
+      this.skills.update(dt);
+    }
+    this.mechanic.update(dt);
+  }
+
+  private updateCanvas(now: number, dt: number, alpha: number) {
+    this.skills.updateRender(alpha);
+
+    for (const char of this.allCharacters) {
+      char.updateAnimation();
+    }
+    this.gameContext.projectileSystem?.updateRender(now, alpha);
+    this.gameContext.floatingCombatTextManager?.update(dt);
+    this.arena.update(dt);
+    this.environment.update(dt);
+    this.mechanic.updateRender(now, alpha);
+
+    this.renderer.render(this.scene, this.camera);
   }
 
   private animate(ts: DOMHighResTimeStamp) {
@@ -413,39 +452,17 @@ export class Game {
     gTimer.update(ts);
     const now = gTimer.getElapsed();
 
-    if (!this.lastAnimationTime) {
-      this.lastAnimationTime = ts;
-      return;
+    const dt = gTimer.getDelta();
+    this.accumulatedTime += Math.min(dt, MAX_DELTA);
+
+    while (this.accumulatedTime >= LOGIC_STEP) {
+      this.accumulatedTime -= LOGIC_STEP;
+      this.updateLogic(LOGIC_STEP);
     }
 
-    const dt = (ts - this.lastAnimationTime) / 1000;
-    this.lastAnimationTime = ts;
+    const alpha = this.accumulatedTime / LOGIC_STEP;
 
-    if (this.isPlaying) {
-      const movement = this.inputManager.update(ts, dt);
-      this.eventTimer.update();
-      this.skills.update(now, dt, movement);
-      this.skills.updateRender(now);
-
-      this.updatePlayer(ts, dt, movement);
-      this.npcAI?.update();
-      for (const char of this.allCharacters) {
-        char.updateAnimation();
-      }
-      this.gameContext.projectileSystem?.update(now, dt);
-      this.gameContext.projectileSystem?.updateRender(now, dt);
-      applyDeadZone(this.npcs);
-      this.updateCamera(movement);
-    } else {
-      this.inputManager.update(ts, dt);
-    }
-
-    this.gameContext.floatingCombatTextManager?.update();
-    this.arena.update(dt);
-    this.environment.update();
-    this.mechanic.update();
-    // this.scoreSystem.update();
-    this.renderer.render(this.scene, this.camera);
+    this.updateCanvas(now, dt, alpha);
   }
 
   destroy() {

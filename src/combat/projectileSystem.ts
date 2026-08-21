@@ -40,11 +40,12 @@ export class ProjectileSystem {
     }
   }
 
-  update(now: number, delta: number) {
-    this.thunderBolt.update(now, delta);
+  update(delta: number) {
+    this.thunderBolt.update(delta);
   }
 
-  updateRender(now: number, delta: number) {
-    this.thunderBolt.updateRender(now, delta);
+  // Unlimited FPS update for all projectile animations
+  updateRender(now: number, alpha: number) {
+    this.thunderBolt.updateRender(now, alpha);
   }
 }

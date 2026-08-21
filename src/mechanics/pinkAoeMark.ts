@@ -85,7 +85,7 @@ export class PinkAoeMark {
     return this.effect;
   }
 
-  update(now: number) {
+  updateRender(now: number) {
     if (!this.done) {
       if (!this.resolved) {
         this.updateBlink(now);

@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { FLOATING_COMBAT_TEXT_DURATION } from '../mechanics/timing.ts';
-import { gTimer } from '../events/eventTimer.ts';
 
 export type FloatingCombatKind = 'damage' | 'heal' | 'score' | 'bonus';
 
@@ -111,9 +110,9 @@ export class FloatingCombatTextManager {
     parent.add(sprite);
   }
 
-  update(): void {
+  update(delta: number): void {
     for (const sprite of this.activeSprites) {
-      sprite.userData.deltaTime += gTimer.getDelta();
+      sprite.userData.deltaTime += delta;
       const t = Math.min(sprite.userData.deltaTime / FLOATING_COMBAT_TEXT_DURATION, 1);
       sprite.position.y = START_Y + RISE * t;
       sprite.material.opacity = (t > 0.5) ? (1 - t) * 2 : 1;

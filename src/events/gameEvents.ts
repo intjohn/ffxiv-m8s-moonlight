@@ -41,6 +41,5 @@ export interface GameEventMap {
   'updatePartyHp': [role: PartyRoleName, hp: number];
   'setBarButtonHighlight': AttackAction[];
   'setBarButtonReady': AttackAction[];
-  'setBarButtonCd': [gcd: number | null, a1cd: number | null, a2cd: number | null];
   'counterAnimationScore': CounterAnimationScoreEvent;
 }

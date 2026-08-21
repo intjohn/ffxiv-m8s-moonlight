@@ -22,8 +22,7 @@ class EventTimer {
     this.events = this.events.filter(event => event.id !== id);
   }
   
-  update() {
-    const dt = gTimer.getDelta();
+  update(dt: number) {
     for (let i = this.events.length - 1; i >= 0; i--) {
       this.events[i].remainSec -= dt;
       if (this.events[i].remainSec <= 0) {

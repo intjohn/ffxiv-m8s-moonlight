@@ -196,7 +196,7 @@ export class StackAoeMark {
     this.effect.add(this.flash);
   }
 
-  update(now: number) {
+  updateRender(now: number) {
     if (!this.done) {
       if (!this.resolved) {
         this.drawBlink(now);

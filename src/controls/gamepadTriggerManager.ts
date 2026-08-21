@@ -1,84 +1,172 @@
 import { useControlStore } from "@/store/controlStore";
 import { type GamepadTriggerMode } from "@/store/gameStore";
 import { GAMEPAD_TRIGGER_HOLD_THRESHOLD } from "@/constants";
+import { type GamepadButton, GAMEPAD_BUTTON_ID_MAP } from "@/controls/binding";
+import { buttonIdPressed } from "./gamepadController";
+
+type TriggerButton = Extract<GamepadButton, 'LT' | 'RT'>;
+
+type TriggerButtonState = {
+  pressed: boolean;
+  hold: number;
+  willFlip: boolean;
+  onPressed: (dt: number) => void;
+  onReleased: (dt: number) => void;
+};
 
 export class GamepadTriggerManager {
-  private ltPressedAt = 0;
-  private rtPressedAt = 0;
-  private leftTriggeredAt = 0;
-  private rightTriggeredAt = 0;
+  private buttonState = {
+    LT: {
+      pressed: false as boolean,
+      hold: 0 as number,
+      willFlip: false as boolean,
+      onPressed: (dt: number) => this.handleLtPressedClickMode(dt),
+      onReleased: (dt: number) => this.handleLtReleasedClickMode(dt),
+    },
+    RT: {
+      pressed: false as boolean,
+      hold: 0 as number,
+      willFlip: false as boolean,
+      onPressed: (dt: number) => this.handleRtPressedClickMode(dt),
+      onReleased: (dt: number) => this.handleRtReleasedClickMode(dt),
+    },
+  } satisfies Record<TriggerButton, TriggerButtonState>;
 
-  constructor(private readonly gamepadTriggerMode: GamepadTriggerMode) {}
-
-  public handleLtPressed(now: number) {
-    this.ltPressedAt = now;
-    if (this.gamepadTriggerMode === 'hold') {
-      useControlStore.getState().setGamepadTriggerState(this.rtPressedAt ? '' : 'LT');
+  constructor(private readonly gamepadTriggerMode: GamepadTriggerMode) {
+    if (this.gamepadTriggerMode === 'oneClick') {
+      this.buttonState.LT.onPressed = (dt: number) => this.handleLtPressedClickMode(dt);
+      this.buttonState.LT.onReleased = (dt: number) => this.handleLtReleasedClickMode(dt);
+      this.buttonState.RT.onPressed = (dt: number) => this.handleRtPressedClickMode(dt);
+      this.buttonState.RT.onReleased = (dt: number) => this.handleRtReleasedClickMode(dt);
+    } else if (this.gamepadTriggerMode === 'hold') {
+      this.buttonState.LT.onPressed = (dt: number) => this.handleLtPressedHoldMode(dt);
+      this.buttonState.LT.onReleased = (dt: number) => this.handleLtReleasedHoldMode(dt);
+      this.buttonState.RT.onPressed = (dt: number) => this.handleRtPressedHoldMode(dt);
+      this.buttonState.RT.onReleased = (dt: number) => this.handleRtReleasedHoldMode(dt);
     } else if (this.gamepadTriggerMode === 'both') {
-      if (!this.leftTriggeredAt) {
-        useControlStore.getState().setGamepadTriggerState(this.rtPressedAt ? '' : 'LT');
-        this.leftTriggeredAt = now;
-      }
+      this.buttonState.LT.onPressed = (dt: number) => this.handleLtPressedBothMode(dt);
+      this.buttonState.LT.onReleased = (dt: number) => this.handleLtReleasedBothMode(dt);
+      this.buttonState.RT.onPressed = (dt: number) => this.handleRtPressedBothMode(dt);
+      this.buttonState.RT.onReleased = (dt: number) => this.handleRtReleasedBothMode(dt);
     }
   }
-  
-  public handleLtReleased(now: number) {
-    if (this.gamepadTriggerMode === 'oneClick') {
+
+  public update(dt: number, pad: Gamepad) {
+    for (const [
+      key,
+      { onPressed, onReleased }
+    ] of Object.entries(this.buttonState) as [TriggerButton, TriggerButtonState][]) {
+      const pressed = buttonIdPressed(pad, GAMEPAD_BUTTON_ID_MAP[key]);
+      if (pressed) onPressed(dt);
+      else onReleased(dt);
+    }
+  }
+
+  private handleLtPressedClickMode(_dt: number) {
+    if (!this.buttonState.LT.pressed) {
+      this.buttonState.LT.pressed = true;
+    }
+  }
+
+  private handleLtReleasedClickMode(_dt: number) {
+    if (this.buttonState.LT.pressed) {
+      this.buttonState.LT.pressed = false;
       useControlStore.getState().setGamepadTriggerState(prev => prev === 'LT' ? '' : 'LT');
-    } else if (this.gamepadTriggerMode === 'hold') {
-      useControlStore.getState().setGamepadTriggerState(this.rtPressedAt ? 'RT' : '');
-    } else if (this.gamepadTriggerMode === 'both') {
-      if (this.rtPressedAt) {
-        // If RT is held, the state changes back to RT
-        useControlStore.getState().setGamepadTriggerState('RT');
-        this.leftTriggeredAt = 0;
-      } else if (now - this.ltPressedAt >= GAMEPAD_TRIGGER_HOLD_THRESHOLD) {
-        // If it's a release of holding LT, the state changes back to empty
-        useControlStore.getState().setGamepadTriggerState('');
-        this.leftTriggeredAt = 0;
-      } else if (this.leftTriggeredAt !== this.ltPressedAt) {
-        // If it's a release of LT click following a previous LT click which set LT state, the state resets to empty
-        useControlStore.getState().setGamepadTriggerState('');
-        this.leftTriggeredAt = 0;
-      }
-      // Otherwise it's a release of LT click which set LT state, do nothing
-    }
-    this.ltPressedAt = 0;
-  }
-  
-  public handleRtPressed(now: number) {
-    this.rtPressedAt = now;
-    if (this.gamepadTriggerMode === 'hold') {
-      useControlStore.getState().setGamepadTriggerState(this.ltPressedAt ? '' : 'RT');
-    } else if (this.gamepadTriggerMode === 'both') {
-      if (!this.rightTriggeredAt) {
-        useControlStore.getState().setGamepadTriggerState('RT');
-        this.rightTriggeredAt = now;
-      }
     }
   }
-  
-  public handleRtReleased(now: number) {
-    if (this.gamepadTriggerMode === 'oneClick') {
+
+  private handleLtPressedHoldMode(_dt: number) {
+    if (!this.buttonState.LT.pressed) {
+      this.buttonState.LT.pressed = true;
+      useControlStore.getState().setGamepadTriggerState(this.buttonState.RT.pressed ? '' : 'LT');
+    }
+  }
+
+  private handleLtReleasedHoldMode(_dt: number) {
+    if (this.buttonState.LT.pressed) {
+      this.buttonState.LT.pressed = false;
+      useControlStore.getState().setGamepadTriggerState(this.buttonState.RT.pressed ? 'RT' : '');
+    }
+  }
+
+  private handleLtPressedBothMode(dt: number) {
+    if (!this.buttonState.LT.pressed) {
+      this.buttonState.LT.pressed = true;
+      this.buttonState.LT.hold = 0;
+      useControlStore.getState().setGamepadTriggerState(prev => {
+        this.buttonState.LT.willFlip = prev === 'LT';
+        return this.buttonState.RT.pressed ? '' : 'LT';
+      });
+    } else {
+      this.buttonState.LT.hold += dt;
+    }
+  }
+
+  private handleLtReleasedBothMode(_dt: number) {
+    if (this.buttonState.LT.pressed) {
+      this.buttonState.LT.pressed = false;
+      if (this.buttonState.RT.pressed) {
+        useControlStore.getState().setGamepadTriggerState('RT');
+      } else if (this.buttonState.LT.hold >= GAMEPAD_TRIGGER_HOLD_THRESHOLD) {
+        // A release of holding
+        useControlStore.getState().setGamepadTriggerState('');
+      } else {
+        // A release of one-click
+        useControlStore.getState().setGamepadTriggerState(this.buttonState.LT.willFlip ? '' : 'LT');
+      }
+    }
+  }
+
+  private handleRtPressedClickMode(_dt: number) {
+    if (!this.buttonState.RT.pressed) {
+      this.buttonState.RT.pressed = true;
+    }
+  }
+
+  private handleRtReleasedClickMode(_dt: number) {
+    if (this.buttonState.RT.pressed) {
+      this.buttonState.RT.pressed = false;
       useControlStore.getState().setGamepadTriggerState(prev => prev === 'RT' ? '' : 'RT');
-    } else if (this.gamepadTriggerMode === 'hold') {
-      useControlStore.getState().setGamepadTriggerState(this.ltPressedAt ? 'LT' : '');
-    } else if (this.gamepadTriggerMode === 'both') {
-      if (this.ltPressedAt) {
-        // If LT is held, the state changes back to LT
-        useControlStore.getState().setGamepadTriggerState('LT');
-        this.rightTriggeredAt = 0;
-      } else if (now - this.rtPressedAt >= GAMEPAD_TRIGGER_HOLD_THRESHOLD) {
-        // If it's a release of holding RT, the state changes back to empty
-        useControlStore.getState().setGamepadTriggerState('');
-        this.rightTriggeredAt = 0;
-      } else if (this.rightTriggeredAt !== this.rtPressedAt) {
-        // If it's a release of RT click following a previous RT click which set RT state, the state resets to empty
-        useControlStore.getState().setGamepadTriggerState('');
-        this.rightTriggeredAt = 0;
-      }
-      // Otherwise it's a release of RT click which set RT state, do nothing
     }
-    this.rtPressedAt = 0;
+  }
+
+  private handleRtPressedHoldMode(_dt: number) {
+    if (!this.buttonState.RT.pressed) {
+      this.buttonState.RT.pressed = true;
+      useControlStore.getState().setGamepadTriggerState(this.buttonState.LT.pressed ? '' : 'RT');
+    }
+  }
+
+  private handleRtReleasedHoldMode(_dt: number) {
+    if (this.buttonState.RT.pressed) {
+      this.buttonState.RT.pressed = false;
+      useControlStore.getState().setGamepadTriggerState(this.buttonState.LT.pressed ? 'LT' : '');
+    }
+  }
+
+  private handleRtPressedBothMode(dt: number) {
+    if (!this.buttonState.RT.pressed) {
+      this.buttonState.RT.pressed = true;
+      this.buttonState.RT.hold = 0;
+      useControlStore.getState().setGamepadTriggerState(prev => {
+        this.buttonState.RT.willFlip = prev === 'RT';
+        return this.buttonState.LT.pressed ? '' : 'RT';
+      });
+    } else {
+      this.buttonState.RT.hold += dt;
+    }
+  }
+
+  private handleRtReleasedBothMode(_dt: number) {
+    if (this.buttonState.RT.pressed) {
+      this.buttonState.RT.pressed = false;
+      if (this.buttonState.LT.pressed) {
+        useControlStore.getState().setGamepadTriggerState('LT');
+      } else if (this.buttonState.RT.hold >= GAMEPAD_TRIGGER_HOLD_THRESHOLD) {
+        useControlStore.getState().setGamepadTriggerState('');
+      } else {
+        useControlStore.getState().setGamepadTriggerState(this.buttonState.RT.willFlip ? '' : 'RT');
+      }
+    }
   }
 }

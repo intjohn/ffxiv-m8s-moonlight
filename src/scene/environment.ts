@@ -117,8 +117,8 @@ export class Environment {
 
   }
 
-  update(dt = 0.016) {
-    this.cloudTime += dt;
+  update(delta: number) {
+    this.cloudTime += delta;
     for (const layer of this.cloudLayers) {
       const mat = layer.mesh.material as THREE.MeshBasicMaterial;
       const map = mat.map as THREE.CanvasTexture;

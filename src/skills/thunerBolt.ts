@@ -99,8 +99,6 @@ export class ThunderBolt {
   private removeFromScene: (obj: THREE.Object3D) => void;
   private activeBolts: THREE.Group[] = [];
   private activeExplosions: THREE.Group[] = [];
-  private lastLogicTime = 0;
-  private lastLogicDelta = LOGIC_STEP;
 
   constructor(props: ThunderBoltProps) {
     this.addToScene = props.addToScene;
@@ -128,9 +126,7 @@ export class ThunderBolt {
     this.addToScene(bolt);
   }
 
-  update(now: number, delta: number) {
-    this.lastLogicTime = now;
-    this.lastLogicDelta = delta;
+  update(delta: number) {
     for (const bolt of this.activeBolts) {
       bolt.userData.elapsedTime += delta;
       const t = Math.min(bolt.userData.elapsedTime / ACCELERATE_DURATION, 1);
@@ -166,8 +162,8 @@ export class ThunderBolt {
     }
   }
 
-  updateRender(now: number, _delta: number) {
-    let alpha = (now - this.lastLogicTime) / this.lastLogicDelta;
+  // Unlimited FPS update for thunder bolt animation
+  updateRender(now: number,alpha: number) {
     alpha = Math.max(Math.min(alpha, 1), 0);
 
     for (const bolt of this.activeBolts) {

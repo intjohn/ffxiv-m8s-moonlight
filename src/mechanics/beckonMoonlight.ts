@@ -199,9 +199,9 @@ export class BeckonMoonlightMechanic {
     this.state.bossCleaveClones.push(clone);
 
     if (index === 3) {
-      clone.spawn(gTimer.getElapsed(), () => this.onAllClonesArrived());
+      clone.spawn(() => this.onAllClonesArrived());
     } else {
-      clone.spawn(gTimer.getElapsed());
+      clone.spawn();
     }
 
     this.emit('cloneSpawned', { index, cardinal, swordSide });
@@ -299,7 +299,7 @@ export class BeckonMoonlightMechanic {
     const overlay = createCleaveOverlay(damagedNormal, this.scene);
     this.cleaveOverlays.push(overlay);
     playSfx('cloneCleave');
-    clone.rush(gTimer.getElapsed(), () => {
+    clone.rush(() => {
       const events = resolveCleave(this.characters, damagedNormal);
       this.emit('damageResolved', { patch: 'cleave', index, events });
 
@@ -357,14 +357,20 @@ export class BeckonMoonlightMechanic {
     this.emit('marksAssigned', { patch: 2, pink: this.state.patch2PinkRoles, stack: this.state.patch2StackRole });
   }
 
-  update() {
+  update(dt: number) {
     for (const clone of this.state.bossCleaveClones) {
-      clone.update(gTimer.getElapsed());
+      clone.update(dt);
+    }
+  }
+
+  updateRender(now: number, alpha: number) {
+    for (const clone of this.state.bossCleaveClones) {
+      clone.updateRender(alpha);
     }
     for (const mark of this.pinkAoeMarks) {
-      mark.update(gTimer.getElapsed());
+      mark.updateRender(now);
     }
-    this.stackAoeMark?.update(gTimer.getElapsed());
+    this.stackAoeMark?.updateRender(now);
   }
 
   private resolvePatch2() {

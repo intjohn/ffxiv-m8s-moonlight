@@ -1,19 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
 import type { BindWrapper, GamepadButtonBindCode, GamepadButtonBindSlot, GamepadToggleBindSlot, KeyboardBindSlot } from '@/controls/binding';
-import { loadKeyBindConfig, saveKeyBindConfig, gamepadButtonBindCodeKeySchema, GAMEPAD_BUTTON_ID_MAP, type GamepadButton } from '@/controls/binding';
+import { loadKeyBindConfig, saveKeyBindConfig, gamepadButtonBindCodeKeySchema, GAMEPAD_BUTTON_ID_MAP } from '@/controls/binding';
 import { buttonIdPressed, getBindKey } from '@/controls/gamepadController';
 import { getKeyboardBindCodeFromEvent } from '@/controls/keyboardMouseController';
 import { GamepadTriggerManager } from '@/controls/gamepadTriggerManager';
 import { useGameStore } from '@/store/gameStore';
 import { useControlStore } from '@/store/controlStore';
-
-type TriggerButton = Extract<GamepadButton, 'LT' | 'RT'>;
-
-type TriggerPressedHandling = {
-  pressed: boolean;
-  onPressed: (now: number) => void;
-  onReleased: (now: number) => void;
-}
+import { Timer } from 'three';
 
 export const useKeyBindConfig = () => {
   const bindWrapperRef = useRef<BindWrapper>(null);
@@ -77,41 +70,20 @@ export const useKeyBindConfig = () => {
     cleanUpListenerRef.current = null;
     setGamepadButtonListeningSlot(slot);
 
+    const timer = new Timer();
+    timer.connect(document);
     const gamepadTriggerManager = new GamepadTriggerManager(gamepadTriggerMode);
-    const triggerPressed = {
-      LT: {
-        pressed: false as boolean,
-        onPressed: (now: number) => gamepadTriggerManager.handleLtPressed(now),
-        onReleased: (now: number) => gamepadTriggerManager.handleLtReleased(now),
-      },
-      RT: {
-        pressed: false as boolean,
-        onPressed: (now: number) => gamepadTriggerManager.handleRtPressed(now),
-        onReleased: (now: number) => gamepadTriggerManager.handleRtReleased(now),
-      },
-    } satisfies Record<TriggerButton, TriggerPressedHandling>;
 
     // Memorize previously pressed buttons
     const prev = new Map<string, boolean>();
 
-    const pollGamepadBindPress = (ts: number): GamepadButtonBindCode | null => {
+    const pollGamepadBindPress = (dt: number): GamepadButtonBindCode | null => {
       const pads = navigator.getGamepads();
       for (const pad of pads) {
         if (!pad) continue;
 
-        // Get trigger state first
-        for (const [
-          key,
-          { pressed: was, onPressed, onReleased },
-        ] of (Object.entries(triggerPressed) as [TriggerButton, TriggerPressedHandling][])) {
-          const pressed = buttonIdPressed(pad, GAMEPAD_BUTTON_ID_MAP[key]);
-          if (pressed !== was) {
-            const now = ts / 1000;
-            if (pressed) onPressed(now);
-            else onReleased(now);
-            triggerPressed[key].pressed = pressed;
-          }
-        }
+        // Get gamepad trigger state
+        gamepadTriggerManager.update(dt, pad);
 
         // Then monitor buttons based on trigger state
         for (const bindCodeKey of gamepadButtonBindCodeKeySchema.options) {
@@ -122,12 +94,15 @@ export const useKeyBindConfig = () => {
           prev.set(bindKey, pressed);
           if (pressed && !was) return { key: bindCodeKey, trigger: triggerState };
         }
+
+        return null;
       }
       return null;
     }
 
     const pollGamepadListening = (ts: number) => {
-      const pressed = pollGamepadBindPress(ts);
+      timer.update(ts);
+      const pressed = pollGamepadBindPress(timer.getDelta());
       if (pressed !== null) {
         bindWrapperRef.current!.gamepad.button.update(slot, pressed);
         setGamepadButtonBindLabelMap(bindWrapperRef.current!.gamepad.button.getLabelMap());
@@ -143,6 +118,7 @@ export const useKeyBindConfig = () => {
     cleanUpListenerRef.current = () => {
       cancelAnimationFrame(gamepadPollingIdRef.current!);
       gamepadPollingIdRef.current = null;
+      timer.dispose();
     };
   }, [gamepadTriggerMode]);
 

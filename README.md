@@ -33,15 +33,13 @@ Rhythm key is configurable at start (SPACE, 1, or left mouse).
 
 ## Todos
 
-- Feature: cross bar
-- Feature: hotbar click VFX
-- Fix: gamepad strafe camera should not move (like keyboard legacy mode with camera fixing disabled)
+- Refactor: separate logic/canvas update
+- Refactor: destroy
 
 - Refactor: controller base
 - Refactor: key bind / hotbar
 - Refactor: action set
 - Refactor: boss class
-- Refactor: separate logic/canvas update
 - Refactor: sync event with update()
 - Refactor: fault analyzer
 - Refactor: extract types

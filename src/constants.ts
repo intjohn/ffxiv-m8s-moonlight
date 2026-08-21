@@ -1,6 +1,7 @@
 // Animation
 export const LOGIC_FPS = 60;
 export const LOGIC_STEP = 1 / LOGIC_FPS;
+export const MAX_DELTA = 0.25;
 
 // Camera
 export const DEFAULT_CAMERA_DISTANCE = 30;
@@ -22,6 +23,8 @@ export const CAMERA_ROTATION_SCALE = 0.003;
 export const GAMEPAD_LS_SPEED = 0.1;
 // Threshold in seconds, to distinguish between hold and click on trigger buttons
 export const GAMEPAD_TRIGGER_HOLD_THRESHOLD = 0.3;
+// Zooming factor for gamepad cam stick
+export const GAMEPAD_CAM_ZOOM_FACTOR = 2000;
 
 // Field
 export const FIELD_RADIUS = 14;

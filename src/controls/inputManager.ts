@@ -2,7 +2,6 @@ import { GamepadController } from './gamepadController.ts';
 import { KeyboardMouseController } from './keyboardMouseController.ts';
 import { AttackAction } from '../skills/actions.ts';
 import { ControllerBase, ControllerRotation } from './controllerBase.ts';
-import { GAMEPAD_LS_SPEED } from '../constants.ts';
 import { gameEventSystem } from '@/events/gameEventSystem.ts';
 import { HotbarClickEvent } from '@/events/gameEvents.ts';
 import { useGameStore } from '@/store/gameStore.ts';
@@ -137,9 +136,9 @@ export class InputManager {
     this.facingForward = 0;
   }
 
-  update(ts: DOMHighResTimeStamp, dt: number): Movement | null {
+  update(dt: number): Movement | null {
     if (this.gamepadController && this.enabled) {
-      this.gamepadController.update(ts);
+      this.gamepadController.update(dt);
       const moveStick = this.gamepadController.getMoveStick();
       if (moveStick) {
         if (this.isLegacyMovement) {
@@ -148,7 +147,7 @@ export class InputManager {
           this.facingForward = -moveStick.y;
           this.moving = true;
           this.movingLeft = 0;
-          this.movingForward = Math.hypot(moveStick.x, moveStick.y) * SQRT_0_5 * GAMEPAD_LS_SPEED * dt;
+          this.movingForward = 1;
         } else {
           this.keyForward = moveStick.y < 0 && Math.abs(moveStick.y) >= Math.abs(moveStick.x);
           this.keyBackward = moveStick.y > 0 && Math.abs(moveStick.y) >= Math.abs(moveStick.x);
