@@ -404,6 +404,7 @@ export class Game {
     this.isPlaying = false;
     this.gameContext.gameState.isPlaying = false;
     this.arena.hideSafeHalfHighlight();
+    this.skills.stop();
 
     if (this.player.getIsDown()) this.faultsClosed = true;
 

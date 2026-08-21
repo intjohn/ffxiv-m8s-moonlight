@@ -138,17 +138,17 @@ export class SkillSystem {
   }
 
   update(delta: number, movement?: Movement | null) {
+    if (this.remainingSystemLock > 0) {
+      this.remainingSystemLock = Math.max(0, this.remainingSystemLock - delta);
+    }
+    for (const actionId in this.actionCdStates) {
+      const state = this.actionCdStates[actionId as AttackAction];
+      if (state.prevRemainingCd > 0) {
+        state.prevRemainingCd = state.remainingCd;
+        state.remainingCd = Math.max(0, state.remainingCd - delta);
+      }
+    }
     if (this.enabled) {
-      if (this.remainingSystemLock > 0) {
-        this.remainingSystemLock = Math.max(0, this.remainingSystemLock - delta);
-      }
-      for (const actionId in this.actionCdStates) {
-        const state = this.actionCdStates[actionId as AttackAction];
-        if (state.prevRemainingCd > 0) {
-          state.prevRemainingCd = state.remainingCd;
-          state.remainingCd = Math.max(0, state.remainingCd - delta);
-        }
-      }
       if (movement?.tryingAttack && !useGameStore.getState().playerDown) {
         const actionId = movement.tryingAttack;
         if (actionId.startsWith('skill')) {

@@ -28,6 +28,8 @@ const Game = () => {
   const showCountdown = ['playing'].includes(gameState);
   const showCreditsFooter = ['menu', 'gameover', 'paused'].includes(gameState);
 
+  const actionBarDisabled = playerDown || gameState !== 'playing';
+
   useEffect(() => {
     if (showGameContainer) {
       gameCoreRef.current = new GameCore();
@@ -50,7 +52,7 @@ const Game = () => {
 
       {showCountdown && <Countdown />}
 
-      {showActionBar && <ActionBar disabled={playerDown} />}
+      {showActionBar && <ActionBar disabled={actionBarDisabled} />}
 
       {showScoreboard && <Scoreboard />}
 
