@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
 import { z } from 'zod';
-import { type PartyRoleName, partyRoleCatchSchema } from '@/party/partyRole';
+import { type PartyRoleName, partyRoleSchema } from '@/party/partyRole';
 import { type InputDevice, loadInputDevice, saveInputDevice } from '@/controls/inputDevice';
 import { type MovementMode, loadMovementMode, saveMovementMode } from '@/controls/movementMode';
 import { clampTiltCamera, loadTiltCamera, saveTiltCamera } from '@/camera/tiltCamera';
@@ -60,7 +60,7 @@ export type GameState = 'menu' | 'loading' | 'playing' | 'paused' | 'gameover';
 const DEFAULT_PLAYER_ROLE: PartyRoleName = 'MT';
 
 function loadPlayerRole(): PartyRoleName {
-  return partyRoleCatchSchema.catch(DEFAULT_PLAYER_ROLE).parse(localStorage.getItem(PLAYER_ROLE_STORAGE_KEY));
+  return partyRoleSchema.catch(DEFAULT_PLAYER_ROLE).parse(localStorage.getItem(PLAYER_ROLE_STORAGE_KEY));
 }
 
 function savePlayerRole(role: PartyRoleName) {

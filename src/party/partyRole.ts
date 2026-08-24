@@ -2,13 +2,8 @@ import { CHARACTER_COLOR_BLUE, CHARACTER_COLOR_GREEN } from '@/constants';
 import { CHARACTER_COLOR_RED } from '@/constants';
 import { z } from 'zod';
 
-const partyRoleSchema = z.enum(['MT', 'ST', 'H1', 'H2', 'D1', 'D2', 'D3', 'D4']);
+export const partyRoleSchema = z.enum(['MT', 'ST', 'H1', 'H2', 'D1', 'D2', 'D3', 'D4']);
 export type PartyRoleName = z.infer<typeof partyRoleSchema>;
-
-export const partyRoleCatchSchema = partyRoleSchema.catch(ctx => {
-  console.error(ctx.issues);
-  return 'MT';
-});
 
 export const ALL_ROLES = partyRoleSchema.options;
 
