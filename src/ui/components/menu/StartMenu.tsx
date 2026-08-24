@@ -8,6 +8,7 @@ import GearButton from '../button/GearButton';
 import DetailConfig from './DetailConfig';
 import { useGameStore } from '@/store/gameStore';
 import MechanismConfig from './MechanismConfig';
+import { prefetchGameChunks } from '@/gameChunks';
 
 const KEYBOARD_HINT = (
   <>
@@ -96,7 +97,7 @@ const StartMenu = () => {
         </div>
         <hr className={styles.divider} />
         <div className={styles.startButtonRow}>
-          <Button onClick={startGame} className={styles.startButton}>開始遊戲</Button>
+          <Button onClick={startGame} onMouseEnter={prefetchGameChunks} className={styles.startButton}>開始遊戲</Button>
         </div>
       </div>
     </div>

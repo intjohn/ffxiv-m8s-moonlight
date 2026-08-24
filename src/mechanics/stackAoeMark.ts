@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { gTimer } from "../events/eventTimer";
 import { STACK_CIRCLE_RADIUS } from '../constants';
-import { disposeObject } from '../utils/utils';
+import { disposeObject } from '../utils/disposeObject';
 import { STACK_RESOLVE_FLASH_DURATION } from './timing';
 import { cameraContext } from '../camera/cameraContext.ts';
 

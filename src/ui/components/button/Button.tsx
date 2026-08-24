@@ -4,12 +4,13 @@ import styles from './Button.module.css';
 interface ButtonProps {
   children: React.ReactNode;
   onClick: () => void;
+  onMouseEnter?: () => void;
   className?: string;
 }
 
-const Button = ({ children, onClick, className }: ButtonProps) => {
+const Button = ({ children, onClick, onMouseEnter, className }: ButtonProps) => {
   return (
-    <button className={clsx(className, styles.button)} onClick={onClick}>
+    <button className={clsx(className, styles.button)} onClick={onClick} onMouseEnter={onMouseEnter}>
       {children}
     </button>
   );

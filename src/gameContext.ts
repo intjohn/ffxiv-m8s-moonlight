@@ -1,8 +1,8 @@
-import * as THREE from 'three';
+import type * as THREE from 'three';
 import type { FloatingCombatTextManager } from "@/combat/floatingCombatText";
 import type { Character } from './character/character.ts';
-import { Arena } from '@/scene/arena.ts';
-import { ProjectileSystem } from './combat/projectileSystem.ts';
+import type { Arena } from '@/scene/arena.ts';
+import type { ProjectileSystem } from './combat/projectileSystem.ts';
 
 export type GameDifficulty = 'normal' | 'advanced';
 

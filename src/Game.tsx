@@ -1,7 +1,7 @@
-import { useRef, useEffect } from 'react';
-import { Game as GameCore } from './gameCore';
+import { lazy, Suspense, useRef, useEffect } from 'react';
+import type { Game as GameCore } from './gameCore';
+import { prefetchGameChunks } from './gameChunks';
 import { useGameStore } from './store/gameStore';
-import ActionBar from './ui/components/actionBar/ActionBar';
 import GameStatus from './ui/components/hud/GameStatus';
 import PartyList from './ui/components/hud/PartyList';
 import StartMenu from './ui/components/menu/StartMenu';
@@ -10,6 +10,10 @@ import Countdown from './ui/components/countdown/Countdown';
 import Scoreboard from './ui/components/hud/Scoreboard';
 import CreditsFooter from './ui/components/footer/CreditsFooter';
 import styles from './Game.module.css';
+
+const ActionBar = lazy(() => import('./ui/components/actionBar/ActionBar'));
+
+const MIN_LOADING_MS = 1500;
 
 const Game = () => {
   const gameContainerRef = useRef<HTMLDivElement>(null);
@@ -22,6 +26,7 @@ const Game = () => {
   const showGameContainer = ['loading', 'playing', 'paused', 'gameover'].includes(gameState);
   const showMenu = gameState === 'menu';
   const showBlur = ['menu', 'loading'].includes(gameState);
+  const showLoading = gameState === 'loading';
   const showGameStatus = gameState === 'playing';
   const showActionBar = ['playing', 'gameover'].includes(gameState);
   const showScoreboard = ['gameover'].includes(gameState);
@@ -31,13 +36,29 @@ const Game = () => {
   const actionBarDisabled = playerDown || gameState !== 'playing';
 
   useEffect(() => {
-    if (showGameContainer) {
-      gameCoreRef.current = new GameCore();
-      return () => {
-        gameCoreRef.current?.destroy();
-        gameCoreRef.current = null;
-      };
-    }
+    if (!showGameContainer) return;
+
+    let cancelled = false;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    prefetchGameChunks();
+
+    const loadingStartedAt = performance.now();
+
+    void import('./gameCore').then(({ Game }) => {
+      if (cancelled) return;
+      const remaining = Math.max(0, MIN_LOADING_MS - (performance.now() - loadingStartedAt));
+      timeoutId = setTimeout(() => {
+        if (cancelled) return;
+        gameCoreRef.current = new Game();
+      }, remaining);
+    });
+
+    return () => {
+      cancelled = true;
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+      gameCoreRef.current?.destroy();
+      gameCoreRef.current = null;
+    };
   }, [showGameContainer]);
 
   return (
@@ -45,14 +66,22 @@ const Game = () => {
       {showGameContainer && <div id="gameContainer" className={styles.gameContainer} ref={gameContainerRef}></div>}
 
       {showMenu && <StartMenu />}
-      {showBlur && <div className={styles.menuBlur}></div>}
+      {showBlur && (
+        <div className={styles.menuBlur}>
+          {showLoading && <div className={styles.loadingLabel}>Loading....</div>}
+        </div>
+      )}
 
       {showGameStatus && <GameStatus />}
       {showGameStatus && <PartyList partyRoles={ALL_ROLES} playerRole={playerRole} fullHp={10000} />}
 
       {showCountdown && <Countdown />}
 
-      {showActionBar && <ActionBar disabled={actionBarDisabled} />}
+      {showActionBar && (
+        <Suspense fallback={null}>
+          <ActionBar disabled={actionBarDisabled} />
+        </Suspense>
+      )}
 
       {showScoreboard && <Scoreboard />}
 

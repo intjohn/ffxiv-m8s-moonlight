@@ -6,7 +6,6 @@ import { getKeyboardBindCodeFromEvent } from '@/controls/keyboardMouseController
 import { GamepadTriggerManager } from '@/controls/gamepadTriggerManager';
 import { useGameStore } from '@/store/gameStore';
 import { useControlStore } from '@/store/controlStore';
-import { Timer } from 'three';
 
 export const useKeyBindConfig = () => {
   const bindWrapperRef = useRef<BindWrapper>(null);
@@ -70,9 +69,8 @@ export const useKeyBindConfig = () => {
     cleanUpListenerRef.current = null;
     setGamepadButtonListeningSlot(slot);
 
-    const timer = new Timer();
-    timer.connect(document);
     const gamepadTriggerManager = new GamepadTriggerManager(gamepadTriggerMode);
+    let lastTs: number | null = null;
 
     // Memorize previously pressed buttons
     const prev = new Map<string, boolean>();
@@ -101,8 +99,9 @@ export const useKeyBindConfig = () => {
     }
 
     const pollGamepadListening = (ts: number) => {
-      timer.update(ts);
-      const pressed = pollGamepadBindPress(timer.getDelta());
+      const dt = lastTs === null ? 0 : (ts - lastTs) / 1000;
+      lastTs = ts;
+      const pressed = pollGamepadBindPress(dt);
       if (pressed !== null) {
         bindWrapperRef.current!.gamepad.button.update(slot, pressed);
         setGamepadButtonBindLabelMap(bindWrapperRef.current!.gamepad.button.getLabelMap());
@@ -118,7 +117,6 @@ export const useKeyBindConfig = () => {
     cleanUpListenerRef.current = () => {
       cancelAnimationFrame(gamepadPollingIdRef.current!);
       gamepadPollingIdRef.current = null;
-      timer.dispose();
     };
   }, [gamepadTriggerMode]);
 

@@ -120,7 +120,8 @@ export class Game {
     this.initThree();
     this.startGame();
     gTimer.connect(document);
-    this.animate(gTimer.getElapsed());
+    gTimer.reset();
+    requestAnimationFrame((ts) => this.animate(ts));
   }
 
   private initThree() {
@@ -453,7 +454,7 @@ export class Game {
     const now = gTimer.getElapsed();
 
     const dt = gTimer.getDelta();
-    this.accumulatedTime += Math.min(dt, MAX_DELTA);
+    this.accumulatedTime += Math.min(Math.max(dt, 0), MAX_DELTA);
 
     while (this.accumulatedTime >= LOGIC_STEP) {
       this.accumulatedTime -= LOGIC_STEP;

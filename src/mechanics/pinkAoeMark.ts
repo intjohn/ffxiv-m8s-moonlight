@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { disposeObject } from '../utils/utils';
+import { disposeObject } from '../utils/disposeObject';
 import { gTimer } from '../events/eventTimer';
 import { PINK_CIRCLE_RADIUS } from '../constants';
 import { createGroundMaterial } from '../scene/aoeResolveVfx';
