@@ -17,6 +17,7 @@
   overflow: hidden;
   background: rgba(0, 0, 0, 0.35);
   pointer-events: auto;
+  transition: opacity 0.5s ease-out;
 }
 
 .menuBlur::before {
@@ -25,6 +26,10 @@
   inset: -24px;
   z-index: -1;
   filter: blur(8px);
+}
+
+.menuBlur.fadeOut {
+  opacity: 0;
 }
 
 .loadingLabel {
@@ -36,4 +41,16 @@
   font-size: 20px;
   letter-spacing: 0.12em;
   color: var(--ff-text);
+}
+
+.bossHead {
+  width: 40px;
+  height: 40px;
+  margin-right: 5px;
+  animation: bounce 0.3s ease-out infinite alternate;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
 }

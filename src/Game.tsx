@@ -10,6 +10,8 @@ import Countdown from './ui/components/countdown/Countdown';
 import Scoreboard from './ui/components/hud/Scoreboard';
 import CreditsFooter from './ui/components/footer/CreditsFooter';
 import styles from './Game.module.css';
+import BossHead from './ui/BossHead';
+import clsx from 'clsx';
 
 const ActionBar = lazy(() => import('./ui/components/actionBar/ActionBar'));
 
@@ -66,11 +68,16 @@ const Game = () => {
       {showGameContainer && <div id="gameContainer" className={styles.gameContainer} ref={gameContainerRef}></div>}
 
       {showMenu && <StartMenu />}
-      {showBlur && (
-        <div className={styles.menuBlur}>
-          {showLoading && <div className={styles.loadingLabel}>Loading....</div>}
+      {
+        <div className={clsx(styles.menuBlur, !showBlur && styles.fadeOut)}>
+          {showLoading && (
+            <div className={styles.loadingLabel}>
+              <BossHead className={styles.bossHead} />
+              Loading....
+            </div>
+          )}
         </div>
-      )}
+      }
 
       {showGameStatus && <GameStatus />}
       {showGameStatus && <PartyList partyRoles={ALL_ROLES} playerRole={playerRole} fullHp={10000} />}
