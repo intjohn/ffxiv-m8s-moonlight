@@ -106,11 +106,15 @@
 .creditsPanel {
   pointer-events: auto;
   padding: 8px 24px 18px;
-  text-align: center;
   font-size: 13px;
   line-height: 1.6;
   color: var(--ff-text-muted);
   background: linear-gradient(to bottom, var(--ff-bg-deep-top), var(--ff-bg-deep-bot));
+  display: flex;
+  gap: 50px;
+}
+.creditsPanel h4 {
+  text-align: center;
 }
 .creditsPanel p {
   margin: 4px 0;
@@ -121,4 +125,18 @@
 }
 .creditsPanel a:hover {
   text-decoration: underline;
+}
+.creditsPanel b {
+  color: var(--ff-text);
+  font-weight: 800;
+}
+.disclaimerColumn {
+  flex: 1;
+  min-width: 350px;
+}
+.creditsColumn {
+  min-width: 450px;
+}
+.creditsInnerText {
+  composes: innerText from '@/ui/styles/shared.module.css';
 }
