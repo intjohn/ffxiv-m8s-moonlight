@@ -51,35 +51,48 @@ export const useKeyBindConfig = () => {
 
   const gamepadTriggerMode = useGameStore(state => state.gamepadTriggerMode);
 
-  const startKeyboardListening = useCallback((slot: KeyboardBindSlot) => {
+  const setGamepadTriggerState = useControlStore(state => state.setGamepadTriggerState);
+
+  const stopListening = useCallback(() => {
     cleanUpListenerRef.current?.();
     cleanUpListenerRef.current = null;
-    setKeyboardListeningSlot(slot);
+    setKeyboardListeningSlot(null);
+    setGamepadButtonListeningSlot(null);
+    setGamepadTriggerState('');
+  }, [setGamepadTriggerState]);
 
-    const listener = (e: KeyboardEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
+  const startKeyboardListening = useCallback(
+    (slot: KeyboardBindSlot) => {
+      cleanUpListenerRef.current?.();
+      cleanUpListenerRef.current = null;
+      setKeyboardListeningSlot(slot);
 
-      if (e.code === 'Escape') {
-        stopListening(); // Stop listening if Escape is pressed
-        return;
-      }
+      const listener = (e: KeyboardEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
 
-      const bindCode = getKeyboardBindCodeFromEvent(e);
-      if (!bindCode) return; // Continue listening if not supported bind code
+        if (e.code === 'Escape') {
+          stopListening(); // Stop listening if Escape is pressed
+          return;
+        }
 
-      bindWrapperRef.current!.keyboard.update(slot, bindCode);
-      setKeyboardBindLabelMap(bindWrapperRef.current!.keyboard.getLabelMap());
-      saveKeyBindConfig(bindWrapperRef.current!);
+        const bindCode = getKeyboardBindCodeFromEvent(e);
+        if (!bindCode) return; // Continue listening if not supported bind code
 
-      stopListening(); // Stop listening if bind code is applied
-    };
+        bindWrapperRef.current!.keyboard.update(slot, bindCode);
+        setKeyboardBindLabelMap(bindWrapperRef.current!.keyboard.getLabelMap());
+        saveKeyBindConfig(bindWrapperRef.current!);
 
-    document.addEventListener('keydown', listener);
-    cleanUpListenerRef.current = () => {
-      document.removeEventListener('keydown', listener);
-    };
-  }, []);
+        stopListening(); // Stop listening if bind code is applied
+      };
+
+      document.addEventListener('keydown', listener);
+      cleanUpListenerRef.current = () => {
+        document.removeEventListener('keydown', listener);
+      };
+    },
+    [stopListening],
+  );
 
   const startGamepadButtonListening = useCallback(
     (slot: GamepadButtonBindSlot) => {
@@ -137,18 +150,8 @@ export const useKeyBindConfig = () => {
         gamepadPollingIdRef.current = null;
       };
     },
-    [gamepadTriggerMode],
+    [gamepadTriggerMode, stopListening],
   );
-
-  const setGamepadTriggerState = useControlStore(state => state.setGamepadTriggerState);
-
-  const stopListening = useCallback(() => {
-    cleanUpListenerRef.current?.();
-    cleanUpListenerRef.current = null;
-    setKeyboardListeningSlot(null);
-    setGamepadButtonListeningSlot(null);
-    setGamepadTriggerState('');
-  }, [setGamepadTriggerState]);
 
   const switchGamepadToggle = useCallback((value: boolean, slot: GamepadToggleBindSlot) => {
     bindWrapperRef.current!.gamepad.toggle.update(slot, value);

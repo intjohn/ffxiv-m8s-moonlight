@@ -177,7 +177,7 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
     if (!isOpen) {
       stopListening();
     }
-  }, [isOpen]);
+  }, [isOpen, stopListening]);
 
   useEffect(() => {
     return () => stopListening();
