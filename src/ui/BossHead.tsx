@@ -39,8 +39,8 @@ const BossHead = ({ className }: BossHeadProps) => {
         <polygon key={angle} points={spikePoints(angle)} fill="#e6c445" />
       ))}
       <circle cx={HEAD_CX} cy={HEAD_CY} r={HEAD_R} fill="#c4c4c4" />
-      <rect x="38" y="47" width="18" height="5" fill="#111" transform="rotate(24 47 49.5)" />
-      <rect x="64" y="47" width="18" height="5" fill="#111" transform="rotate(-24 73 49.5)" />
+      <rect x="40" y="43" width="12" height="5" fill="#111" transform="rotate(78 46 45.5)" />
+      <rect x="68" y="43" width="12" height="5" fill="#111" transform="rotate(-78 74 45.5)" />
       <rect x="40" y="56" width="14" height="9" fill="#111" />
       <rect x="66" y="56" width="14" height="9" fill="#111" />
       <circle cx="47" cy="60.5" r="3.2" fill="#e31c23" />
