@@ -9,11 +9,11 @@
   border: none;
   border-radius: calc(10px * var(--scale));
   cursor: pointer;
-  background:
-    linear-gradient(145deg, #6a6e78 0%, #3a3e48 40%, #1e2228 100%);
-  box-shadow:
-    0 calc(4px * var(--scale)) calc(5px * var(--scale)) rgba(0, 0, 0, 0.55);
-  transition: transform 0.08s ease, filter 0.08s ease;
+  background: linear-gradient(145deg, #6a6e78 0%, #3a3e48 40%, #1e2228 100%);
+  box-shadow: 0 calc(4px * var(--scale)) calc(5px * var(--scale)) rgba(0, 0, 0, 0.55);
+  transition:
+    transform 0.08s ease,
+    filter 0.08s ease;
 }
 .actionButton.small {
   --scale: 0.85;
@@ -81,7 +81,12 @@
   z-index: 3;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 255, 255, 1) 100%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 1) 100%
+  );
   opacity: 0;
   transition: opacity ease-out;
 }
@@ -124,7 +129,7 @@
   stroke: #ed632c;
   stroke-width: 4px;
   stroke-dasharray: 8 4;
-  animation: dash-crawl-outer .4s linear infinite;
+  animation: dash-crawl-outer 0.4s linear infinite;
 }
 .borderInner {
   width: calc(100% - 4px);
@@ -134,7 +139,7 @@
   stroke: #edcd2c;
   stroke-width: 2px;
   stroke-dasharray: 6 6;
-  animation: dash-crawl-inner .4s linear infinite;
+  animation: dash-crawl-inner 0.4s linear infinite;
 }
 @keyframes dash-crawl-outer {
   from {

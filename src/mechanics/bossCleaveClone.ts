@@ -34,7 +34,7 @@ export class BossCleaveClone {
     this.rushTargetPos = new THREE.Vector3(-this.spawnTargetPos.x, 0, -this.spawnTargetPos.z);
 
     this.bossClone = createBossCloneMesh(cloneData.swordSide);
-    this.bossClone.traverse((obj) => {
+    this.bossClone.traverse(obj => {
       const mesh = obj as THREE.Mesh;
       if (!mesh.isMesh) return;
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
@@ -165,4 +165,4 @@ export class BossCleaveClone {
       }
     }
   }
-};
+}

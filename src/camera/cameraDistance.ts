@@ -1,8 +1,4 @@
-import {
-  CAMERA_DISTANCE_MAX,
-  CAMERA_DISTANCE_MIN,
-  DEFAULT_CAMERA_DISTANCE,
-} from '../constants.ts';
+import { CAMERA_DISTANCE_MAX, CAMERA_DISTANCE_MIN, DEFAULT_CAMERA_DISTANCE } from '../constants.ts';
 
 const STORAGE_KEY = 'cameraDistance';
 

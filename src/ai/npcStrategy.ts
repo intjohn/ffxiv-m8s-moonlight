@@ -17,7 +17,7 @@ export class NpcStrategyAI {
 
   constructor(
     private npcs: Character[],
-    private mechanic: BeckonMoonlightMechanic
+    private mechanic: BeckonMoonlightMechanic,
   ) {
     for (const npc of npcs) {
       this.npcStates.set(npc.getRole(), 'wait');
@@ -61,19 +61,15 @@ export class NpcStrategyAI {
       const {
         patch,
         pink: spreadRoles,
-        stack: stackRole
+        stack: stackRole,
       } = _data as { patch: 1 | 2; pink: PartyRoleName[]; stack: PartyRoleName | null };
       this.spreadRoles = spreadRoles;
       this.stackRole = stackRole;
       if (patch === 1) {
         this.spreadAndStack(0);
       }
-    }
-    else if (event === 'damageResolved') {
-      const {
-        patch,
-        index,
-      } = _data as { patch: 1 | 2 | 'cleave'; index?: number };
+    } else if (event === 'damageResolved') {
+      const { patch, index } = _data as { patch: 1 | 2 | 'cleave'; index?: number };
       if (patch === 1) {
         this.avoidCleave(0);
       } else if (patch === 'cleave') {
@@ -111,18 +107,17 @@ export class NpcStrategyAI {
           this.npcStates.set(role, 'spread');
         }
       } else if (this.stackRole && stackPos) {
-        this.targets.set(role, role === this.stackRole ? stackPos : this.getRandomStackTarget(stackPos));
+        this.targets.set(
+          role,
+          role === this.stackRole ? stackPos : this.getRandomStackTarget(stackPos),
+        );
         this.npcStates.set(role, 'stack');
       }
     }
   }
 
   private getSpreadTarget(role: PartyRoleName, cleaveIndex: number): THREE.Vector3 | null {
-    const {
-      patch1PinkRoles,
-      patch2PinkRoles,
-      clones,
-    } = this.mechanic.getState();
+    const { patch1PinkRoles, patch2PinkRoles, clones } = this.mechanic.getState();
 
     const patch = cleaveIndex < 2 ? 1 : 2;
     const pinkRoles = patch === 1 ? patch1PinkRoles : patch2PinkRoles;
@@ -144,7 +139,10 @@ export class NpcStrategyAI {
     }
 
     const nextSafeNormal = nextCleaveNormal.clone().negate();
-    return new THREE.Vector3().addVectors(safeNormal, nextSafeNormal).normalize().multiplyScalar(FIELD_RADIUS * 0.15);
+    return new THREE.Vector3()
+      .addVectors(safeNormal, nextSafeNormal)
+      .normalize()
+      .multiplyScalar(FIELD_RADIUS * 0.15);
   }
 
   private getRandomStackTarget(stackTarget: THREE.Vector3, range: number = Math.PI): THREE.Vector3 {
@@ -154,7 +152,7 @@ export class NpcStrategyAI {
     return new THREE.Vector3(
       stackTarget.x + Math.sin(randomAngle) * randomRadius,
       0,
-      stackTarget.z + Math.cos(randomAngle) * randomRadius
+      stackTarget.z + Math.cos(randomAngle) * randomRadius,
     );
   }
 }

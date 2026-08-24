@@ -97,7 +97,7 @@ export class Environment {
           transparent: true,
           opacity: def.opacity,
           depthWrite: false,
-        })
+        }),
       );
       mesh.rotation.x = -Math.PI / 2;
       mesh.position.y = def.y;
@@ -110,11 +110,10 @@ export class Environment {
   private createPlatformRim() {
     const underside = new THREE.Mesh(
       new THREE.CylinderGeometry(FIELD_RADIUS, FIELD_RADIUS * 0.95, 3, 64, 1, true),
-      new THREE.MeshLambertMaterial({ color: 0x6a5a4a, side: THREE.DoubleSide })
+      new THREE.MeshLambertMaterial({ color: 0x6a5a4a, side: THREE.DoubleSide }),
     );
     underside.position.y = -1.5;
     this.scene.add(underside);
-
   }
 
   update(delta: number) {

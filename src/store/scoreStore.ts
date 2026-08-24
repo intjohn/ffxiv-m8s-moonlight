@@ -17,21 +17,27 @@ type ScoreStoreActions = {
 
 type ScoreStore = ScoreStoreState & ScoreStoreActions;
 
-export const useScoreStore = create<ScoreStore>((set,) => ({
+export const useScoreStore = create<ScoreStore>(set => ({
   score: 0,
   skillsCast: 0,
   comboBreak: 0,
   faults: [],
-  setScore: (valueOrFn) => {
-    set((state) => ({ score: typeof valueOrFn === 'function' ? valueOrFn(state.score) : valueOrFn }));
+  setScore: valueOrFn => {
+    set(state => ({ score: typeof valueOrFn === 'function' ? valueOrFn(state.score) : valueOrFn }));
   },
-  setSkillsCast: (valueOrFn) => {
-    set((state) => ({ skillsCast: typeof valueOrFn === 'function' ? valueOrFn(state.skillsCast) : valueOrFn }));
+  setSkillsCast: valueOrFn => {
+    set(state => ({
+      skillsCast: typeof valueOrFn === 'function' ? valueOrFn(state.skillsCast) : valueOrFn,
+    }));
   },
-  setComboBreak: (valueOrFn) => {
-    set((state) => ({ comboBreak: typeof valueOrFn === 'function' ? valueOrFn(state.comboBreak) : valueOrFn }));
+  setComboBreak: valueOrFn => {
+    set(state => ({
+      comboBreak: typeof valueOrFn === 'function' ? valueOrFn(state.comboBreak) : valueOrFn,
+    }));
   },
-  setFaults: (valueOrFn) => {
-    set((state) => ({ faults: typeof valueOrFn === 'function' ? valueOrFn(state.faults) : valueOrFn }));
+  setFaults: valueOrFn => {
+    set(state => ({
+      faults: typeof valueOrFn === 'function' ? valueOrFn(state.faults) : valueOrFn,
+    }));
   },
 }));

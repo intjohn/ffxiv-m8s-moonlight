@@ -20,7 +20,10 @@ const MechanismConfig = ({ isOpen, onClose }: MechanismConfigProps) => {
       <div className={styles.twoColumn}>
         <label>練習第二波分散</label>
         <SwitchButton
-          options={[{ label: 'ON', value: true }, { label: 'OFF (隨機)', value: false }]}
+          options={[
+            { label: 'ON', value: true },
+            { label: 'OFF (隨機)', value: false },
+          ]}
           selectedValue={forceSecondPatch}
           onChange={setForceSecondPatch}
           narrow

@@ -14,21 +14,24 @@
   position: absolute;
   border: 1px solid;
   border-image: linear-gradient(
-    to right,
-    transparent,
-    rgb(from var(--ff-border) r g b / 0.8) var(--local-end-span-width),
-    rgb(from var(--ff-border) r g b / 0.8) calc(50% - var(--local-center-span-width) / 2 - var(--local-end-span-width)),
-    transparent calc(50% - var(--local-center-span-width) / 2),
-    transparent calc(50% + var(--local-center-span-width) / 2),
-    rgb(from var(--ff-border) r g b / 0.8) calc(50% + var(--local-center-span-width) / 2 + var(--local-end-span-width)),
-    rgb(from var(--ff-border) r g b / 0.8) calc(100% - var(--local-end-span-width)),
-    transparent
-  ) 1;
+      to right,
+      transparent,
+      rgb(from var(--ff-border) r g b / 0.8) var(--local-end-span-width),
+      rgb(from var(--ff-border) r g b / 0.8)
+        calc(50% - var(--local-center-span-width) / 2 - var(--local-end-span-width)),
+      transparent calc(50% - var(--local-center-span-width) / 2),
+      transparent calc(50% + var(--local-center-span-width) / 2),
+      rgb(from var(--ff-border) r g b / 0.8)
+        calc(50% + var(--local-center-span-width) / 2 + var(--local-end-span-width)),
+      rgb(from var(--ff-border) r g b / 0.8) calc(100% - var(--local-end-span-width)),
+      transparent
+    )
+    1;
   border-image-slice: 1 0 0 0;
   top: 50%;
   transform: translateY(-50%);
 }
 
 .innerText {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }

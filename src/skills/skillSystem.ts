@@ -37,8 +37,18 @@ export class SkillSystem {
     skill2: { remainingCd: 0, prevRemainingCd: 0, fullCycle: GCD_SEC, renderDone: true as boolean },
     skill3: { remainingCd: 0, prevRemainingCd: 0, fullCycle: GCD_SEC, renderDone: true as boolean },
     skill4: { remainingCd: 0, prevRemainingCd: 0, fullCycle: GCD_SEC, renderDone: true as boolean },
-    ability1: { remainingCd: 0, prevRemainingCd: 0, fullCycle: ABILITY_CD_SEC, renderDone: true as boolean },
-    ability2: { remainingCd: 0, prevRemainingCd: 0, fullCycle: ABILITY_CD_SEC, renderDone: true as boolean },
+    ability1: {
+      remainingCd: 0,
+      prevRemainingCd: 0,
+      fullCycle: ABILITY_CD_SEC,
+      renderDone: true as boolean,
+    },
+    ability2: {
+      remainingCd: 0,
+      prevRemainingCd: 0,
+      fullCycle: ABILITY_CD_SEC,
+      renderDone: true as boolean,
+    },
   } satisfies Record<AttackAction, ActionCdState>;
   private cdRadarHandlers: Record<AttackAction, CdRadarHandler[]> = {
     skill1: [],
@@ -112,10 +122,7 @@ export class SkillSystem {
   }
 
   private canExecuteSkillNow(skillId: AttackAction): boolean {
-    return (
-      !this.isSkillCdActive(skillId) &&
-      !this.isSystemLockActive()
-    );
+    return !this.isSkillCdActive(skillId) && !this.isSystemLockActive();
   }
 
   private canExecuteAbilityNow(actionId: AttackAction): boolean {
@@ -164,7 +171,6 @@ export class SkillSystem {
             this.queuedAction = null;
           } else if (this.canQueueAbility(actionId)) {
             this.queuedAction = actionId;
-          } else {
           }
         }
       } else if (this.queuedAction) {
@@ -188,7 +194,8 @@ export class SkillSystem {
     for (const actionId in this.actionCdStates) {
       const state = this.actionCdStates[actionId as AttackAction];
       if (!state.renderDone) {
-        const renderCd = state.prevRemainingCd - (state.prevRemainingCd - state.remainingCd) * alpha;
+        const renderCd =
+          state.prevRemainingCd - (state.prevRemainingCd - state.remainingCd) * alpha;
         const progress = renderCd / state.fullCycle;
         this.cdRadarHandlers[actionId as AttackAction].forEach(handler => handler(progress));
         if (renderCd <= 0) {
@@ -260,7 +267,7 @@ export class SkillSystem {
       this.remainingSystemLock = SYSTEM_LOCK_SEC;
       this.setGcdState();
 
-      gameEventSystem.emit('skillCast', {actionId, points, isBonus: bonus > 0});
+      gameEventSystem.emit('skillCast', { actionId, points, isBonus: bonus > 0 });
     }
   }
 
@@ -278,7 +285,10 @@ export class SkillSystem {
 
       if (currentCombo || currentAbility) {
         const bonusData = actionMetadata.bonuses.find(({ prevCombo, prevAbility }) => {
-          return (!currentCombo || prevCombo === currentCombo) && (!currentAbility || prevAbility === currentAbility);
+          return (
+            (!currentCombo || prevCombo === currentCombo) &&
+            (!currentAbility || prevAbility === currentAbility)
+          );
         });
         if (bonusData) {
           points += bonusData.bonus;
@@ -303,7 +313,7 @@ export class SkillSystem {
       this.actionCdStates[actionId].renderDone = false;
 
       // Propagate the action.
-      gameEventSystem.emit('skillCast', {actionId, points, isBonus});
+      gameEventSystem.emit('skillCast', { actionId, points, isBonus });
     }
   }
 }

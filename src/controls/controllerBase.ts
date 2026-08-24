@@ -83,75 +83,215 @@ export class ControllerBase {
     this._onZoom = this._onZoom.bind(this);
   }
 
-  subscribeBtnUpPressed(s: BtnSubscriber) { this.btnUpPressedSubscribers.push(s); }
-  subscribeBtnUpReleased(s: BtnSubscriber) { this.btnUpReleasedSubscribers.push(s); }
-  subscribeBtnDownPressed(s: BtnSubscriber) { this.btnDownPressedSubscribers.push(s); }
-  subscribeBtnDownReleased(s: BtnSubscriber) { this.btnDownReleasedSubscribers.push(s); }
-  subscribeBtnLeftPressed(s: BtnSubscriber) { this.btnLeftPressedSubscribers.push(s); }
-  subscribeBtnLeftReleased(s: BtnSubscriber) { this.btnLeftReleasedSubscribers.push(s); }
-  subscribeBtnRightPressed(s: BtnSubscriber) { this.btnRightPressedSubscribers.push(s); }
-  subscribeBtnRightReleased(s: BtnSubscriber) { this.btnRightReleasedSubscribers.push(s); }
-  subscribeBtnUpLeftPressed(s: BtnSubscriber) { this.btnUpLeftPressedSubscribers.push(s); }
-  subscribeBtnUpLeftReleased(s: BtnSubscriber) { this.btnUpLeftReleasedSubscribers.push(s); }
-  subscribeBtnUpRightPressed(s: BtnSubscriber) { this.btnUpRightPressedSubscribers.push(s); }
-  subscribeBtnUpRightReleased(s: BtnSubscriber) { this.btnUpRightReleasedSubscribers.push(s); }
-  subscribeBtnSkill1Pressed(s: BtnSubscriber) { this.btnSkill1PressedSubscribers.push(s); }
-  subscribeBtnSkill1Released(s: BtnSubscriber) { this.btnSkill1ReleasedSubscribers.push(s); }
-  subscribeBtnSkill2Pressed(s: BtnSubscriber) { this.btnSkill2PressedSubscribers.push(s); }
-  subscribeBtnSkill2Released(s: BtnSubscriber) { this.btnSkill2ReleasedSubscribers.push(s); }
-  subscribeBtnSkill3Pressed(s: BtnSubscriber) { this.btnSkill3PressedSubscribers.push(s); }
-  subscribeBtnSkill3Released(s: BtnSubscriber) { this.btnSkill3ReleasedSubscribers.push(s); }
-  subscribeBtnSkill4Pressed(s: BtnSubscriber) { this.btnSkill4PressedSubscribers.push(s); }
-  subscribeBtnSkill4Released(s: BtnSubscriber) { this.btnSkill4ReleasedSubscribers.push(s); }
-  subscribeBtnAbility1Pressed(s: BtnSubscriber) { this.btnAbility1PressedSubscribers.push(s); }
-  subscribeBtnAbility1Released(s: BtnSubscriber) { this.btnAbility1ReleasedSubscribers.push(s); }
-  subscribeBtnAbility2Pressed(s: BtnSubscriber) { this.btnAbility2PressedSubscribers.push(s); }
-  subscribeBtnAbility2Released(s: BtnSubscriber) { this.btnAbility2ReleasedSubscribers.push(s); }
-  subscribeBtnAutoMovePressed(s: BtnSubscriber) { this.btnAutoMovePressedSubscribers.push(s); }
-  subscribeBtnAutoMoveReleased(s: BtnSubscriber) { this.btnAutoMoveReleasedSubscribers.push(s); }
-  subscribeBtnJumpPressed(s: BtnSubscriber) { this.btnJumpPressedSubscribers.push(s); }
-  subscribeBtnJumpReleased(s: BtnSubscriber) { this.btnJumpReleasedSubscribers.push(s); }
-  subscribeBtnMainRotatePressed(s: BtnSubscriber) { this.btnMainRotatePressedSubscribers.push(s); }
-  subscribeBtnMainRotateReleased(s: BtnSubscriber) { this.btnMainRotateReleasedSubscribers.push(s); }
-  subscribeBtnSubRotatePressed(s: BtnSubscriber) { this.btnSubRotatePressedSubscribers.push(s); }
-  subscribeBtnSubRotateReleased(s: BtnSubscriber) { this.btnSubRotateReleasedSubscribers.push(s); }
-  subscribeMainRotation(s: RotationSubscriber) { this.mainRotationSubscribers.push(s); }
-  subscribeSubRotation(s: RotationSubscriber) { this.subRotationSubscribers.push(s); }
-  subscribeZoom(s: ZoomSubscriber) { this.zoomSubscribers.push(s); }
+  subscribeBtnUpPressed(s: BtnSubscriber) {
+    this.btnUpPressedSubscribers.push(s);
+  }
+  subscribeBtnUpReleased(s: BtnSubscriber) {
+    this.btnUpReleasedSubscribers.push(s);
+  }
+  subscribeBtnDownPressed(s: BtnSubscriber) {
+    this.btnDownPressedSubscribers.push(s);
+  }
+  subscribeBtnDownReleased(s: BtnSubscriber) {
+    this.btnDownReleasedSubscribers.push(s);
+  }
+  subscribeBtnLeftPressed(s: BtnSubscriber) {
+    this.btnLeftPressedSubscribers.push(s);
+  }
+  subscribeBtnLeftReleased(s: BtnSubscriber) {
+    this.btnLeftReleasedSubscribers.push(s);
+  }
+  subscribeBtnRightPressed(s: BtnSubscriber) {
+    this.btnRightPressedSubscribers.push(s);
+  }
+  subscribeBtnRightReleased(s: BtnSubscriber) {
+    this.btnRightReleasedSubscribers.push(s);
+  }
+  subscribeBtnUpLeftPressed(s: BtnSubscriber) {
+    this.btnUpLeftPressedSubscribers.push(s);
+  }
+  subscribeBtnUpLeftReleased(s: BtnSubscriber) {
+    this.btnUpLeftReleasedSubscribers.push(s);
+  }
+  subscribeBtnUpRightPressed(s: BtnSubscriber) {
+    this.btnUpRightPressedSubscribers.push(s);
+  }
+  subscribeBtnUpRightReleased(s: BtnSubscriber) {
+    this.btnUpRightReleasedSubscribers.push(s);
+  }
+  subscribeBtnSkill1Pressed(s: BtnSubscriber) {
+    this.btnSkill1PressedSubscribers.push(s);
+  }
+  subscribeBtnSkill1Released(s: BtnSubscriber) {
+    this.btnSkill1ReleasedSubscribers.push(s);
+  }
+  subscribeBtnSkill2Pressed(s: BtnSubscriber) {
+    this.btnSkill2PressedSubscribers.push(s);
+  }
+  subscribeBtnSkill2Released(s: BtnSubscriber) {
+    this.btnSkill2ReleasedSubscribers.push(s);
+  }
+  subscribeBtnSkill3Pressed(s: BtnSubscriber) {
+    this.btnSkill3PressedSubscribers.push(s);
+  }
+  subscribeBtnSkill3Released(s: BtnSubscriber) {
+    this.btnSkill3ReleasedSubscribers.push(s);
+  }
+  subscribeBtnSkill4Pressed(s: BtnSubscriber) {
+    this.btnSkill4PressedSubscribers.push(s);
+  }
+  subscribeBtnSkill4Released(s: BtnSubscriber) {
+    this.btnSkill4ReleasedSubscribers.push(s);
+  }
+  subscribeBtnAbility1Pressed(s: BtnSubscriber) {
+    this.btnAbility1PressedSubscribers.push(s);
+  }
+  subscribeBtnAbility1Released(s: BtnSubscriber) {
+    this.btnAbility1ReleasedSubscribers.push(s);
+  }
+  subscribeBtnAbility2Pressed(s: BtnSubscriber) {
+    this.btnAbility2PressedSubscribers.push(s);
+  }
+  subscribeBtnAbility2Released(s: BtnSubscriber) {
+    this.btnAbility2ReleasedSubscribers.push(s);
+  }
+  subscribeBtnAutoMovePressed(s: BtnSubscriber) {
+    this.btnAutoMovePressedSubscribers.push(s);
+  }
+  subscribeBtnAutoMoveReleased(s: BtnSubscriber) {
+    this.btnAutoMoveReleasedSubscribers.push(s);
+  }
+  subscribeBtnJumpPressed(s: BtnSubscriber) {
+    this.btnJumpPressedSubscribers.push(s);
+  }
+  subscribeBtnJumpReleased(s: BtnSubscriber) {
+    this.btnJumpReleasedSubscribers.push(s);
+  }
+  subscribeBtnMainRotatePressed(s: BtnSubscriber) {
+    this.btnMainRotatePressedSubscribers.push(s);
+  }
+  subscribeBtnMainRotateReleased(s: BtnSubscriber) {
+    this.btnMainRotateReleasedSubscribers.push(s);
+  }
+  subscribeBtnSubRotatePressed(s: BtnSubscriber) {
+    this.btnSubRotatePressedSubscribers.push(s);
+  }
+  subscribeBtnSubRotateReleased(s: BtnSubscriber) {
+    this.btnSubRotateReleasedSubscribers.push(s);
+  }
+  subscribeMainRotation(s: RotationSubscriber) {
+    this.mainRotationSubscribers.push(s);
+  }
+  subscribeSubRotation(s: RotationSubscriber) {
+    this.subRotationSubscribers.push(s);
+  }
+  subscribeZoom(s: ZoomSubscriber) {
+    this.zoomSubscribers.push(s);
+  }
 
-  _onBtnUpPressed() { this.btnUpPressedSubscribers.forEach(s => s()); }
-  _onBtnUpReleased() { this.btnUpReleasedSubscribers.forEach(s => s()); }
-  _onBtnDownPressed() { this.btnDownPressedSubscribers.forEach(s => s()); }
-  _onBtnDownReleased() { this.btnDownReleasedSubscribers.forEach(s => s()); }
-  _onBtnLeftPressed() { this.btnLeftPressedSubscribers.forEach(s => s()); }
-  _onBtnLeftReleased() { this.btnLeftReleasedSubscribers.forEach(s => s()); }
-  _onBtnRightPressed() { this.btnRightPressedSubscribers.forEach(s => s()); }
-  _onBtnRightReleased() { this.btnRightReleasedSubscribers.forEach(s => s()); }
-  _onBtnUpLeftPressed() { this.btnUpLeftPressedSubscribers.forEach(s => s()); }
-  _onBtnUpLeftReleased() { this.btnUpLeftReleasedSubscribers.forEach(s => s()); }
-  _onBtnUpRightPressed() { this.btnUpRightPressedSubscribers.forEach(s => s()); }
-  _onBtnUpRightReleased() { this.btnUpRightReleasedSubscribers.forEach(s => s()); }
-  _onBtnSkill1Pressed() { this.btnSkill1PressedSubscribers.forEach(s => s()); }
-  _onBtnSkill1Released() { this.btnSkill1ReleasedSubscribers.forEach(s => s()); }
-  _onBtnSkill2Pressed() { this.btnSkill2PressedSubscribers.forEach(s => s()); }
-  _onBtnSkill2Released() { this.btnSkill2ReleasedSubscribers.forEach(s => s()); }
-  _onBtnSkill3Pressed() { this.btnSkill3PressedSubscribers.forEach(s => s()); }
-  _onBtnSkill3Released() { this.btnSkill3ReleasedSubscribers.forEach(s => s()); }
-  _onBtnSkill4Pressed() { this.btnSkill4PressedSubscribers.forEach(s => s()); }
-  _onBtnSkill4Released() { this.btnSkill4ReleasedSubscribers.forEach(s => s()); }
-  _onBtnAbility1Pressed() { this.btnAbility1PressedSubscribers.forEach(s => s()); }
-  _onBtnAbility1Released() { this.btnAbility1ReleasedSubscribers.forEach(s => s()); }
-  _onBtnAbility2Pressed() { this.btnAbility2PressedSubscribers.forEach(s => s()); }
-  _onBtnAbility2Released() { this.btnAbility2ReleasedSubscribers.forEach(s => s()); }
-  _onBtnAutoMovePressed() { this.btnAutoMovePressedSubscribers.forEach(s => s()); }
-  _onBtnAutoMoveReleased() { this.btnAutoMoveReleasedSubscribers.forEach(s => s()); }
-  _onBtnJumpPressed() { this.btnJumpPressedSubscribers.forEach(s => s()); }
-  _onBtnJumpReleased() { this.btnJumpReleasedSubscribers.forEach(s => s()); }
-  _onBtnMainRotatePressed() { this.btnMainRotatePressedSubscribers.forEach(s => s()); }
-  _onBtnMainRotateReleased() { this.btnMainRotateReleasedSubscribers.forEach(s => s()); }
-  _onBtnSubRotatePressed() { this.btnSubRotatePressedSubscribers.forEach(s => s()); }
-  _onBtnSubRotateReleased() { this.btnSubRotateReleasedSubscribers.forEach(s => s()); }
-  _onMainRotation(r: ControllerRotation) { this.mainRotationSubscribers.forEach(s => s(r)); }
-  _onSubRotation(r: ControllerRotation) { this.subRotationSubscribers.forEach(s => s(r)); }
-  _onZoom(deltaY: number) { this.zoomSubscribers.forEach(s => s(deltaY)); }
+  _onBtnUpPressed() {
+    this.btnUpPressedSubscribers.forEach(s => s());
+  }
+  _onBtnUpReleased() {
+    this.btnUpReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnDownPressed() {
+    this.btnDownPressedSubscribers.forEach(s => s());
+  }
+  _onBtnDownReleased() {
+    this.btnDownReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnLeftPressed() {
+    this.btnLeftPressedSubscribers.forEach(s => s());
+  }
+  _onBtnLeftReleased() {
+    this.btnLeftReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnRightPressed() {
+    this.btnRightPressedSubscribers.forEach(s => s());
+  }
+  _onBtnRightReleased() {
+    this.btnRightReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnUpLeftPressed() {
+    this.btnUpLeftPressedSubscribers.forEach(s => s());
+  }
+  _onBtnUpLeftReleased() {
+    this.btnUpLeftReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnUpRightPressed() {
+    this.btnUpRightPressedSubscribers.forEach(s => s());
+  }
+  _onBtnUpRightReleased() {
+    this.btnUpRightReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnSkill1Pressed() {
+    this.btnSkill1PressedSubscribers.forEach(s => s());
+  }
+  _onBtnSkill1Released() {
+    this.btnSkill1ReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnSkill2Pressed() {
+    this.btnSkill2PressedSubscribers.forEach(s => s());
+  }
+  _onBtnSkill2Released() {
+    this.btnSkill2ReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnSkill3Pressed() {
+    this.btnSkill3PressedSubscribers.forEach(s => s());
+  }
+  _onBtnSkill3Released() {
+    this.btnSkill3ReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnSkill4Pressed() {
+    this.btnSkill4PressedSubscribers.forEach(s => s());
+  }
+  _onBtnSkill4Released() {
+    this.btnSkill4ReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnAbility1Pressed() {
+    this.btnAbility1PressedSubscribers.forEach(s => s());
+  }
+  _onBtnAbility1Released() {
+    this.btnAbility1ReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnAbility2Pressed() {
+    this.btnAbility2PressedSubscribers.forEach(s => s());
+  }
+  _onBtnAbility2Released() {
+    this.btnAbility2ReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnAutoMovePressed() {
+    this.btnAutoMovePressedSubscribers.forEach(s => s());
+  }
+  _onBtnAutoMoveReleased() {
+    this.btnAutoMoveReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnJumpPressed() {
+    this.btnJumpPressedSubscribers.forEach(s => s());
+  }
+  _onBtnJumpReleased() {
+    this.btnJumpReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnMainRotatePressed() {
+    this.btnMainRotatePressedSubscribers.forEach(s => s());
+  }
+  _onBtnMainRotateReleased() {
+    this.btnMainRotateReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnSubRotatePressed() {
+    this.btnSubRotatePressedSubscribers.forEach(s => s());
+  }
+  _onBtnSubRotateReleased() {
+    this.btnSubRotateReleasedSubscribers.forEach(s => s());
+  }
+  _onMainRotation(r: ControllerRotation) {
+    this.mainRotationSubscribers.forEach(s => s(r));
+  }
+  _onSubRotation(r: ControllerRotation) {
+    this.subRotationSubscribers.forEach(s => s(r));
+  }
+  _onZoom(deltaY: number) {
+    this.zoomSubscribers.forEach(s => s(deltaY));
+  }
 }

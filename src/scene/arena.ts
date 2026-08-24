@@ -15,10 +15,10 @@ const WAYMARK_DEFS = [
   { label: 'B', color: '#cccc22', x: 1, z: 0, angle: 0 },
   { label: 'C', color: '#2222cc', x: 0, z: 1, angle: Math.PI / 2 },
   { label: 'D', color: '#8822aa', x: -1, z: 0, angle: Math.PI },
-  { label: '1', color: '#cc2222', x: -0.7, z: -0.7, angle: -Math.PI * 3 / 4 },
+  { label: '1', color: '#cc2222', x: -0.7, z: -0.7, angle: (-Math.PI * 3) / 4 },
   { label: '2', color: '#cccc22', x: 0.7, z: -0.7, angle: -Math.PI / 4 },
   { label: '3', color: '#2222cc', x: 0.7, z: 0.7, angle: Math.PI / 4 },
-  { label: '4', color: '#8822aa', x: -0.7, z: 0.7, angle: Math.PI * 3 / 4 },
+  { label: '4', color: '#8822aa', x: -0.7, z: 0.7, angle: (Math.PI * 3) / 4 },
 ];
 
 const BOSS_VIBRATE_DURATION = 0.28;
@@ -31,7 +31,10 @@ export class Arena {
   private safeHalfHighlight: THREE.Mesh | null = null;
   private centerBoss!: THREE.Group;
 
-  constructor(private scene: THREE.Scene, private gameContext: GameContext) {
+  constructor(
+    private scene: THREE.Scene,
+    private gameContext: GameContext,
+  ) {
     this.createFloor();
     this.createEdgeGlow();
     this.createWaymarks();
@@ -50,7 +53,7 @@ export class Arena {
         map: texture,
         roughness: 0.82,
         metalness: 0.08,
-      })
+      }),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
@@ -65,7 +68,7 @@ export class Arena {
         transparent: true,
         opacity: 0.55,
         depthWrite: false,
-      })
+      }),
     );
     innerGlow.rotation.x = -Math.PI / 2;
     innerGlow.position.y = 0.03;
@@ -78,7 +81,7 @@ export class Arena {
         transparent: true,
         opacity: 0.7,
         depthWrite: false,
-      })
+      }),
     );
     outerGlow.rotation.x = -Math.PI / 2;
     outerGlow.position.y = 0.04;
@@ -121,14 +124,10 @@ export class Arena {
           transparent: true,
           depthWrite: false,
           alphaTest: 0.05,
-        })
+        }),
       );
       const len = Math.sqrt(def.x * def.x + def.z * def.z);
-      sprite.position.set(
-        (def.x / len) * markRadius,
-        0.5,
-        (def.z / len) * markRadius
-      );
+      sprite.position.set((def.x / len) * markRadius, 0.5, (def.z / len) * markRadius);
       sprite.scale.set(1.2, 1.2, 1);
       sprite.renderOrder = 5;
       this.scene.add(sprite);
@@ -198,8 +197,10 @@ export class Arena {
     const amp = BOSS_VIBRATE_AMPLITUDE * decay;
     const phase = t * Math.PI * 6;
 
-    this.centerBoss.position.x = this.centerBoss.userData.vibratingBase.x + Math.sin(phase * 1.7) * amp;
-    this.centerBoss.position.z = this.centerBoss.userData.vibratingBase.z + Math.cos(phase * 2.1) * amp;
+    this.centerBoss.position.x =
+      this.centerBoss.userData.vibratingBase.x + Math.sin(phase * 1.7) * amp;
+    this.centerBoss.position.z =
+      this.centerBoss.userData.vibratingBase.z + Math.cos(phase * 2.1) * amp;
     this.centerBoss.position.y = this.centerBoss.userData.vibratingBase.y;
 
     if (t >= 1) {
@@ -243,21 +244,14 @@ function createGlowMaterial(color: number, opacity: number): THREE.MeshBasicMate
   });
 }
 
-function createArrowMesh(
-  color = STACK_MARK_COLOR,
-  opacity = 0.85,
-  scale = 1
-): THREE.Mesh {
+function createArrowMesh(color = STACK_MARK_COLOR, opacity = 0.85, scale = 1): THREE.Mesh {
   const arrowShape = new THREE.Shape();
   arrowShape.moveTo(0, 2.0 * scale);
   arrowShape.lineTo(-1.0 * scale, 0);
   arrowShape.lineTo(1.0 * scale, 0);
   arrowShape.lineTo(0, 2.0 * scale);
 
-  return new THREE.Mesh(
-    new THREE.ShapeGeometry(arrowShape),
-    createGlowMaterial(color, opacity)
-  );
+  return new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), createGlowMaterial(color, opacity));
 }
 
 function addGroundArrowWithTails(
@@ -266,7 +260,7 @@ function addGroundArrowWithTails(
   z: number,
   ry: number,
   materials: THREE.MeshBasicMaterial[],
-  animatedMeshes: THREE.Mesh[]
+  animatedMeshes: THREE.Mesh[],
 ): void {
   const outwardX = x === 0 ? 0 : Math.sign(x);
   const outwardZ = z === 0 ? 0 : Math.sign(z);
@@ -284,7 +278,7 @@ function addGroundArrowWithTails(
     const tail = createArrowMesh(
       STACK_TAIL_COLORS[i],
       STACK_TAIL_OPACITIES[i],
-      STACK_TAIL_SCALES[i]
+      STACK_TAIL_SCALES[i],
     );
     tail.rotation.x = -Math.PI / 2;
     tail.rotation.z = ry;
@@ -302,7 +296,7 @@ export function createStackMark(): THREE.Group {
 
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(STACK_RING_INNER, STACK_RING_OUTER, 64),
-    createGlowMaterial(0xffffcc, 0.75)
+    createGlowMaterial(0xffffcc, 0.75),
   );
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.12;
@@ -324,7 +318,7 @@ export function createStackMark(): THREE.Group {
   const pillarHeight = 4.2;
   const pillar = new THREE.Mesh(
     new THREE.CylinderGeometry(0.06, 0.12, pillarHeight, 8),
-    createGlowMaterial(0xffaa33, 0.45)
+    createGlowMaterial(0xffaa33, 0.45),
   );
   pillar.position.y = pillarHeight / 2 + 0.2;
   group.add(pillar);
@@ -348,9 +342,9 @@ export function createStackMark(): THREE.Group {
 
   group.userData.isStackMark = true;
   group.userData.materials = materials;
-  group.userData.baseOpacities = materials.map((m) => m.opacity);
+  group.userData.baseOpacities = materials.map(m => m.opacity);
   group.userData.animatedMeshes = animatedMeshes;
-  group.userData.baseScales = animatedMeshes.map((m) => m.scale.clone());
+  group.userData.baseScales = animatedMeshes.map(m => m.scale.clone());
   group.userData.downArrow = downArrow;
 
   return group;

@@ -27,11 +27,11 @@ interface KeyboardBindUiSchema {
   movementControl: {
     sectionTitle: string;
     items: KeyBindUiItem<KeyboardBindSlot>[];
-  },
+  };
   combatSkills: {
     sectionTitle: string;
     items: KeyBindUiItem<KeyboardBindSlot>[];
-  },
+  };
 }
 
 interface ToggleUiItem<T> {
@@ -39,7 +39,7 @@ interface ToggleUiItem<T> {
   label: string;
   type: 'switchButton';
   isReadOnly?: boolean;
-  options: [{ label: 'ON', value: true }, { label: 'OFF', value: false }];
+  options: [{ label: 'ON'; value: true }, { label: 'OFF'; value: false }];
   selectedValue: boolean;
 }
 
@@ -49,38 +49,45 @@ interface GamepadBindUiSchema {
   movementControl: {
     sectionTitle: string;
     items: GamepadBindUiItem[];
-  },
+  };
   combatSkills: {
     sectionTitle: string;
     items: KeyBindUiItem<GamepadButtonBindSlot>[];
-  },
+  };
 }
 
-const getKeyboardBindUiSchema = (movementMode: MovementMode, showAbilities: boolean): KeyboardBindUiSchema => {
+const getKeyboardBindUiSchema = (
+  movementMode: MovementMode,
+  showAbilities: boolean,
+): KeyboardBindUiSchema => {
   const isStandardMode = movementMode === 'standard';
   return {
     movementControl: {
       sectionTitle: '移動控制',
       items: [
-        { slot: 'up', label: isStandardMode ? '前進' : '向前走', type: 'keyBindButton'},
-        { slot: 'down', label: isStandardMode ? '後退' : '向後走', type: 'keyBindButton'},
-        { slot: 'left', label: isStandardMode ? '左轉' : '向左走', type: 'keyBindButton'},
-        { slot: 'right', label: isStandardMode ? '右轉' : '向右走', type: 'keyBindButton'},
-        { slot: 'upLeft', label: isStandardMode ? '左平移' : '向左前走', type: 'keyBindButton'},
-        { slot: 'upRight', label: isStandardMode ? '右平移' : '向右前走', type: 'keyBindButton'},
+        { slot: 'up', label: isStandardMode ? '前進' : '向前走', type: 'keyBindButton' },
+        { slot: 'down', label: isStandardMode ? '後退' : '向後走', type: 'keyBindButton' },
+        { slot: 'left', label: isStandardMode ? '左轉' : '向左走', type: 'keyBindButton' },
+        { slot: 'right', label: isStandardMode ? '右轉' : '向右走', type: 'keyBindButton' },
+        { slot: 'upLeft', label: isStandardMode ? '左平移' : '向左前走', type: 'keyBindButton' },
+        { slot: 'upRight', label: isStandardMode ? '右平移' : '向右前走', type: 'keyBindButton' },
         { slot: 'jump', label: '跳躍', isReadOnly: true, type: 'keyBindButton' },
       ],
     },
     combatSkills: {
       sectionTitle: '戰鬥技能',
-      items: ([
-        { slot: 'skill1', label: '技能1', type: 'keyBindButton'},
-        { slot: 'skill2', label: '技能2', type: 'keyBindButton'},
-        { slot: 'skill3', label: '技能3', type: 'keyBindButton'},
-        { slot: 'skill4', label: '技能4', type: 'keyBindButton'},
-        { slot: 'ability1', label: '能力技1', type: 'keyBindButton'},
-        { slot: 'ability2', label: '能力技2', type: 'keyBindButton'},
-      ] as const).filter(item => showAbilities ? true : item.slot !== 'ability1' && item.slot !== 'ability2'),
+      items: (
+        [
+          { slot: 'skill1', label: '技能1', type: 'keyBindButton' },
+          { slot: 'skill2', label: '技能2', type: 'keyBindButton' },
+          { slot: 'skill3', label: '技能3', type: 'keyBindButton' },
+          { slot: 'skill4', label: '技能4', type: 'keyBindButton' },
+          { slot: 'ability1', label: '能力技1', type: 'keyBindButton' },
+          { slot: 'ability2', label: '能力技2', type: 'keyBindButton' },
+        ] as const
+      ).filter(item =>
+        showAbilities ? true : item.slot !== 'ability1' && item.slot !== 'ability2',
+      ),
     },
   };
 };
@@ -90,20 +97,33 @@ const getGamepadBindUiSchema = (showAbilities: boolean): GamepadBindUiSchema => 
     movementControl: {
       sectionTitle: '移動控制',
       items: [
-        { slot: 'southPawSticks', label: '左手模式(RS/LS對調)', type: 'switchButton', options: [{ label: 'ON', value: true }, { label: 'OFF', value: false }], selectedValue: false },
-        { slot: 'jump', label: '跳躍', type: 'keyBindButton'},
+        {
+          slot: 'southPawSticks',
+          label: '左手模式(RS/LS對調)',
+          type: 'switchButton',
+          options: [
+            { label: 'ON', value: true },
+            { label: 'OFF', value: false },
+          ],
+          selectedValue: false,
+        },
+        { slot: 'jump', label: '跳躍', type: 'keyBindButton' },
       ],
     },
     combatSkills: {
       sectionTitle: '戰鬥技能',
-      items: ([
-        { slot: 'skill1', label: '技能1', type: 'keyBindButton'},
-        { slot: 'skill2', label: '技能2', type: 'keyBindButton'},
-        { slot: 'skill3', label: '技能3', type: 'keyBindButton'},
-        { slot: 'skill4', label: '技能4', type: 'keyBindButton'},
-        { slot: 'ability1', label: '能力技1', type: 'keyBindButton'},
-        { slot: 'ability2', label: '能力技2', type: 'keyBindButton'},
-      ] as const).filter(item => showAbilities ? true : item.slot !== 'ability1' && item.slot !== 'ability2'),
+      items: (
+        [
+          { slot: 'skill1', label: '技能1', type: 'keyBindButton' },
+          { slot: 'skill2', label: '技能2', type: 'keyBindButton' },
+          { slot: 'skill3', label: '技能3', type: 'keyBindButton' },
+          { slot: 'skill4', label: '技能4', type: 'keyBindButton' },
+          { slot: 'ability1', label: '能力技1', type: 'keyBindButton' },
+          { slot: 'ability2', label: '能力技2', type: 'keyBindButton' },
+        ] as const
+      ).filter(item =>
+        showAbilities ? true : item.slot !== 'ability1' && item.slot !== 'ability2',
+      ),
     },
   };
 };
@@ -139,19 +159,25 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
     gamepadToggleBindMap,
   } = useKeyBindConfig();
 
-  const keyboardBindUiSchema = useMemo(() => getKeyboardBindUiSchema(movementMode, showAbilities), [movementMode, showAbilities]);
+  const keyboardBindUiSchema = useMemo(
+    () => getKeyboardBindUiSchema(movementMode, showAbilities),
+    [movementMode, showAbilities],
+  );
   const gamepadBindUiSchema = useMemo(() => getGamepadBindUiSchema(showAbilities), [showAbilities]);
 
-  const handleTriggerModeChange = useCallback((value: GamepadTriggerMode) => {
-    setGamepadTriggerMode(value);
-    stopListening();
-  }, [setGamepadTriggerMode, stopListening]);
+  const handleTriggerModeChange = useCallback(
+    (value: GamepadTriggerMode) => {
+      setGamepadTriggerMode(value);
+      stopListening();
+    },
+    [setGamepadTriggerMode, stopListening],
+  );
 
   useEffect(() => {
     if (!isOpen) {
       stopListening();
     }
-  }, [isOpen])
+  }, [isOpen]);
 
   useEffect(() => {
     return () => stopListening();
@@ -164,7 +190,10 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
       <div className={styles.twoColumn}>
         <label>移動模式</label>
         <SwitchButton
-          options={[{ label: '標準 (角色基準)', value: 'standard' }, { label: '傳統 (相機基準)', value: 'legacy' }]}
+          options={[
+            { label: '標準 (角色基準)', value: 'standard' },
+            { label: '傳統 (相機基準)', value: 'legacy' },
+          ]}
           selectedValue={movementMode}
           onChange={setMovementMode}
           narrow
@@ -173,7 +202,10 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
       <div className={clsx(styles.twoColumn, movementMode === 'standard' && styles.disabled)}>
         <label>固定視角修正</label>
         <SwitchButton
-          options={[{ label: 'ON', value: true }, { label: 'OFF', value: false }]}
+          options={[
+            { label: 'ON', value: true },
+            { label: 'OFF', value: false },
+          ]}
           selectedValue={disableCameraPivot}
           onChange={setDisableCameraPivot}
           narrow
@@ -183,8 +215,10 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
       <div className={styles.keyBindSection}>
         {inputDevice === 'keyboard' ? (
           <div id="keyboardSettings">
-            <h4 className={styles.keyBindSectionTitle}>{keyboardBindUiSchema.movementControl.sectionTitle}</h4>
-            {keyboardBindUiSchema.movementControl.items.map((item) => (
+            <h4 className={styles.keyBindSectionTitle}>
+              {keyboardBindUiSchema.movementControl.sectionTitle}
+            </h4>
+            {keyboardBindUiSchema.movementControl.items.map(item => (
               <KeyBindButton
                 key={item.slot}
                 label={item.label}
@@ -195,8 +229,10 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
                 isPolling={keyboardListeningSlot === item.slot}
               />
             ))}
-            <h4 className={styles.keyBindSectionTitle}>{keyboardBindUiSchema.combatSkills.sectionTitle}</h4>
-            {keyboardBindUiSchema.combatSkills.items.map((item) => (
+            <h4 className={styles.keyBindSectionTitle}>
+              {keyboardBindUiSchema.combatSkills.sectionTitle}
+            </h4>
+            {keyboardBindUiSchema.combatSkills.items.map(item => (
               <KeyBindButton
                 key={item.slot}
                 label={item.label}
@@ -212,14 +248,20 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
             <div className={styles.twoColumn}>
               <label>板機模式</label>
               <SwitchButton
-                options={[{ label: '按住', value: 'hold' }, { label: '單次點擊', value: 'oneClick' }, { label: '混合', value: 'both' }]}
+                options={[
+                  { label: '按住', value: 'hold' },
+                  { label: '單次點擊', value: 'oneClick' },
+                  { label: '混合', value: 'both' },
+                ]}
                 selectedValue={gamepadTriggerMode}
                 onChange={handleTriggerModeChange}
                 narrow
               />
             </div>
-            <h4 className={styles.keyBindSectionTitle}>{gamepadBindUiSchema.movementControl.sectionTitle}</h4>
-            {gamepadBindUiSchema.movementControl.items.map((item) => (
+            <h4 className={styles.keyBindSectionTitle}>
+              {gamepadBindUiSchema.movementControl.sectionTitle}
+            </h4>
+            {gamepadBindUiSchema.movementControl.items.map(item =>
               item.type === 'keyBindButton' ? (
                 <KeyBindButton
                   key={item.slot}
@@ -241,10 +283,12 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
                     narrow
                   />
                 </div>
-              )
-            ))}
-            <h4 className={styles.keyBindSectionTitle}>{gamepadBindUiSchema.combatSkills.sectionTitle}</h4>
-            {gamepadBindUiSchema.combatSkills.items.map((item) => (
+              ),
+            )}
+            <h4 className={styles.keyBindSectionTitle}>
+              {gamepadBindUiSchema.combatSkills.sectionTitle}
+            </h4>
+            {gamepadBindUiSchema.combatSkills.items.map(item => (
               <KeyBindButton
                 key={item.slot}
                 label={item.label}

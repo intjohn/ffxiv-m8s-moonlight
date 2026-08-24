@@ -62,45 +62,42 @@ function metallicColor(angle: number, r: number): [number, number, number] {
   const groove = Math.sin(t * Math.PI * 2) * 0.5 + 0.5;
   const grey = 115 + groove * 35;
   const radialShade = 0.9 + (r - METALLIC_START) * 0.5;
-  return [grey * panel * radialShade, grey * panel * radialShade, (grey + 12) * panel * radialShade];
+  return [
+    grey * panel * radialShade,
+    grey * panel * radialShade,
+    (grey + 12) * panel * radialShade,
+  ];
 }
 
-function dangerZoneColor(px: number, py: number, angle: number, r: number): [number, number, number] {
+function dangerZoneColor(
+  px: number,
+  py: number,
+  angle: number,
+  r: number,
+): [number, number, number] {
   const swirl = fbm(
     px * 0.025 + Math.cos(angle * 4) * 30,
     py * 0.025 + Math.sin(angle * 4) * 30,
-    4
+    4,
   );
   const marble = fbm(px * 0.05 - 20, py * 0.05 + 10, 3);
   const mix = swirl * 0.6 + marble * 0.4;
   const t = (r - DANGER_NORM) / (GLOW_OUTER_START - DANGER_NORM);
-  return [
-    35 + mix * 40 + t * 15,
-    38 + mix * 35 + t * 20,
-    50 + mix * 70 + t * 40,
-  ];
+  return [35 + mix * 40 + t * 15, 38 + mix * 35 + t * 20, 50 + mix * 70 + t * 40];
 }
 
 function cyanGlow(r: number, center: number, width: number): [number, number, number] {
   const dist = Math.abs(r - center) / width;
   const intensity = Math.max(0, 1 - dist * dist);
-  return [
-    30 + intensity * 50,
-    140 + intensity * 115,
-    180 + intensity * 75,
-  ];
+  return [30 + intensity * 50, 140 + intensity * 115, 180 + intensity * 75];
 }
 
 function blendColors(
   a: [number, number, number],
   b: [number, number, number],
-  t: number
+  t: number,
 ): [number, number, number] {
-  return [
-    a[0] + (b[0] - a[0]) * t,
-    a[1] + (b[1] - a[1]) * t,
-    a[2] + (b[2] - a[2]) * t,
-  ];
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
 export function createArenaFloorTexture(size = 1024): THREE.CanvasTexture {

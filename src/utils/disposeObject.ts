@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 
 export function disposeObject(obj: THREE.Object3D) {
-  obj.traverse((child) => {
-    if ((child as any).isMesh) {
-      disposeMesh(child as THREE.Mesh);
+  obj.traverse(child => {
+    if (child instanceof THREE.Mesh) {
+      disposeMesh(child);
     }
   });
   obj.parent?.remove(obj);
@@ -17,10 +17,10 @@ function disposeMesh(mesh: THREE.Mesh) {
     for (const key in mat) {
       try {
         const value = mat[key as keyof THREE.Material];
-        if (value && (value as any).isTexture) {
-          (value as THREE.Texture).dispose();
+        if (value instanceof THREE.Texture) {
+          value.dispose();
         }
-      } catch (e) {
+      } catch {
         // ignore
       }
     }

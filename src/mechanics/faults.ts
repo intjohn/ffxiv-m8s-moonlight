@@ -47,7 +47,7 @@ export function classifyPlayerFaults(
   playerRole: PartyRoleName,
   pinkRoles: PartyRoleName[],
   playerDownBefore: boolean,
-  playerDownAfter: boolean
+  playerDownAfter: boolean,
 ): { fault: Fault | null; closeRecording: boolean } {
   if (playerDownBefore) {
     return { fault: null, closeRecording: true };
@@ -56,7 +56,7 @@ export function classifyPlayerFaults(
   let fault: Fault | null = null;
 
   if (payload.patch === 'cleave') {
-    const hit = payload.events.some((e) => e.role === playerRole && e.source === 'cleave');
+    const hit = payload.events.some(e => e.role === playerRole && e.source === 'cleave');
     if (hit) {
       const wave = (payload.index ?? 0) + 1;
       fault = { id: faultId++, type: 'cleave', wave };
@@ -66,27 +66,32 @@ export function classifyPlayerFaults(
 
   const inPinkGroup = pinkRoles.includes(playerRole);
   const pinkHitsOnPlayer = payload.events.filter(
-    (e) => e.role === playerRole && e.source === 'pink' && e.fromRole
+    e => e.role === playerRole && e.source === 'pink' && e.fromRole,
   );
-  const stackHits = payload.events.filter(
-    (e) => e.role === playerRole && e.source === 'stack'
-  );
+  const stackHits = payload.events.filter(e => e.role === playerRole && e.source === 'stack');
 
   if (inPinkGroup) {
     // Clipped = player's own pink circle damaged someone else (e.g. stood on stack)
     const clipped = payload.events.filter(
-      (e) =>
-        e.source === 'pink' &&
-        e.fromRole === playerRole &&
-        e.role !== playerRole
+      e => e.source === 'pink' && e.fromRole === playerRole && e.role !== playerRole,
     );
     if (clipped.length > 0) {
-      fault = { id: faultId++, type: 'murderer', wave: payload.patch, targets: clipped.map((e) => e.role) as PartyRoleName[] };
+      fault = {
+        id: faultId++,
+        type: 'murderer',
+        wave: payload.patch,
+        targets: clipped.map(e => e.role) as PartyRoleName[],
+      };
     }
   } else {
     for (const e of pinkHitsOnPlayer) {
       if (e.fromRole) {
-        fault = { id: faultId++, type: 'victim', wave: payload.patch, sources: [e.fromRole as PartyRoleName] };
+        fault = {
+          id: faultId++,
+          type: 'victim',
+          wave: payload.patch,
+          sources: [e.fromRole as PartyRoleName],
+        };
       }
     }
 

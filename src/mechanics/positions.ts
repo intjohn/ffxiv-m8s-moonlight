@@ -42,22 +42,19 @@ export function getSafeHalfFromCleave(clone: CloneData): SafeHalfInfo {
   };
 }
 
-export function isInDamagedHalf(
-  position: THREE.Vector3,
-  damagedNormal: THREE.Vector3
-): boolean {
+export function isInDamagedHalf(position: THREE.Vector3, damagedNormal: THREE.Vector3): boolean {
   return position.dot(damagedNormal) > 0;
 }
 
 export function getSpreadOrder(roles: PartyRoleName[]): PartyRoleName[] {
-  const isDps = roles.every((r) => r.startsWith('D'));
+  const isDps = roles.every(r => r.startsWith('D'));
   return isDps ? [...DPS_SPREAD_ORDER] : [...TH_SPREAD_ORDER];
 }
 
 export function computeSpreadPosition(
   role: PartyRoleName,
   spreadRoles: PartyRoleName[],
-  safeNormal: THREE.Vector3
+  safeNormal: THREE.Vector3,
 ): THREE.Vector3 {
   const order = getSpreadOrder(spreadRoles);
   const index = order.indexOf(role);
@@ -66,16 +63,10 @@ export function computeSpreadPosition(
   const safeAngle = Math.atan2(safeNormal.x, safeNormal.z);
   const arcSpan = Math.PI * 0.85;
   const startAngle = safeAngle - arcSpan / 2;
-  const angle = count === 1
-    ? safeAngle
-    : startAngle + (arcSpan / (count - 1)) * index;
+  const angle = count === 1 ? safeAngle : startAngle + (arcSpan / (count - 1)) * index;
 
   const radius = DANGER_ZONE_RADIUS - 1.5;
-  return new THREE.Vector3(
-    Math.sin(angle) * radius,
-    0,
-    Math.cos(angle) * radius
-  );
+  return new THREE.Vector3(Math.sin(angle) * radius, 0, Math.cos(angle) * radius);
 }
 
 export function computeStackPosition(safeNormal: THREE.Vector3): THREE.Vector3 {

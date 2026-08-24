@@ -1,6 +1,17 @@
 import { useCallback, useRef, useState } from 'react';
-import type { BindWrapper, GamepadButtonBindCode, GamepadButtonBindSlot, GamepadToggleBindSlot, KeyboardBindSlot } from '@/controls/binding';
-import { loadKeyBindConfig, saveKeyBindConfig, gamepadButtonBindCodeKeySchema, GAMEPAD_BUTTON_ID_MAP } from '@/controls/binding';
+import type {
+  BindWrapper,
+  GamepadButtonBindCode,
+  GamepadButtonBindSlot,
+  GamepadToggleBindSlot,
+  KeyboardBindSlot,
+} from '@/controls/binding';
+import {
+  loadKeyBindConfig,
+  saveKeyBindConfig,
+  gamepadButtonBindCodeKeySchema,
+  GAMEPAD_BUTTON_ID_MAP,
+} from '@/controls/binding';
 import { buttonIdPressed, getBindKey } from '@/controls/gamepadController';
 import { getKeyboardBindCodeFromEvent } from '@/controls/keyboardMouseController';
 import { GamepadTriggerManager } from '@/controls/gamepadTriggerManager';
@@ -13,20 +24,27 @@ export const useKeyBindConfig = () => {
     bindWrapperRef.current = loadKeyBindConfig();
   }
 
-  const [keyboardBindLabelMap, setKeyboardBindLabelMap] = useState<Record<KeyboardBindSlot, string>>(() => {
+  const [keyboardBindLabelMap, setKeyboardBindLabelMap] = useState<
+    Record<KeyboardBindSlot, string>
+  >(() => {
     return bindWrapperRef.current!.keyboard.getLabelMap();
   });
 
-  const [gamepadButtonBindLabelMap, setGamepadButtonBindLabelMap] = useState<Record<GamepadButtonBindSlot, string>>(() => {
+  const [gamepadButtonBindLabelMap, setGamepadButtonBindLabelMap] = useState<
+    Record<GamepadButtonBindSlot, string>
+  >(() => {
     return bindWrapperRef.current!.gamepad.button.getLabelMap();
   });
 
-  const [gamepadToggleBindMap, setGamepadToggleBindMap] = useState<Record<GamepadToggleBindSlot, boolean>>(() => {
+  const [gamepadToggleBindMap, setGamepadToggleBindMap] = useState<
+    Record<GamepadToggleBindSlot, boolean>
+  >(() => {
     return bindWrapperRef.current!.gamepad.toggle.getBindCopy();
   });
 
   const [keyboardListeningSlot, setKeyboardListeningSlot] = useState<KeyboardBindSlot | null>(null);
-  const [gamepadButtonListeningSlot, setGamepadButtonListeningSlot] = useState<GamepadButtonBindSlot | null>(null);
+  const [gamepadButtonListeningSlot, setGamepadButtonListeningSlot] =
+    useState<GamepadButtonBindSlot | null>(null);
 
   const cleanUpListenerRef = useRef<() => void>(null);
   const gamepadPollingIdRef = useRef<number | null>(null);
@@ -63,62 +81,64 @@ export const useKeyBindConfig = () => {
     };
   }, []);
 
+  const startGamepadButtonListening = useCallback(
+    (slot: GamepadButtonBindSlot) => {
+      cleanUpListenerRef.current?.();
+      cleanUpListenerRef.current = null;
+      setGamepadButtonListeningSlot(slot);
 
-  const startGamepadButtonListening = useCallback((slot: GamepadButtonBindSlot) => {
-    cleanUpListenerRef.current?.();
-    cleanUpListenerRef.current = null;
-    setGamepadButtonListeningSlot(slot);
+      const gamepadTriggerManager = new GamepadTriggerManager(gamepadTriggerMode);
+      let lastTs: number | null = null;
 
-    const gamepadTriggerManager = new GamepadTriggerManager(gamepadTriggerMode);
-    let lastTs: number | null = null;
+      // Memorize previously pressed buttons
+      const prev = new Map<string, boolean>();
 
-    // Memorize previously pressed buttons
-    const prev = new Map<string, boolean>();
+      const pollGamepadBindPress = (dt: number): GamepadButtonBindCode | null => {
+        const pads = navigator.getGamepads();
+        for (const pad of pads) {
+          if (!pad) continue;
 
-    const pollGamepadBindPress = (dt: number): GamepadButtonBindCode | null => {
-      const pads = navigator.getGamepads();
-      for (const pad of pads) {
-        if (!pad) continue;
+          // Get gamepad trigger state
+          gamepadTriggerManager.update(dt, pad);
 
-        // Get gamepad trigger state
-        gamepadTriggerManager.update(dt, pad);
+          // Then monitor buttons based on trigger state
+          for (const bindCodeKey of gamepadButtonBindCodeKeySchema.options) {
+            const pressed = buttonIdPressed(pad, GAMEPAD_BUTTON_ID_MAP[bindCodeKey]);
+            const triggerState = useControlStore.getState().gamepadTriggerState;
+            const bindKey = getBindKey({ key: bindCodeKey, trigger: triggerState });
+            const was = prev.get(bindKey) ?? false;
+            prev.set(bindKey, pressed);
+            if (pressed && !was) return { key: bindCodeKey, trigger: triggerState };
+          }
 
-        // Then monitor buttons based on trigger state
-        for (const bindCodeKey of gamepadButtonBindCodeKeySchema.options) {
-          const pressed = buttonIdPressed(pad, GAMEPAD_BUTTON_ID_MAP[bindCodeKey]);
-          const triggerState = useControlStore.getState().gamepadTriggerState;
-          const bindKey = getBindKey({ key: bindCodeKey, trigger: triggerState });
-          const was = prev.get(bindKey) ?? false;
-          prev.set(bindKey, pressed);
-          if (pressed && !was) return { key: bindCodeKey, trigger: triggerState };
+          return null;
         }
-
         return null;
-      }
-      return null;
-    }
+      };
 
-    const pollGamepadListening = (ts: number) => {
-      const dt = lastTs === null ? 0 : (ts - lastTs) / 1000;
-      lastTs = ts;
-      const pressed = pollGamepadBindPress(dt);
-      if (pressed !== null) {
-        bindWrapperRef.current!.gamepad.button.update(slot, pressed);
-        setGamepadButtonBindLabelMap(bindWrapperRef.current!.gamepad.button.getLabelMap());
-        saveKeyBindConfig(bindWrapperRef.current!);
-        stopListening();
-        return;
-      }
+      const pollGamepadListening = (ts: number) => {
+        const dt = lastTs === null ? 0 : (ts - lastTs) / 1000;
+        lastTs = ts;
+        const pressed = pollGamepadBindPress(dt);
+        if (pressed !== null) {
+          bindWrapperRef.current!.gamepad.button.update(slot, pressed);
+          setGamepadButtonBindLabelMap(bindWrapperRef.current!.gamepad.button.getLabelMap());
+          saveKeyBindConfig(bindWrapperRef.current!);
+          stopListening();
+          return;
+        }
+        gamepadPollingIdRef.current = requestAnimationFrame(pollGamepadListening);
+      };
+
       gamepadPollingIdRef.current = requestAnimationFrame(pollGamepadListening);
-    }
 
-    gamepadPollingIdRef.current = requestAnimationFrame(pollGamepadListening);
-
-    cleanUpListenerRef.current = () => {
-      cancelAnimationFrame(gamepadPollingIdRef.current!);
-      gamepadPollingIdRef.current = null;
-    };
-  }, [gamepadTriggerMode]);
+      cleanUpListenerRef.current = () => {
+        cancelAnimationFrame(gamepadPollingIdRef.current!);
+        gamepadPollingIdRef.current = null;
+      };
+    },
+    [gamepadTriggerMode],
+  );
 
   const setGamepadTriggerState = useControlStore(state => state.setGamepadTriggerState);
 

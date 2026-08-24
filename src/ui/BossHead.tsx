@@ -29,13 +29,8 @@ export type BossHeadProps = {
 
 const BossHead = ({ className }: BossHeadProps) => {
   return (
-    <svg
-      viewBox="0 0 120 112"
-      className={className}
-      role="img"
-      aria-label="Boss head"
-    >
-      {SPIKE_ANGLES_DEG.map((angle) => (
+    <svg viewBox="0 0 120 112" className={className} role="img" aria-label="Boss head">
+      {SPIKE_ANGLES_DEG.map(angle => (
         <polygon key={angle} points={spikePoints(angle)} fill="#e6c445" />
       ))}
       <circle cx={HEAD_CX} cy={HEAD_CY} r={HEAD_R} fill="#c4c4c4" />

@@ -6,7 +6,7 @@ type gameEvent = {
   id: number;
   remainSec: number;
   callback: () => void;
-}
+};
 
 class EventTimer {
   private idx = 0;
@@ -21,7 +21,7 @@ class EventTimer {
   clearTimeout(id: number) {
     this.events = this.events.filter(event => event.id !== id);
   }
-  
+
   update(dt: number) {
     for (let i = this.events.length - 1; i >= 0; i--) {
       this.events[i].remainSec -= dt;

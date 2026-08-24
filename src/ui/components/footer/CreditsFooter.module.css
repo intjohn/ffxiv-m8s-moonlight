@@ -16,7 +16,7 @@
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
-.creditsFooter[aria-expanded="true"] {
+.creditsFooter[aria-expanded='true'] {
   transform: translateY(0);
 }
 .creditsFooter.hidden {
@@ -92,7 +92,7 @@
   );
   z-index: -1;
 }
-.creditsFooter[aria-expanded="true"] .creditsToggle::after {
+.creditsFooter[aria-expanded='true'] .creditsToggle::after {
   background: var(--ff-bg-deep-top);
   bottom: -1px;
 }
@@ -100,7 +100,7 @@
   color: var(--ff-gold);
   background: transparent;
 }
-.creditsFooter[aria-expanded="true"] .creditsToggle {
+.creditsFooter[aria-expanded='true'] .creditsToggle {
   color: var(--ff-gold);
 }
 .creditsPanel {

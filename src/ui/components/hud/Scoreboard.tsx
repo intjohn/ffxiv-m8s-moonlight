@@ -8,30 +8,38 @@ import { useCallback } from 'react';
 function getFaultRow(fault: Fault) {
   switch (fault.type) {
     case 'cleave':
-      return <div className={styles.faultItem} key={fault.id}>
-        被第{fault.wave}發半場攻擊擊中.
-      </div>;
+      return (
+        <div className={styles.faultItem} key={fault.id}>
+          被第{fault.wave}發半場攻擊擊中.
+        </div>
+      );
     case 'murderer':
-      return <div className={styles.faultItem} key={fault.id}>
-        在第{fault.wave}波點名範圍攻擊中，波及到隊友{fault.targets.join('、')}.
-      </div>;
+      return (
+        <div className={styles.faultItem} key={fault.id}>
+          在第{fault.wave}波點名範圍攻擊中，波及到隊友{fault.targets.join('、')}.
+        </div>
+      );
     case 'victim':
-      return <div className={styles.faultItem} key={fault.id}>
-        在第{fault.wave}波點名範圍攻擊中，捲入隊友{fault.sources.join('、')}的範圍攻擊中.
-      </div>;
+      return (
+        <div className={styles.faultItem} key={fault.id}>
+          在第{fault.wave}波點名範圍攻擊中，捲入隊友{fault.sources.join('、')}的範圍攻擊中.
+        </div>
+      );
     case 'stack':
-      return <div className={styles.faultItem} key={fault.id}>
-        在第{fault.wave}波分攤攻擊中，未確實分攤傷害.
-      </div>;
+      return (
+        <div className={styles.faultItem} key={fault.id}>
+          在第{fault.wave}波分攤攻擊中，未確實分攤傷害.
+        </div>
+      );
   }
 }
 
 function getPerfectRow() {
-  return <div className={styles.perfectRow}>Perfect! You are awesome!</div>
+  return <div className={styles.perfectRow}>Perfect! You are awesome!</div>;
 }
 
 function getExcellentRow() {
-  return <div className={styles.excellentRow}>Excellent! You are prepared!</div>
+  return <div className={styles.excellentRow}>Excellent! You are prepared!</div>;
 }
 
 function getNoFaultRow(comboBreak: number) {
@@ -48,28 +56,30 @@ const Scoreboard = () => {
     location.reload();
   }, []);
 
-  return <div className={styles.scoreboard}>
-    <div className={styles.resultTitle}>Summary</div>
-    <div className={styles.resultRow}>
-      <span className={styles.resultLabel}>得分</span>
-      <span className={styles.resultValue}>{score}</span>
+  return (
+    <div className={styles.scoreboard}>
+      <div className={styles.resultTitle}>Summary</div>
+      <div className={styles.resultRow}>
+        <span className={styles.resultLabel}>得分</span>
+        <span className={styles.resultValue}>{score}</span>
+      </div>
+      <div className={styles.resultRow}>
+        <span className={styles.resultLabel}>連擊中斷次數</span>
+        <span className={styles.resultValue}>{comboBreak}</span>
+      </div>
+      <div className={styles.resultRow}>
+        <span className={styles.resultLabel}>存活狀態</span>
+        <span className={styles.resultValue}>{survived ? '存活' : '擊倒'}</span>
+      </div>
+      <div className={styles.resultFaults}>
+        <div className={styles.resultFaultsTitle}>表現點評</div>
+        {faults.length > 0 ? faults.map(fault => getFaultRow(fault)) : getNoFaultRow(comboBreak)}
+      </div>
+      <div className={styles.restartButtonRow}>
+        <Button onClick={restartGame}>重新開始</Button>
+      </div>
     </div>
-    <div className={styles.resultRow}>
-      <span className={styles.resultLabel}>連擊中斷次數</span>
-      <span className={styles.resultValue}>{comboBreak}</span>
-    </div>
-    <div className={styles.resultRow}>
-      <span className={styles.resultLabel}>存活狀態</span>
-      <span className={styles.resultValue}>{survived ? '存活' : '擊倒'}</span>
-    </div>
-    <div className={styles.resultFaults}>
-      <div className={styles.resultFaultsTitle}>表現點評</div>
-      {faults.length > 0 ? faults.map(fault => getFaultRow(fault)) : getNoFaultRow(comboBreak)}
-    </div>
-    <div className={styles.restartButtonRow}>
-      <Button onClick={restartGame}>重新開始</Button>
-    </div>
-  </div>;
+  );
 };
 
 export default Scoreboard;

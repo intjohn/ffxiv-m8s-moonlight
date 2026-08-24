@@ -64,7 +64,8 @@
   margin-bottom: 20px;
 }
 
-.controlHint, .gameModeHint {
+.controlHint,
+.gameModeHint {
   composes: innerText from '@/ui/styles/shared.module.css';
   text-align: center;
   font-size: 12px;

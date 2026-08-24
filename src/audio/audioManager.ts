@@ -1,6 +1,13 @@
 import * as THREE from 'three';
 
-export type SfxName = 'cloneCleave' | 'stackAOE' | 'playerAttack' | 'playerAttackHit' | 'jump' | 'countdown' | 'countdownEnd';
+export type SfxName =
+  | 'cloneCleave'
+  | 'stackAOE'
+  | 'playerAttack'
+  | 'playerAttackHit'
+  | 'jump'
+  | 'countdown'
+  | 'countdownEnd';
 
 const SFX_MAP: Record<SfxName, string> = {
   cloneCleave: 'ビーム砲1.mp3',
@@ -32,7 +39,7 @@ export function getListener() {
 
 export function playBgm() {
   const audioLoader = getLoader();
-  audioLoader.load('/retropark.mp3', (buffer) => {
+  audioLoader.load('/retropark.mp3', buffer => {
     bgm = new THREE.Audio(getListener());
     bgm.setBuffer(buffer);
     bgm.setLoop(true);
@@ -49,8 +56,10 @@ export function stopBgm() {
 
 export function playSfx(sfxName: SfxName, targetMesh?: THREE.Mesh | THREE.Group) {
   const loader = getLoader();
-  const sfx = targetMesh ? new THREE.PositionalAudio(getListener()) : new THREE.Audio(getListener());
-  loader.load(`/${SFX_MAP[sfxName]}`, (buffer) => {
+  const sfx = targetMesh
+    ? new THREE.PositionalAudio(getListener())
+    : new THREE.Audio(getListener());
+  loader.load(`/${SFX_MAP[sfxName]}`, buffer => {
     sfx.setBuffer(buffer);
     if (targetMesh && sfx instanceof THREE.PositionalAudio) {
       targetMesh.add(sfx);

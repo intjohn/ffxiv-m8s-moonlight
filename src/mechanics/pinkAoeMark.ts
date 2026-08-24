@@ -43,10 +43,7 @@ function createPinkCircle(): THREE.Mesh {
 
 function createPinkCircleExplosion(): THREE.Mesh {
   const material = createGroundMaterial(0xff44aa, 0.6);
-  const mesh = new THREE.Mesh(
-    new THREE.CircleGeometry(PINK_CIRCLE_RADIUS, 48),
-    material
-  );
+  const mesh = new THREE.Mesh(new THREE.CircleGeometry(PINK_CIRCLE_RADIUS, 48), material);
   mesh.rotation.x = -Math.PI / 2;
   return mesh;
 }
@@ -121,7 +118,8 @@ export class PinkAoeMark {
     mat.opacity = opacity;
     mat.needsUpdate = true;
     const diamond = this.blink.userData.diamond as THREE.Mesh;
-    diamond.rotation.y = cameraContext.horizontalAngle - (this.effect.parent?.parent?.rotation.y ?? 0);
+    diamond.rotation.y =
+      cameraContext.horizontalAngle - (this.effect.parent?.parent?.rotation.y ?? 0);
   }
 
   private updateFlash(now: number) {

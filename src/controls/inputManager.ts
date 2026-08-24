@@ -12,7 +12,7 @@ const SQRT_0_5 = Math.sqrt(0.5);
 export interface InputManagerOptions {
   canvas: HTMLCanvasElement;
   isLegacyMovement?: boolean;
-};
+}
 
 export interface Movement {
   rotating: { left: boolean } | null;
@@ -24,7 +24,7 @@ export interface Movement {
   cameraRotationDeltaY: number;
   cameraZoomDelta: number;
   canAdjustCamera: boolean;
-};
+}
 
 export class InputManager {
   private gamepadController: GamepadController | null = null;
@@ -66,9 +66,9 @@ export class InputManager {
     let controller: ControllerBase = this.keyboardMouseController;
 
     // Wire mouse control for both keyboard/mouse and gamepad controllers.
-    this.keyboardMouseController.subscribeMainRotation((rotation) => this.onMainRotation(rotation));
-    this.keyboardMouseController.subscribeSubRotation((rotation) => this.onSubRotation(rotation));
-    this.keyboardMouseController.subscribeZoom((delta) => this.onZoom(delta * MOUSE_ZOOM_FACTOR));
+    this.keyboardMouseController.subscribeMainRotation(rotation => this.onMainRotation(rotation));
+    this.keyboardMouseController.subscribeSubRotation(rotation => this.onSubRotation(rotation));
+    this.keyboardMouseController.subscribeZoom(delta => this.onZoom(delta * MOUSE_ZOOM_FACTOR));
     this.keyboardMouseController.subscribeBtnAutoMovePressed(() => this.onAutoRunningClicked());
     this.keyboardMouseController.subscribeBtnMainRotatePressed(() => this.onMainRotatePressed());
     this.keyboardMouseController.subscribeBtnMainRotateReleased(() => this.onMainRotateReleased());
@@ -77,8 +77,8 @@ export class InputManager {
 
     if (useGameStore.getState().inputDevice === 'gamepad') {
       this.gamepadController = new GamepadController();
-      this.gamepadController.subscribeMainRotation((rotation) => this.onCameraRotation(rotation));
-      this.gamepadController.subscribeZoom((delta) => this.onZoom(delta));
+      this.gamepadController.subscribeMainRotation(rotation => this.onCameraRotation(rotation));
+      this.gamepadController.subscribeZoom(delta => this.onZoom(delta));
       controller = this.gamepadController;
     } else {
       this.keyboardMouseController.subscribeBtnUpPressed(() => this.onKeyUpPressed());
@@ -94,11 +94,14 @@ export class InputManager {
       this.keyboardMouseController.subscribeBtnUpRightPressed(() => this.onKeyUpRightPressed());
       this.keyboardMouseController.subscribeBtnUpRightReleased(() => this.onKeyUpRightReleased());
 
-      this.cleanupHotbarClickListener = gameEventSystem.on('hotbarClick', (event: HotbarClickEvent) => {
-        if (this.enabled) {
-          this.handleAttackAction(event.actionId);
-        }
-      });
+      this.cleanupHotbarClickListener = gameEventSystem.on(
+        'hotbarClick',
+        (event: HotbarClickEvent) => {
+          if (this.enabled) {
+            this.handleAttackAction(event.actionId);
+          }
+        },
+      );
     }
 
     // Wire key-pressing actions based on which controller player has chosen.
@@ -174,7 +177,11 @@ export class InputManager {
       cameraRotationDeltaX: this.cameraRotationDeltaX,
       cameraRotationDeltaY: this.cameraRotationDeltaY,
       cameraZoomDelta: this.cameraZoomDelta,
-      canAdjustCamera: !this.keyMainRotate && !this.keySubRotate && !this.isLegacyMovement && (this.moving || this.rotating),
+      canAdjustCamera:
+        !this.keyMainRotate &&
+        !this.keySubRotate &&
+        !this.isLegacyMovement &&
+        (this.moving || this.rotating),
     };
     this.cameraRotationDeltaX = 0;
     this.cameraRotationDeltaY = 0;
@@ -200,7 +207,7 @@ export class InputManager {
    * Handles the attack action. This is separated from the onAttackAction method
    * to prevent actionPressed event being recursively triggered by the hotbarClick event.
    * @param action - The attack action to handle.
-   * @returns 
+   * @returns
    */
   private handleAttackAction(action: AttackAction) {
     if (!this.enabled) return;
@@ -389,7 +396,7 @@ export class InputManager {
           this.movingLeft = 0;
         } else if (this.keyStrafeLeft || this.keyStrafeRight) {
           this.facingForward = SQRT_0_5;
-          this.facingLeft = (-strafeLeft) * SQRT_0_5;
+          this.facingLeft = -strafeLeft * SQRT_0_5;
           this.movingForward = -1;
           this.movingLeft = 0;
         } else {
@@ -486,4 +493,4 @@ export class InputManager {
       }
     }
   }
-};
+}

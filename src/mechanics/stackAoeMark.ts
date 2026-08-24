@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { gTimer } from "../events/eventTimer";
+import { gTimer } from '../events/eventTimer';
 import { STACK_CIRCLE_RADIUS } from '../constants';
 import { disposeObject } from '../utils/disposeObject';
 import { STACK_RESOLVE_FLASH_DURATION } from './timing';
@@ -24,7 +24,11 @@ const CHEVRON_SPECS = [
   { color: 0xffb078, opacity: 0.65, scale: 0.45, y: 5.2 },
 ] as const;
 
-function createGlowMaterial(color: number, opacity: number, side: THREE.Side = THREE.FrontSide): THREE.MeshBasicMaterial {
+function createGlowMaterial(
+  color: number,
+  opacity: number,
+  side: THREE.Side = THREE.FrontSide,
+): THREE.MeshBasicMaterial {
   return new THREE.MeshBasicMaterial({
     color,
     transparent: true,
@@ -39,7 +43,7 @@ function createArrowMesh(
   color = STACK_MARK_COLOR,
   opacity = 0.85,
   scale = 1,
-  side: THREE.Side = THREE.FrontSide
+  side: THREE.Side = THREE.FrontSide,
 ): THREE.Mesh {
   const arrowShape = new THREE.Shape();
   arrowShape.moveTo(0, 2.0 * scale);
@@ -49,7 +53,7 @@ function createArrowMesh(
 
   return new THREE.Mesh(
     new THREE.ShapeGeometry(arrowShape),
-    createGlowMaterial(color, opacity, side)
+    createGlowMaterial(color, opacity, side),
   );
 }
 
@@ -59,7 +63,7 @@ function addGroundArrowWithTails(
   z: number,
   ry: number,
   materials: THREE.MeshBasicMaterial[],
-  animatedMeshes: THREE.Mesh[]
+  animatedMeshes: THREE.Mesh[],
 ): void {
   const outwardX = x === 0 ? 0 : Math.sign(x);
   const outwardZ = z === 0 ? 0 : Math.sign(z);
@@ -77,7 +81,7 @@ function addGroundArrowWithTails(
     const tail = createArrowMesh(
       STACK_TAIL_COLORS[i],
       STACK_TAIL_OPACITIES[i],
-      STACK_TAIL_SCALES[i]
+      STACK_TAIL_SCALES[i],
     );
     tail.rotation.x = -Math.PI / 2;
     tail.rotation.z = ry;
@@ -95,7 +99,7 @@ function createStackMark(): THREE.Group {
 
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(STACK_CIRCLE_RADIUS - STACK_RING_WIDTH, STACK_CIRCLE_RADIUS, 64),
-    createGlowMaterial(0xffffcc, 0.75)
+    createGlowMaterial(0xffffcc, 0.75),
   );
   ring.rotation.x = -Math.PI / 2;
   group.add(ring);
@@ -144,9 +148,9 @@ function createStackMark(): THREE.Group {
 
   group.userData.isStackMark = true;
   group.userData.materials = materials;
-  group.userData.baseOpacities = materials.map((m) => m.opacity);
+  group.userData.baseOpacities = materials.map(m => m.opacity);
   group.userData.animatedMeshes = animatedMeshes;
-  group.userData.baseScales = animatedMeshes.map((m) => m.scale.clone());
+  group.userData.baseScales = animatedMeshes.map(m => m.scale.clone());
   group.userData.chevrons = chevrons;
 
   return group;
@@ -171,7 +175,12 @@ export class StackAoeMark {
   private onExploded?: () => void;
   private done: boolean = false;
   private resolved: boolean = false;
-  private explodeWaves: { mesh: THREE.Mesh, material: THREE.MeshBasicMaterial, startOpacity: number, endScale: number }[] = [];
+  private explodeWaves: {
+    mesh: THREE.Mesh;
+    material: THREE.MeshBasicMaterial;
+    startOpacity: number;
+    endScale: number;
+  }[] = [];
   private explodeCore: THREE.Mesh | null = null;
   private explodePillar: THREE.Mesh | null = null;
 
@@ -238,12 +247,13 @@ export class StackAoeMark {
       mesh.scale.set(
         baseScales[i].x * scaleFactor,
         baseScales[i].y * scaleFactor,
-        baseScales[i].z * scaleFactor
+        baseScales[i].z * scaleFactor,
       );
     });
 
     const chevrons = mark.userData.chevrons as THREE.Group;
-    chevrons.rotation.y = cameraContext.horizontalAngle - (this.effect.parent?.parent?.rotation.y ?? 0);
+    chevrons.rotation.y =
+      cameraContext.horizontalAngle - (this.effect.parent?.parent?.rotation.y ?? 0);
   }
 
   private drawFlash(now: number) {
@@ -280,20 +290,17 @@ export class StackAoeMark {
   private createStackAoeFlash(): THREE.Group {
     const group = new THREE.Group();
     const coreMat = createGroundMaterial(0xffee88, 0.85);
-    this.explodeCore = new THREE.Mesh(
-      new THREE.CircleGeometry(STACK_CIRCLE_RADIUS, 48),
-      coreMat
-    );
+    this.explodeCore = new THREE.Mesh(new THREE.CircleGeometry(STACK_CIRCLE_RADIUS, 48), coreMat);
     this.explodeCore.rotation.x = -Math.PI / 2;
     this.explodeCore.position.y = 0.14;
     this.explodeCore.scale.setScalar(0.3);
     group.add(this.explodeCore);
-  
-    this.explodeWaves = EXPLODE_WAVE_SPECS.map((spec) => {
+
+    this.explodeWaves = EXPLODE_WAVE_SPECS.map(spec => {
       const material = createGroundMaterial(spec.color, spec.startOpacity);
       const mesh = new THREE.Mesh(
         new THREE.RingGeometry(STACK_CIRCLE_RADIUS * 0.85, STACK_CIRCLE_RADIUS, 48),
-        material
+        material,
       );
       mesh.rotation.x = -Math.PI / 2;
       mesh.position.y = spec.y;
@@ -301,16 +308,13 @@ export class StackAoeMark {
       group.add(mesh);
       return { mesh, material, startOpacity: spec.startOpacity, endScale: spec.endScale };
     });
-  
+
     const pillarMat = createGroundMaterial(0xffee88, 0.55);
-    this.explodePillar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.9, 0.9, 1, 12),
-      pillarMat
-    );
+    this.explodePillar = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 1, 12), pillarMat);
     this.explodePillar.position.y = 0.5;
     this.explodePillar.scale.set(1, 0.2, 1);
     group.add(this.explodePillar);
-  
+
     return group;
   }
 }

@@ -115,7 +115,7 @@ export class FloatingCombatTextManager {
       sprite.userData.deltaTime += delta;
       const t = Math.min(sprite.userData.deltaTime / FLOATING_COMBAT_TEXT_DURATION, 1);
       sprite.position.y = START_Y + RISE * t;
-      sprite.material.opacity = (t > 0.5) ? (1 - t) * 2 : 1;
+      sprite.material.opacity = t > 0.5 ? (1 - t) * 2 : 1;
 
       if (t >= 1) {
         sprite.parent?.remove(sprite);

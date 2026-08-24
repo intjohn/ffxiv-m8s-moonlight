@@ -1,8 +1,8 @@
-import { SkillCastEvent } from "@/events/gameEvents";
-import { gameEventSystem } from "@/events/gameEventSystem";
-import { GameContext } from "@/gameContext";
-import { getBossHitImpactPoint } from "@/mechanics/bossCloneMesh";
-import { ThunderBolt } from "@/skills/thunerBolt";
+import { SkillCastEvent } from '@/events/gameEvents';
+import { gameEventSystem } from '@/events/gameEventSystem';
+import { GameContext } from '@/gameContext';
+import { getBossHitImpactPoint } from '@/mechanics/bossCloneMesh';
+import { ThunderBolt } from '@/skills/thunerBolt';
 
 export class ProjectileSystem {
   private thunderBolt: ThunderBolt;
@@ -33,7 +33,11 @@ export class ProjectileSystem {
       this.thunderBolt.shootbolt(startPos, endPos, () => {
         if (points > 0) {
           this.gameContext.arena?.vibrateBoss();
-          this.gameContext.floatingCombatTextManager?.playFloatingCombatText(boss, points, isBonus ? 'bonus' : 'score');
+          this.gameContext.floatingCombatTextManager?.playFloatingCombatText(
+            boss,
+            points,
+            isBonus ? 'bonus' : 'score',
+          );
           gameEventSystem.emit('score', { points, isBonus });
         }
       });

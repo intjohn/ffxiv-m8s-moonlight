@@ -1,8 +1,8 @@
-import { useControlStore } from "@/store/controlStore";
-import { type GamepadTriggerMode } from "@/store/gameStore";
-import { GAMEPAD_TRIGGER_HOLD_THRESHOLD } from "@/constants";
-import { type GamepadButton, GAMEPAD_BUTTON_ID_MAP } from "@/controls/binding";
-import { buttonIdPressed } from "./gamepadController";
+import { useControlStore } from '@/store/controlStore';
+import { type GamepadTriggerMode } from '@/store/gameStore';
+import { GAMEPAD_TRIGGER_HOLD_THRESHOLD } from '@/constants';
+import { type GamepadButton, GAMEPAD_BUTTON_ID_MAP } from '@/controls/binding';
+import { buttonIdPressed } from './gamepadController';
 
 type TriggerButton = Extract<GamepadButton, 'LT' | 'RT'>;
 
@@ -52,10 +52,10 @@ export class GamepadTriggerManager {
   }
 
   public update(dt: number, pad: Gamepad) {
-    for (const [
-      key,
-      { onPressed, onReleased }
-    ] of Object.entries(this.buttonState) as [TriggerButton, TriggerButtonState][]) {
+    for (const [key, { onPressed, onReleased }] of Object.entries(this.buttonState) as [
+      TriggerButton,
+      TriggerButtonState,
+    ][]) {
       const pressed = buttonIdPressed(pad, GAMEPAD_BUTTON_ID_MAP[key]);
       if (pressed) onPressed(dt);
       else onReleased(dt);
@@ -71,7 +71,7 @@ export class GamepadTriggerManager {
   private handleLtReleasedClickMode(_dt: number) {
     if (this.buttonState.LT.pressed) {
       this.buttonState.LT.pressed = false;
-      useControlStore.getState().setGamepadTriggerState(prev => prev === 'LT' ? '' : 'LT');
+      useControlStore.getState().setGamepadTriggerState(prev => (prev === 'LT' ? '' : 'LT'));
     }
   }
 
@@ -126,7 +126,7 @@ export class GamepadTriggerManager {
   private handleRtReleasedClickMode(_dt: number) {
     if (this.buttonState.RT.pressed) {
       this.buttonState.RT.pressed = false;
-      useControlStore.getState().setGamepadTriggerState(prev => prev === 'RT' ? '' : 'RT');
+      useControlStore.getState().setGamepadTriggerState(prev => (prev === 'RT' ? '' : 'RT'));
     }
   }
 

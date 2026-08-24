@@ -1,6 +1,11 @@
 import { ControllerBase } from './controllerBase.ts';
 import type { ControllerRotation } from './controllerBase.ts';
-import { KeyboardBindCode, keyboardBindCodeSchema, type KeyboardBindSlot, loadKeyBindConfig } from './binding.ts';
+import {
+  KeyboardBindCode,
+  keyboardBindCodeSchema,
+  type KeyboardBindSlot,
+  loadKeyBindConfig,
+} from './binding.ts';
 import { isMacOS } from '@/utils/utils.ts';
 
 const IS_MAC_OS = isMacOS();
@@ -140,7 +145,11 @@ export class KeyboardMouseController extends ControllerBase {
       if (handler) {
         handler();
         this.armedMouseHandlerMap.delete(e.button);
-        if (!this.btnMainRotatePressed && !this.btnSubRotatePressed && document.pointerLockElement === this.canvas) {
+        if (
+          !this.btnMainRotatePressed &&
+          !this.btnSubRotatePressed &&
+          document.pointerLockElement === this.canvas
+        ) {
           document.exitPointerLock();
         }
       }
@@ -182,15 +191,26 @@ export class KeyboardMouseController extends ControllerBase {
     const { keyboard: keyboardBinds } = loadKeyBindConfig();
 
     // Map bind codes to handlers.
-    Object.keys(this.slotHandlerMap).forEach((slot) => {
-      const bindCodeString = getKeyboardBindCodeString(keyboardBinds.getBindCode(slot as KeyboardBindSlot));
+    Object.keys(this.slotHandlerMap).forEach(slot => {
+      const bindCodeString = getKeyboardBindCodeString(
+        keyboardBinds.getBindCode(slot as KeyboardBindSlot),
+      );
       this.keyHandlerMap.set(bindCodeString, this.slotHandlerMap[slot as KeyboardBindSlot]);
     });
 
     // Map mouse buttons to handlers.
-    this.mouseHandlerMap.set(MouseButtonCode.primary, [() => this.handleMousePrimaryBtnDown(), () => this.handleMousePrimaryBtnUp()]);
-    this.mouseHandlerMap.set(MouseButtonCode.secondary, [() => this.handleMouseSecondaryBtnDown(), () => this.handleMouseSecondaryBtnUp()]);
-    this.mouseHandlerMap.set(MouseButtonCode.middle, [this._onBtnAutoMovePressed, this._onBtnAutoMoveReleased]);
+    this.mouseHandlerMap.set(MouseButtonCode.primary, [
+      () => this.handleMousePrimaryBtnDown(),
+      () => this.handleMousePrimaryBtnUp(),
+    ]);
+    this.mouseHandlerMap.set(MouseButtonCode.secondary, [
+      () => this.handleMouseSecondaryBtnDown(),
+      () => this.handleMouseSecondaryBtnUp(),
+    ]);
+    this.mouseHandlerMap.set(MouseButtonCode.middle, [
+      this._onBtnAutoMovePressed,
+      this._onBtnAutoMoveReleased,
+    ]);
 
     // Register keyboard/mouse event listeners.
     this.registerEventListeners();

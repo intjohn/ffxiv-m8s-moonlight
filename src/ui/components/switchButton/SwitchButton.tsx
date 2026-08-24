@@ -15,13 +15,13 @@ interface BaseProps<T> {
 
 type LinkedProps<T, S extends string> =
   | {
-    slotName: S;
-    onChange: (value: T, name: S) => void;
-  }
+      slotName: S;
+      onChange: (value: T, name: S) => void;
+    }
   | {
-    slotName?: undefined;
-    onChange: (value: T) => void;
-  };
+      slotName?: undefined;
+      onChange: (value: T) => void;
+    };
 
 type SwitchButtonProps<T, S extends string> = BaseProps<T> & LinkedProps<T, S>;
 
@@ -35,7 +35,7 @@ const SwitchButton = <T, S extends string>({
   disabled = false,
 }: SwitchButtonProps<T, S>) => {
   const enrichedOptions = useMemo(() => {
-    return options.map((option) => ({
+    return options.map(option => ({
       ...option,
       onClick: () => {
         if (slotName !== undefined) {
@@ -43,17 +43,21 @@ const SwitchButton = <T, S extends string>({
         } else {
           (onChange as (value: T) => void)(option.value);
         }
-      }
+      },
     }));
   }, [options, slotName, onChange]);
 
   return (
     <div className={clsx(styles.wrapper, className, disabled && styles.disabled)}>
-      {enrichedOptions.map((option) => (
+      {enrichedOptions.map(option => (
         <button
           key={option.label}
           type="button"
-          className={clsx(styles.option, selectedValue === option.value && styles.selected, narrow && styles.narrow)}
+          className={clsx(
+            styles.option,
+            selectedValue === option.value && styles.selected,
+            narrow && styles.narrow,
+          )}
           onClick={option.onClick}
           disabled={disabled}
         >

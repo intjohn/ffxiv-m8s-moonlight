@@ -13,13 +13,13 @@ Open http://localhost:3000
 
 ## Controls
 
-| Input | Action |
-|-------|--------|
-| W/S | Forward / backward |
-| A/D | Rotate (or strafe with RMB) |
-| Q/E | Strafe |
-| Mouse drag | Camera / player rotation |
-| SPACE (default) | Rhythm hit |
+| Input           | Action                      |
+| --------------- | --------------------------- |
+| W/S             | Forward / backward          |
+| A/D             | Rotate (or strafe with RMB) |
+| Q/E             | Strafe                      |
+| Mouse drag      | Camera / player rotation    |
+| SPACE (default) | Rhythm hit                  |
 
 Rhythm key is configurable at start (SPACE, 1, or left mouse).
 

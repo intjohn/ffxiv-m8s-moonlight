@@ -10,7 +10,12 @@ export interface SpreadHintProps {
   className?: string;
 }
 
-const DEFAULT_LABELS = ['MT', 'H1', 'ST', 'H2'] as const satisfies [PartyRoleName, PartyRoleName, PartyRoleName, PartyRoleName];
+const DEFAULT_LABELS = ['MT', 'H1', 'ST', 'H2'] as const satisfies [
+  PartyRoleName,
+  PartyRoleName,
+  PartyRoleName,
+  PartyRoleName,
+];
 
 /** Clock-ish angles (deg, math CCW from +x) for ~8, ~7, ~5, ~4 with a wider gap at 6. */
 const SLOT_ANGLES_DEG = [210, 250, 290, 330] as const;
@@ -40,26 +45,12 @@ const SpreadHint = ({ labels = DEFAULT_LABELS, playerRole, className }: SpreadHi
         role="img"
       >
         <title>Spread positions</title>
-        <circle
-          cx={CX}
-          cy={CY}
-          r={OUTER_R}
-          fill="none"
-          stroke="#fff"
-          strokeWidth={1.5}
-        />
+        <circle cx={CX} cy={CY} r={OUTER_R} fill="none" stroke="#fff" strokeWidth={1.5} />
         {SLOT_ANGLES_DEG.map((angle, i) => {
           const { x, y } = slotCenter(angle);
           return (
             <g key={angle} className={playerRole === labels[i] ? styles.active : ''}>
-              <circle
-                cx={x}
-                cy={y}
-                r={SMALL_R}
-                fill="none"
-                stroke="#fff"
-                strokeWidth={1.5}
-              />
+              <circle cx={x} cy={y} r={SMALL_R} fill="none" stroke="#fff" strokeWidth={1.5} />
               <text
                 className={styles.label}
                 x={x}

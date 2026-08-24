@@ -31,7 +31,12 @@ const KeyBindButton = <T extends string>({
   return (
     <div className={styles.keyBindButtonWrapper}>
       <label className={styles.keyBindButtonLabel}>{label}</label>
-      <button type="button" className={styles.keyBindButton} onClick={handleButtonClick} disabled={isReadOnly}>
+      <button
+        type="button"
+        className={styles.keyBindButton}
+        onClick={handleButtonClick}
+        disabled={isReadOnly}
+      >
         {isPolling ? pollingText : bindDisplay}
       </button>
     </div>

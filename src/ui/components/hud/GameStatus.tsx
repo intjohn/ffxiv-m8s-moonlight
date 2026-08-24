@@ -23,9 +23,15 @@ const GameStatus = () => {
 
   return (
     <div className={styles.gameStatus} ref={handleStatusMount}>
-      <div className={styles.row}>分數：<span ref={scoreRef}>0</span></div>
-      <div className={styles.row}>施放技能：<span>{skillCast}</span></div>
-      <div className={styles.row}>連擊中斷：<span>{comboBreak}</span></div>
+      <div className={styles.row}>
+        分數：<span ref={scoreRef}>0</span>
+      </div>
+      <div className={styles.row}>
+        施放技能：<span>{skillCast}</span>
+      </div>
+      <div className={styles.row}>
+        連擊中斷：<span>{comboBreak}</span>
+      </div>
     </div>
   );
 };

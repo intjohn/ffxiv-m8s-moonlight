@@ -42,7 +42,7 @@ const Slider = ({
         step={step}
         value={value}
         disabled={disabled}
-        onChange={(event) => onChange(Number(event.target.value))}
+        onChange={event => onChange(Number(event.target.value))}
         style={{ '--progress': `${progress}%` } as React.CSSProperties}
       />
       <div className={styles.value}>{value}</div>

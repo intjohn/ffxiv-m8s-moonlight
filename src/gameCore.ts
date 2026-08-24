@@ -1,8 +1,5 @@
 import * as THREE from 'three';
-import {
-  clampCameraDistance,
-  loadCameraDistance,
-} from './camera/cameraDistance.ts';
+import { clampCameraDistance, loadCameraDistance } from './camera/cameraDistance.ts';
 import { loadTiltCamera } from './camera/tiltCamera.ts';
 import { Character } from './character/character.ts';
 import {
@@ -28,10 +25,7 @@ import { FloatingCombatTextManager } from './combat/floatingCombatText.ts';
 import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
 import { playSfx } from './audio/audioManager.ts';
 import { applyDeadZone } from './mechanics/damage.ts';
-import {
-  classifyPlayerFaults,
-  type DamageResolvedPayload,
-} from './mechanics/faults.ts';
+import { classifyPlayerFaults, type DamageResolvedPayload } from './mechanics/faults.ts';
 import { COUNTDOWN_DURATION } from './mechanics/timing.ts';
 import { NpcStrategyAI } from './ai/npcStrategy.ts';
 import { getSkillSystem, SkillSystem } from './skills/skillSystem.ts';
@@ -121,7 +115,7 @@ export class Game {
     this.startGame();
     gTimer.connect(document);
     gTimer.reset();
-    requestAnimationFrame((ts) => this.animate(ts));
+    requestAnimationFrame(ts => this.animate(ts));
   }
 
   private initThree() {
@@ -135,7 +129,7 @@ export class Game {
       35,
       window.innerWidth / window.innerHeight,
       0.1,
-      1000
+      1000,
     );
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -200,7 +194,12 @@ export class Game {
   private spawnCharacters(playerRole: PartyRoleName) {
     for (const r of ALL_ROLES) {
       const pos = DEFAULT_ROLE_POSITIONS[r];
-      const char = new Character(r, { x: pos.x, y: 0, z: pos.z }, this.gameContext, r === playerRole);
+      const char = new Character(
+        r,
+        { x: pos.x, y: 0, z: pos.z },
+        this.gameContext,
+        r === playerRole,
+      );
       char.placeAt(new THREE.Vector3(pos.x, 0, pos.z), pos.rotation);
       char.addToScene(this.scene);
 
@@ -229,7 +228,7 @@ export class Game {
 
     const arrow = new THREE.Mesh(
       new THREE.ShapeGeometry(arrowShape),
-      new THREE.MeshLambertMaterial({ color: 0xffff00, side: THREE.DoubleSide })
+      new THREE.MeshLambertMaterial({ color: 0xffff00, side: THREE.DoubleSide }),
     );
     arrow.rotation.x = -Math.PI / 2;
     arrow.position.y = 0.05;
@@ -283,20 +282,22 @@ export class Game {
       return;
     }
 
-    let moveDistance = 0;
     let airVx = 0;
     let airVz = 0;
-    let moveYaw = faceYaw;
 
     if (movement.moving) {
       // Movement moving is character based.
-      moveDistance = movement.moving.forward < 0 ? PC_BACKOFF_SPEED * dt : PC_MOVE_SPEED * dt;
-      moveYaw = faceYaw + Math.atan2(movement.moving.left, movement.moving.forward);
+      const moveDistance = movement.moving.forward < 0 ? PC_BACKOFF_SPEED * dt : PC_MOVE_SPEED * dt;
+      const moveYaw = faceYaw + Math.atan2(movement.moving.left, movement.moving.forward);
 
       const yawDiffX = Math.sin(faceYaw - camYaw);
       if (yawDiffX && this.isCameraPivot) {
-        const currentCameraDistance = calculateXzDistance(this.player.getPosition(), this.camera.position);
-        const yawOffset = yawDiffX * 0.03 * (currentCameraDistance - this.cameraDistance) / currentCameraDistance;
+        const currentCameraDistance = calculateXzDistance(
+          this.player.getPosition(),
+          this.camera.position,
+        );
+        const yawOffset =
+          (yawDiffX * 0.03 * (currentCameraDistance - this.cameraDistance)) / currentCameraDistance;
         faceYaw += yawOffset;
         this.player.rotateTo(faceYaw);
         this.cameraAngle.horizontal -= yawOffset;
@@ -332,18 +333,25 @@ export class Game {
     if (movement?.cameraRotationDeltaY) {
       this.cameraAngle.vertical = Math.max(
         0.1,
-        Math.min(Math.PI / 2.5, this.cameraAngle.vertical + movement.cameraRotationDeltaY * CAMERA_ROTATION_SCALE)
+        Math.min(
+          Math.PI / 2.5,
+          this.cameraAngle.vertical + movement.cameraRotationDeltaY * CAMERA_ROTATION_SCALE,
+        ),
       );
     }
 
     if (movement?.cameraZoomDelta) {
       this.cameraTargetDistance = clampCameraDistance(
-        this.cameraDistance + movement.cameraZoomDelta * CAMERA_ZOOM_STEP
+        this.cameraDistance + movement.cameraZoomDelta * CAMERA_ZOOM_STEP,
       );
     }
 
     if (this.cameraDistance !== this.cameraTargetDistance) {
-      this.cameraDistance = THREE.MathUtils.lerp(this.cameraDistance, this.cameraTargetDistance, CAMERA_ZOOM_LERP_FACTOR);
+      this.cameraDistance = THREE.MathUtils.lerp(
+        this.cameraDistance,
+        this.cameraTargetDistance,
+        CAMERA_ZOOM_LERP_FACTOR,
+      );
     }
 
     const playerPos = this.player.getPosition();
@@ -351,7 +359,8 @@ export class Game {
     if (movement?.canAdjustCamera) {
       const current = this.cameraAngle.horizontal;
       const target = this.player.getRotation() - Math.PI;
-      const shortest = THREE.MathUtils.euclideanModulo(target - current + Math.PI, Math.PI * 2) - Math.PI;
+      const shortest =
+        THREE.MathUtils.euclideanModulo(target - current + Math.PI, Math.PI * 2) - Math.PI;
       this.cameraAngle.horizontal = current + shortest * 0.15;
     }
     const h = this.cameraAngle.horizontal;
@@ -374,7 +383,7 @@ export class Game {
     if (this.faultsClosed) return;
 
     const playerRole = this.playerRole;
-    const playerEvents = payload.events.filter((e) => e.role === playerRole);
+    const playerEvents = payload.events.filter(e => e.role === playerRole);
     const playerDownAfter = this.player.getIsDown();
     const playerDownBefore = playerDownAfter && playerEvents.length === 0;
 
@@ -391,7 +400,7 @@ export class Game {
       playerRole,
       pinkRoles,
       playerDownBefore,
-      playerDownAfter
+      playerDownAfter,
     );
     if (fault) {
       useScoreStore.setState({ faults: [...useScoreStore.getState().faults, fault] });
@@ -448,7 +457,7 @@ export class Game {
   }
 
   private animate(ts: DOMHighResTimeStamp) {
-    requestAnimationFrame((ts) => this.animate(ts));
+    requestAnimationFrame(ts => this.animate(ts));
 
     gTimer.update(ts);
     const now = gTimer.getElapsed();

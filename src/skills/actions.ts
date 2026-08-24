@@ -1,4 +1,4 @@
-import type { KeyboardBindSlot, GamepadButtonBindSlot } from "@/controls/binding";
+import type { KeyboardBindSlot, GamepadButtonBindSlot } from '@/controls/binding';
 
 export type AttackAction = 'skill1' | 'skill2' | 'skill3' | 'skill4' | 'ability1' | 'ability2';
 export type AllAction = AttackAction | 'jump';
@@ -94,16 +94,36 @@ export const ACTION_METADATA = {
     baseScore: 3,
     bonuses: [
       { prevCombo: 'skill2', prevAbility: null, bonus: 2, makeHighlighted: [] as AttackAction[] },
-      { prevCombo: 'skill3', prevAbility: null, bonus: 2, makeHighlighted: ['ability2'] as AttackAction[] },
-      { prevCombo: 'skill4', prevAbility: 'ability2', bonus: 4, makeHighlighted: [] as AttackAction[] },
+      {
+        prevCombo: 'skill3',
+        prevAbility: null,
+        bonus: 2,
+        makeHighlighted: ['ability2'] as AttackAction[],
+      },
+      {
+        prevCombo: 'skill4',
+        prevAbility: 'ability2',
+        bonus: 4,
+        makeHighlighted: [] as AttackAction[],
+      },
     ] as AbilityBonus[],
   },
   ability2: {
     type: 'ability',
     baseScore: 3,
     bonuses: [
-      { prevCombo: 'skill3', prevAbility: 'ability1', bonus: 4, makeHighlighted: [] as AttackAction[] },
-      { prevCombo: 'skill4', prevAbility: null, bonus: 2, makeHighlighted: ['ability1'] as AttackAction[] },
+      {
+        prevCombo: 'skill3',
+        prevAbility: 'ability1',
+        bonus: 4,
+        makeHighlighted: [] as AttackAction[],
+      },
+      {
+        prevCombo: 'skill4',
+        prevAbility: null,
+        bonus: 2,
+        makeHighlighted: ['ability1'] as AttackAction[],
+      },
     ],
   },
 } as const satisfies Partial<Record<AllAction, SkillMetadata | AbilityMetadata>>;

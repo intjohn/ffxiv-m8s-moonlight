@@ -3,4 +3,4 @@ export type BarButtonStatus = {
   highlighted: boolean;
   cdProgress: number;
   pressed: boolean;
-}
+};

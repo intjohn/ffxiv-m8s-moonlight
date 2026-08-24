@@ -62,11 +62,11 @@ function createExplosion(): THREE.Group {
     { color: COLOR_RING_OUTER, startOpacity: 0.7, endScale: 3.2, radius: 0.7 },
   ] as const;
 
-  const rings = ringSpecs.map((spec) => {
+  const rings = ringSpecs.map(spec => {
     const material = createGlowMaterial(spec.color, spec.startOpacity);
     const mesh = new THREE.Mesh(
       new THREE.RingGeometry(spec.radius * 0.7, spec.radius, 32),
-      material
+      material,
     );
     mesh.scale.setScalar(0.2);
     group.add(mesh);
@@ -162,7 +162,7 @@ export class ThunderBolt {
   }
 
   // Unlimited FPS update for thunder bolt animation
-  updateRender(now: number,alpha: number) {
+  updateRender(now: number, alpha: number) {
     alpha = Math.max(Math.min(alpha, 1), 0);
 
     for (const bolt of this.activeBolts) {

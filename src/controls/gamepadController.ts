@@ -8,9 +8,7 @@ import {
   type GamepadToggleBindWrapper,
 } from './binding.ts';
 import { type GamepadTriggerMode, useGameStore } from '../store/gameStore.ts';
-import {
-  useControlStore,
-} from '@/store/controlStore.ts';
+import { useControlStore } from '@/store/controlStore.ts';
 import { GamepadTriggerManager } from './gamepadTriggerManager.ts';
 import { GAMEPAD_CAM_ZOOM_FACTOR } from '@/constants';
 
@@ -66,7 +64,10 @@ const FIXED_BIND_SLOT_BUTTON_MAP = {
  * Call update() once per animation frame while active.
  */
 export class GamepadController extends ControllerBase {
-  private bindCodeHandlerMap = new Map<string, { bindCode: GamepadButtonBindCode, handler: GamepadButtonHandlers }>();
+  private bindCodeHandlerMap = new Map<
+    string,
+    { bindCode: GamepadButtonBindCode; handler: GamepadButtonHandlers }
+  >();
   private prevButtons = new Map<string, boolean>();
   private moveStick: GamepadMoveStick | null = null;
   private mainRotateActive = false;
@@ -100,7 +101,7 @@ export class GamepadController extends ControllerBase {
     // Get gamepad trigger mode
     this.cleanupGamepadTriggerModeListener = useGameStore.subscribe(
       state => state.gamepadTriggerMode,
-      (currentValue) => {
+      currentValue => {
         if (currentValue === this.gamepadTriggerMode) return;
         this.gamepadTriggerMode = currentValue;
         this.gamepadTriggerManager = new GamepadTriggerManager(this.gamepadTriggerMode);
@@ -110,35 +111,57 @@ export class GamepadController extends ControllerBase {
 
     // Get slot to handler map
     this.slotHandlerMap = {
-      skill1: { press: () => this._onBtnSkill1Pressed(), release: () => this._onBtnSkill1Released() },
-      skill2: { press: () => this._onBtnSkill2Pressed(), release: () => this._onBtnSkill2Released() },
-      skill3: { press: () => this._onBtnSkill3Pressed(), release: () => this._onBtnSkill3Released() },
-      skill4: { press: () => this._onBtnSkill4Pressed(), release: () => this._onBtnSkill4Released() },
-      ability1: { press: () => this._onBtnAbility1Pressed(), release: () => this._onBtnAbility1Released() },
-      ability2: { press: () => this._onBtnAbility2Pressed(), release: () => this._onBtnAbility2Released() },
+      skill1: {
+        press: () => this._onBtnSkill1Pressed(),
+        release: () => this._onBtnSkill1Released(),
+      },
+      skill2: {
+        press: () => this._onBtnSkill2Pressed(),
+        release: () => this._onBtnSkill2Released(),
+      },
+      skill3: {
+        press: () => this._onBtnSkill3Pressed(),
+        release: () => this._onBtnSkill3Released(),
+      },
+      skill4: {
+        press: () => this._onBtnSkill4Pressed(),
+        release: () => this._onBtnSkill4Released(),
+      },
+      ability1: {
+        press: () => this._onBtnAbility1Pressed(),
+        release: () => this._onBtnAbility1Released(),
+      },
+      ability2: {
+        press: () => this._onBtnAbility2Pressed(),
+        release: () => this._onBtnAbility2Released(),
+      },
       jump: { press: () => this._onBtnJumpPressed(), release: () => this._onBtnJumpReleased() },
     };
 
     // Build bind code to handler map
-    for (const slot of (Object.keys(this.slotHandlerMap) as GamepadButtonBindSlot[])) {
-      this.bindCodeHandlerMap.set(
-        getBindKey(this.gamepadButtonBinds.getBindCode(slot)),
-        {
-          bindCode: this.gamepadButtonBinds.getBindCode(slot),
-          handler: this.slotHandlerMap[slot],
-        },
-      );
+    for (const slot of Object.keys(this.slotHandlerMap) as GamepadButtonBindSlot[]) {
+      this.bindCodeHandlerMap.set(getBindKey(this.gamepadButtonBinds.getBindCode(slot)), {
+        bindCode: this.gamepadButtonBinds.getBindCode(slot),
+        handler: this.slotHandlerMap[slot],
+      });
     }
 
     // Build stick axes map
     this.stickAxesMap = {
-      moveStick: this.gamepadToggleBinds.getBindCode('southPawSticks') ? rightStickAxesIds : leftStickAxesIds,
-      camStick: this.gamepadToggleBinds.getBindCode('southPawSticks') ? leftStickAxesIds : rightStickAxesIds,
+      moveStick: this.gamepadToggleBinds.getBindCode('southPawSticks')
+        ? rightStickAxesIds
+        : leftStickAxesIds,
+      camStick: this.gamepadToggleBinds.getBindCode('southPawSticks')
+        ? leftStickAxesIds
+        : rightStickAxesIds,
     };
 
     // Build fixed bind button to handler map
     this.fixedBindButtonHandlerMap = {
-      zoomTrigger: { press: () => this.handleZoomTriggerPressed(), release: () => this.handleZoomTriggerReleased() },
+      zoomTrigger: {
+        press: () => this.handleZoomTriggerPressed(),
+        release: () => this.handleZoomTriggerReleased(),
+      },
     };
 
     this.fixedBindButtonPressed = {
@@ -197,14 +220,16 @@ export class GamepadController extends ControllerBase {
     this.gamepadTriggerManager.update(dt, pad);
 
     // Get composition key pressed states
-    (Object.entries(FIXED_BIND_SLOT_BUTTON_MAP) as [FixedBindSlot, number][]).forEach(([fixedSlot, id]) => {
-      const pressed = buttonIdPressed(pad, id);
-      const wasPressed = this.fixedBindButtonPressed[fixedSlot];
-      if (pressed === wasPressed) return;
-      this.fixedBindButtonPressed[fixedSlot] = pressed;
-      if (pressed) this.fixedBindButtonHandlerMap[fixedSlot].press();
-      else this.fixedBindButtonHandlerMap[fixedSlot].release();
-    });
+    (Object.entries(FIXED_BIND_SLOT_BUTTON_MAP) as [FixedBindSlot, number][]).forEach(
+      ([fixedSlot, id]) => {
+        const pressed = buttonIdPressed(pad, id);
+        const wasPressed = this.fixedBindButtonPressed[fixedSlot];
+        if (pressed === wasPressed) return;
+        this.fixedBindButtonPressed[fixedSlot] = pressed;
+        if (pressed) this.fixedBindButtonHandlerMap[fixedSlot].press();
+        else this.fixedBindButtonHandlerMap[fixedSlot].release();
+      },
+    );
 
     for (const [bindKey, { bindCode, handler }] of this.bindCodeHandlerMap) {
       const { key, trigger } = bindCode;

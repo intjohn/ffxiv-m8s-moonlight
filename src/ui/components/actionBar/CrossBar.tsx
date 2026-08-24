@@ -1,18 +1,25 @@
-import { useMemo } from "react";
+import { useMemo } from 'react';
 import styles from './CrossBar.module.css';
-import BarButton from "./BarButton";
-import { type AllAction, GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION } from "@/skills/actions";
-import { useGameStore } from "@/store/gameStore";
-import { GamepadButtonBindCode, GamepadButtonBindCodeKey, GamepadButtonBindSlot } from "@/controls/binding";
-import { useKeyBind } from "@/ui/hooks/useKeyBind";
-import clsx from "clsx";
-import { useControlStore, type GamepadTriggerState } from "@/store/controlStore";
+import BarButton from './BarButton';
+import { type AllAction, GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION } from '@/skills/actions';
+import { useGameStore } from '@/store/gameStore';
+import {
+  GamepadButtonBindCode,
+  GamepadButtonBindCodeKey,
+  GamepadButtonBindSlot,
+} from '@/controls/binding';
+import { useKeyBind } from '@/ui/hooks/useKeyBind';
+import clsx from 'clsx';
+import { useControlStore, type GamepadTriggerState } from '@/store/controlStore';
 
 export interface CrossBarProps {
   disabled: boolean;
-};
+}
 
-type CrossBarButton = Extract<GamepadButtonBindCodeKey, 'DUp' | 'DDown' | 'DLeft' | 'DRight' | 'A' | 'B' | 'X' | 'Y'>;
+type CrossBarButton = Extract<
+  GamepadButtonBindCodeKey,
+  'DUp' | 'DDown' | 'DLeft' | 'DRight' | 'A' | 'B' | 'X' | 'Y'
+>;
 
 const GAMEPAD_ACTION_LABEL_MAP = {
   skill1: 'Skill 1',
@@ -34,7 +41,7 @@ function getButtonMetadata(
   bindSlot: GamepadButtonBindSlot | '',
   isAdvanced: boolean,
 ): CrossBarButtonMetadata {
-  const actionId = bindSlot ? GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION[bindSlot] ?? '' : '';
+  const actionId = bindSlot ? (GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION[bindSlot] ?? '') : '';
   return {
     actionId,
     label: actionId ? GAMEPAD_ACTION_LABEL_MAP[actionId] : '',
@@ -48,10 +55,9 @@ function getButtonMetadataMap(
   trigger: GamepadTriggerState,
 ): Record<CrossBarButton, CrossBarButtonMetadata> {
   const bindCodetoSlotMap = Object.fromEntries(
-    Object
-      .entries(bind)
+    Object.entries(bind)
       .filter(([_, bindCode]) => bindCode.trigger === trigger)
-      .map(([bindSlot, bindCode]) => [bindCode.key, bindSlot as GamepadButtonBindSlot])
+      .map(([bindSlot, bindCode]) => [bindCode.key, bindSlot as GamepadButtonBindSlot]),
   ) as Partial<Record<GamepadButtonBindCodeKey, GamepadButtonBindSlot>>;
   return {
     DUp: getButtonMetadata(bindCodetoSlotMap['DUp'] ?? '', isAdvanced),
@@ -65,7 +71,11 @@ function getButtonMetadataMap(
   };
 }
 
-function getCrossBarNode(metadata: Record<CrossBarButton, CrossBarButtonMetadata>, disabled: boolean, className?: string) {
+function getCrossBarNode(
+  metadata: Record<CrossBarButton, CrossBarButtonMetadata>,
+  disabled: boolean,
+  className?: string,
+) {
   return (
     <div className={clsx(styles.crossBar, className)}>
       <div className={styles.crossBarHalf}>
@@ -118,17 +128,18 @@ const CrossBar = ({ disabled }: CrossBarProps) => {
     return getButtonMetadataMap(gamepadButtonBindCodeMap, isAdvanced, 'LT');
   }, [gamepadButtonBindCodeMap, isAdvanced]);
 
-  const crossBarRightButtonMetadata: Record<CrossBarButton, CrossBarButtonMetadata> = useMemo(() => {
-    return getButtonMetadataMap(gamepadButtonBindCodeMap, isAdvanced, 'RT');
-  }, [gamepadButtonBindCodeMap, isAdvanced]);
+  const crossBarRightButtonMetadata: Record<CrossBarButton, CrossBarButtonMetadata> =
+    useMemo(() => {
+      return getButtonMetadataMap(gamepadButtonBindCodeMap, isAdvanced, 'RT');
+    }, [gamepadButtonBindCodeMap, isAdvanced]);
 
   const gamepadTrigger = useControlStore(state => state.gamepadTriggerState);
 
   return (
     <>
-    {gamepadTrigger === '' && getCrossBarNode(crossBarButtonMetadata, disabled)}
-    {gamepadTrigger === 'LT' && getCrossBarNode(crossBarLeftButtonMetadata, disabled)}
-    {gamepadTrigger === 'RT' && getCrossBarNode(crossBarRightButtonMetadata, disabled)}
+      {gamepadTrigger === '' && getCrossBarNode(crossBarButtonMetadata, disabled)}
+      {gamepadTrigger === 'LT' && getCrossBarNode(crossBarLeftButtonMetadata, disabled)}
+      {gamepadTrigger === 'RT' && getCrossBarNode(crossBarRightButtonMetadata, disabled)}
     </>
   );
 };

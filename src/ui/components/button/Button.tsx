@@ -10,7 +10,11 @@ interface ButtonProps {
 
 const Button = ({ children, onClick, onMouseEnter, className }: ButtonProps) => {
   return (
-    <button className={clsx(className, styles.button)} onClick={onClick} onMouseEnter={onMouseEnter}>
+    <button
+      className={clsx(className, styles.button)}
+      onClick={onClick}
+      onMouseEnter={onMouseEnter}
+    >
       {children}
     </button>
   );

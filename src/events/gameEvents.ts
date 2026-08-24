@@ -1,5 +1,5 @@
-import type { PartyRoleName } from "@/party/partyRole";
-import type { AllAction, AttackAction } from "@/skills/actions";
+import type { PartyRoleName } from '@/party/partyRole';
+import type { AllAction, AttackAction } from '@/skills/actions';
 
 export interface DamageResolveEvent {
   ole: string;
@@ -33,13 +33,13 @@ export interface CounterAnimationScoreEvent {
 }
 
 export interface GameEventMap {
-  'damageResolve': DamageResolveEvent;
-  'hotbarClick': HotbarClickEvent;
-  'actionPressed': ActionPressedEvent;
-  'skillCast': SkillCastEvent;
-  'score': ScoreEvent;
-  'updatePartyHp': [role: PartyRoleName, hp: number];
-  'setBarButtonHighlight': AttackAction[];
-  'setBarButtonReady': AttackAction[];
-  'counterAnimationScore': CounterAnimationScoreEvent;
+  damageResolve: DamageResolveEvent;
+  hotbarClick: HotbarClickEvent;
+  actionPressed: ActionPressedEvent;
+  skillCast: SkillCastEvent;
+  score: ScoreEvent;
+  updatePartyHp: [role: PartyRoleName, hp: number];
+  setBarButtonHighlight: AttackAction[];
+  setBarButtonReady: AttackAction[];
+  counterAnimationScore: CounterAnimationScoreEvent;
 }

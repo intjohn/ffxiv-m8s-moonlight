@@ -66,7 +66,7 @@ function addCylinderBetween(
   from: THREE.Vector3,
   to: THREE.Vector3,
   radius: number,
-  material: THREE.Material
+  material: THREE.Material,
 ): void {
   const dir = new THREE.Vector3().subVectors(to, from);
   const length = dir.length();
@@ -74,7 +74,7 @@ function addCylinderBetween(
 
   const mesh = new THREE.Mesh(
     new THREE.CylinderGeometry(radius, radius * 0.88, length, 6),
-    material
+    material,
   );
   mesh.position.copy(from).add(to).multiplyScalar(0.5);
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
@@ -85,18 +85,12 @@ function addCylinderBetween(
 function addLegs(group: THREE.Group): void {
   const legMat = silverMat();
   for (const x of [-0.28, 0.28]) {
-    const leg = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.16, 0.14, 0.85, 8),
-      legMat
-    );
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.85, 8), legMat);
     leg.position.set(x, 0.425, 0);
     leg.castShadow = true;
     group.add(leg);
 
-    const foot = new THREE.Mesh(
-      new THREE.BoxGeometry(0.22, 0.1, 0.32),
-      legMat
-    );
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, 0.32), legMat);
     foot.position.set(x, 0.05, 0.06);
     foot.castShadow = true;
     group.add(foot);
@@ -104,35 +98,26 @@ function addLegs(group: THREE.Group): void {
 }
 
 function addTorso(group: THREE.Group): void {
-  const torso = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.42, 0.48, 1.1, 10),
-    silverMat()
-  );
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 1.1, 10), silverMat());
   torso.position.y = 1.15;
   torso.castShadow = true;
   group.add(torso);
 
   for (const y of [1.35, 1.15, 0.95]) {
-    const strip = new THREE.Mesh(
-      new THREE.BoxGeometry(0.5, 0.06, 0.08),
-      blueAccentMat()
-    );
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.08), blueAccentMat());
     strip.position.set(0, y, 0.44);
     group.add(strip);
   }
 
   for (const x of [-0.58, 0.58]) {
-    const pauldron = new THREE.Mesh(
-      new THREE.BoxGeometry(0.35, 0.22, 0.4),
-      pauldronMat()
-    );
+    const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.22, 0.4), pauldronMat());
     pauldron.position.set(x, 1.62, 0);
     pauldron.castShadow = true;
     group.add(pauldron);
 
     const underside = new THREE.Mesh(
       new THREE.BoxGeometry(0.3, 0.08, 0.32),
-      new THREE.MeshLambertMaterial({ color: COLORS.pauldronUnderside })
+      new THREE.MeshLambertMaterial({ color: COLORS.pauldronUnderside }),
     );
     underside.position.set(x, 1.52, 0);
     group.add(underside);
@@ -148,18 +133,12 @@ function addHead(group: THREE.Group): void {
   head.castShadow = true;
   headGroup.add(head);
 
-  const neckCollar = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.2, 0.26, 0.18, 8),
-    silverMat()
-  );
+  const neckCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.18, 8), silverMat());
   neckCollar.position.y = -0.38;
   headGroup.add(neckCollar);
 
   for (const x of [-0.14, 0.14]) {
-    const sclera = new THREE.Mesh(
-      new THREE.BoxGeometry(0.1, 0.07, 0.04),
-      blackMat()
-    );
+    const sclera = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.04), blackMat());
     sclera.position.set(x, 0.02, 0.38);
     headGroup.add(sclera);
 
@@ -169,10 +148,7 @@ function addHead(group: THREE.Group): void {
   }
 
   for (const x of [-0.1, 0.1]) {
-    const mark = new THREE.Mesh(
-      new THREE.BoxGeometry(0.06, 0.14, 0.03),
-      blackMat()
-    );
+    const mark = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.03), blackMat());
     mark.position.set(x, 0.2, 0.36);
     mark.rotation.z = x < 0 ? 0.35 : -0.35;
     headGroup.add(mark);
@@ -181,7 +157,7 @@ function addHead(group: THREE.Group): void {
   for (const x of [-0.12, 0.12]) {
     const horn = new THREE.Mesh(
       new THREE.CylinderGeometry(0.015, 0.025, 0.45, 4),
-      new THREE.MeshLambertMaterial({ color: COLORS.horn })
+      new THREE.MeshLambertMaterial({ color: COLORS.horn }),
     );
     horn.position.set(x * 0.6, 0.38, 0.05);
     horn.rotation.z = x < 0 ? -0.25 : 0.25;
@@ -196,7 +172,15 @@ function addHair(group: THREE.Group): void {
   group.add(hairGroup);
 
   const mat = yellowMat();
-  const spikes: Array<{ x: number; y: number; z: number; rx: number; ry: number; rz: number; h: number }> = [
+  const spikes: Array<{
+    x: number;
+    y: number;
+    z: number;
+    rx: number;
+    ry: number;
+    rz: number;
+    h: number;
+  }> = [
     { x: 0, y: 0.35, z: 0, rx: 0, ry: 0, rz: 0, h: 0.55 },
     { x: -0.35, y: 0.2, z: 0.05, rx: 0, ry: 0, rz: 0.6, h: 0.45 },
     { x: 0.35, y: 0.2, z: 0.05, rx: 0, ry: 0, rz: -0.6, h: 0.45 },
@@ -224,16 +208,8 @@ function addArmsAndSword(group: THREE.Group, swordSide: SwordSide): void {
   const armMat = silverMat();
   const handMat = skinMat();
 
-  const nearElbow = new THREE.Vector3(
-    side * 0.52,
-    1.48,
-    grip.z * 0.5
-  );
-  const farElbow = new THREE.Vector3(
-    -side * 0.15,
-    1.45,
-    grip.z * 0.7
-  );
+  const nearElbow = new THREE.Vector3(side * 0.52, 1.48, grip.z * 0.5);
+  const farElbow = new THREE.Vector3(-side * 0.15, 1.45, grip.z * 0.7);
 
   addCylinderBetween(group, nearShoulder, nearElbow, 0.1, armMat);
   addCylinderBetween(group, nearElbow, grip, 0.09, armMat);
@@ -276,7 +252,7 @@ function addArmsAndSword(group: THREE.Group, swordSide: SwordSide): void {
       emissiveIntensity: 0.25,
       transparent: true,
       opacity: 0.4,
-    })
+    }),
   );
   bladeGlow.position.y = 1.35;
   swordGroup.add(bladeGlow);
@@ -301,7 +277,7 @@ export const BOSS_HITBOX_LOCAL_RADIUS = 0.55;
 export function createBossHitbox(): THREE.Mesh {
   const mesh = new THREE.Mesh(
     new THREE.SphereGeometry(BOSS_HITBOX_LOCAL_RADIUS, 8, 6),
-    new THREE.MeshBasicMaterial({ visible: false })
+    new THREE.MeshBasicMaterial({ visible: false }),
   );
   mesh.name = BOSS_HITBOX_NAME;
   mesh.position.y = BOSS_HITBOX_LOCAL_Y;
@@ -309,10 +285,7 @@ export function createBossHitbox(): THREE.Mesh {
 }
 
 /** World-space point on the hitbox surface facing `fromWorld` (near side from the attacker). */
-export function getBossHitImpactPoint(
-  boss: THREE.Group,
-  fromWorld: THREE.Vector3
-): THREE.Vector3 {
+export function getBossHitImpactPoint(boss: THREE.Group, fromWorld: THREE.Vector3): THREE.Vector3 {
   const hitbox = boss.getObjectByName(BOSS_HITBOX_NAME);
   const center = new THREE.Vector3();
   let radius: number;

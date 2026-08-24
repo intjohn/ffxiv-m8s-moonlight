@@ -43,10 +43,7 @@ export function applyDeadZone(characters: Character[]): DamageEvent[] {
   return events;
 }
 
-export function resolvePinkAoE(
-  characters: Character[],
-  markedRoles: string[]
-): DamageEvent[] {
+export function resolvePinkAoE(characters: Character[], markedRoles: string[]): DamageEvent[] {
   const events: DamageEvent[] = [];
   for (const marked of characters) {
     if (!markedRoles.includes(marked.getRole())) continue;
@@ -72,19 +69,19 @@ export function resolvePinkAoE(
 
 export function resolveStack(
   characters: Character[],
-  stackRole: string | null
+  stackRole: string | null,
 ): StackResolveResult {
   if (!stackRole) return { events: [], inRangeRoles: [] };
   const events: DamageEvent[] = [];
-  const stackChar = characters.find((c) => c.getRole() === stackRole);
+  const stackChar = characters.find(c => c.getRole() === stackRole);
   if (!stackChar || stackChar.getIsDown()) return { events, inRangeRoles: [] };
 
   const center = stackChar.getPosition();
-  const inRange = characters.filter((c) => {
+  const inRange = characters.filter(c => {
     if (c.getIsDown()) return false;
     return horizontalDistance(c.getPosition(), center) <= STACK_CIRCLE_RADIUS;
   });
-  const inRangeRoles = inRange.map((c) => c.getRole());
+  const inRangeRoles = inRange.map(c => c.getRole());
 
   if (inRange.length === 0) return { events, inRangeRoles };
   const perChar = Math.floor(STACK_TOTAL_DAMAGE / inRange.length);
@@ -103,7 +100,7 @@ export function resolveStack(
 
 export function resolveCleave(
   characters: Character[],
-  damagedNormal: THREE.Vector3
+  damagedNormal: THREE.Vector3,
 ): DamageEvent[] {
   const events: DamageEvent[] = [];
   for (const c of characters) {

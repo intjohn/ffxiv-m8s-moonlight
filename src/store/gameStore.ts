@@ -19,7 +19,9 @@ export type GamepadTriggerMode = z.infer<typeof gamepadTriggerModeSchema>;
 const DEFAULT_GAMEPAD_TRIGGER_MODE: GamepadTriggerMode = 'oneClick';
 
 function loadGamepadTriggerMode(): GamepadTriggerMode {
-  return gamepadTriggerModeSchema.catch(DEFAULT_GAMEPAD_TRIGGER_MODE).parse(localStorage.getItem(GAMEPAD_TRIGGER_MODE_STORAGE_KEY));
+  return gamepadTriggerModeSchema
+    .catch(DEFAULT_GAMEPAD_TRIGGER_MODE)
+    .parse(localStorage.getItem(GAMEPAD_TRIGGER_MODE_STORAGE_KEY));
 }
 
 function saveGamepadTriggerMode(gamepadTriggerMode: GamepadTriggerMode) {
@@ -29,8 +31,9 @@ function saveGamepadTriggerMode(gamepadTriggerMode: GamepadTriggerMode) {
 // Force second patch
 
 function loadForceSecondPatch(): boolean {
-  return z.enum(['true', 'True', 'TRUE'])
-    .transform((value) => value.toLowerCase() === 'true')
+  return z
+    .enum(['true', 'True', 'TRUE'])
+    .transform(value => value.toLowerCase() === 'true')
     .catch(false)
     .parse(localStorage.getItem(FORCE_SECOND_PATCH_STORAGE_KEY));
 }
@@ -60,7 +63,9 @@ export type GameState = 'menu' | 'loading' | 'playing' | 'paused' | 'gameover';
 const DEFAULT_PLAYER_ROLE: PartyRoleName = 'MT';
 
 function loadPlayerRole(): PartyRoleName {
-  return partyRoleSchema.catch(DEFAULT_PLAYER_ROLE).parse(localStorage.getItem(PLAYER_ROLE_STORAGE_KEY));
+  return partyRoleSchema
+    .catch(DEFAULT_PLAYER_ROLE)
+    .parse(localStorage.getItem(PLAYER_ROLE_STORAGE_KEY));
 }
 
 function savePlayerRole(role: PartyRoleName) {
@@ -97,52 +102,54 @@ type GameStoreActions = {
 
 type GameStore = GameStoreState & GameStoreActions;
 
-export const useGameStore = create(subscribeWithSelector<GameStore>((set) => ({
-  gameMode: loadGameMode(),
-  inputDevice: loadInputDevice(),
-  movementMode: loadMovementMode(),
-  disableCameraPivot: loadDisableCameraPivot(),
-  cameraTilt: loadTiltCamera(),
-  gamepadTriggerMode: loadGamepadTriggerMode(),
-  forceSecondPatch: loadForceSecondPatch(),
-  gameState: 'menu',
-  countdown: 0,
-  playerDown: false,
-  playerRole: loadPlayerRole(),
-  setGameMode: (gameMode: GameMode) => {
-    saveGameMode(gameMode);
-    set({ gameMode });
-  },
-  setInputDevice: (inputDevice: InputDevice) => {
-    saveInputDevice(inputDevice);
-    set({ inputDevice });
-  },
-  setMovementMode: (movementMode: MovementMode) => {
-    saveMovementMode(movementMode);
-    set({ movementMode });
-  },
-  setDisableCameraPivot: (disableCameraPivot: boolean) => {
-    saveDisableCameraPivot(disableCameraPivot);
-    set({ disableCameraPivot });
-  },
-  setCameraTilt: (cameraTilt: number) => {
-    const clampedCameraTilt = clampTiltCamera(cameraTilt);
-    saveTiltCamera(clampedCameraTilt);
-    set({ cameraTilt: clampedCameraTilt });
-  },
-  setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => {
-    saveGamepadTriggerMode(gamepadTriggerMode);
-    set({ gamepadTriggerMode });
-  },
-  setForceSecondPatch: (forceSecondPatch: boolean) => {
-    saveForceSecondPatch(forceSecondPatch);
-    set({ forceSecondPatch });
-  },
-  setGameState: (gameState: GameState) => set({ gameState }),
-  setCountdown: (countdown: number) => set({ countdown }),
-  setPlayerDown: (down: boolean) => set({ playerDown: down }),
-  setPlayerRole: (role: PartyRoleName) => {
-    savePlayerRole(role);
-    set({ playerRole: role });
-  },
-})));
+export const useGameStore = create(
+  subscribeWithSelector<GameStore>(set => ({
+    gameMode: loadGameMode(),
+    inputDevice: loadInputDevice(),
+    movementMode: loadMovementMode(),
+    disableCameraPivot: loadDisableCameraPivot(),
+    cameraTilt: loadTiltCamera(),
+    gamepadTriggerMode: loadGamepadTriggerMode(),
+    forceSecondPatch: loadForceSecondPatch(),
+    gameState: 'menu',
+    countdown: 0,
+    playerDown: false,
+    playerRole: loadPlayerRole(),
+    setGameMode: (gameMode: GameMode) => {
+      saveGameMode(gameMode);
+      set({ gameMode });
+    },
+    setInputDevice: (inputDevice: InputDevice) => {
+      saveInputDevice(inputDevice);
+      set({ inputDevice });
+    },
+    setMovementMode: (movementMode: MovementMode) => {
+      saveMovementMode(movementMode);
+      set({ movementMode });
+    },
+    setDisableCameraPivot: (disableCameraPivot: boolean) => {
+      saveDisableCameraPivot(disableCameraPivot);
+      set({ disableCameraPivot });
+    },
+    setCameraTilt: (cameraTilt: number) => {
+      const clampedCameraTilt = clampTiltCamera(cameraTilt);
+      saveTiltCamera(clampedCameraTilt);
+      set({ cameraTilt: clampedCameraTilt });
+    },
+    setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => {
+      saveGamepadTriggerMode(gamepadTriggerMode);
+      set({ gamepadTriggerMode });
+    },
+    setForceSecondPatch: (forceSecondPatch: boolean) => {
+      saveForceSecondPatch(forceSecondPatch);
+      set({ forceSecondPatch });
+    },
+    setGameState: (gameState: GameState) => set({ gameState }),
+    setCountdown: (countdown: number) => set({ countdown }),
+    setPlayerDown: (down: boolean) => set({ playerDown: down }),
+    setPlayerRole: (role: PartyRoleName) => {
+      savePlayerRole(role);
+      set({ playerRole: role });
+    },
+  })),
+);

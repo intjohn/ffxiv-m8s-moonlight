@@ -1,54 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Beckon Moonlight Simulator</title>
-  <style>
-    :root {
-      --ff-bg-deep-top: #12125a;
-      --ff-bg-deep-bot: #0a0a3a;
-      --ff-bg-mid: #1a2a8a;
-      --ff-bg-light: #2a3aa0;
-      --ff-bg-basic: #22009c;
-      --ff-btn-mid: #0e6cd6;
-      --ff-btn-light: #5d9ce4;
-      --ff-btn-hover: #89caff;
-      --ff-btn-disabled: #32374b;
-      --ff-border: #c8d0e8;
-      --ff-border-disabled: #898989;
-      --ff-text: #ffffff;
-      --ff-text-secondary: #c8d0e8cc;
-      --ff-text-muted: #a8b0c8;
-      --ff-gold: #ffcc33;
-      --ff-gold-dim: #d4a017;
-      --ff-select: #e89020;
-      --ff-fault: #ff8a80;
-      --ff-hp: #3ce05a;
-      --ff-hp-bright: #6ef58a;
-      --ff-hp-lost: #cb1606;
-      --ff-hp-lost-bright: #ff210d;
-      --ff-panel-shadow: 0 0 0 1px rgba(10, 10, 40, 0.9), inset 0 1px 0 rgba(200, 208, 232, 0.35);
-      --btn-slant-width: 10px;
-      --btn-slant-height: 2px;
-      --btn-slant-width-opposite: 2px;
-      --ff-button-indicator-left-glow: #d9f5ff;
-      --ff-button-indicator-right-glow: #fffed9;
-      --inner-text-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      background: #000;
-      font-family: 'Segoe UI', 'Arial Black', sans-serif;
-      color: var(--ff-text);
-    }
-  </style>
-</head>
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beckon Moonlight Simulator</title>
+    <style>
+      :root {
+        --ff-bg-deep-top: #12125a;
+        --ff-bg-deep-bot: #0a0a3a;
+        --ff-bg-mid: #1a2a8a;
+        --ff-bg-light: #2a3aa0;
+        --ff-bg-basic: #22009c;
+        --ff-btn-mid: #0e6cd6;
+        --ff-btn-light: #5d9ce4;
+        --ff-btn-hover: #89caff;
+        --ff-btn-disabled: #32374b;
+        --ff-border: #c8d0e8;
+        --ff-border-disabled: #898989;
+        --ff-text: #ffffff;
+        --ff-text-secondary: #c8d0e8cc;
+        --ff-text-muted: #a8b0c8;
+        --ff-gold: #ffcc33;
+        --ff-gold-dim: #d4a017;
+        --ff-select: #e89020;
+        --ff-fault: #ff8a80;
+        --ff-hp: #3ce05a;
+        --ff-hp-bright: #6ef58a;
+        --ff-hp-lost: #cb1606;
+        --ff-hp-lost-bright: #ff210d;
+        --ff-panel-shadow: 0 0 0 1px rgba(10, 10, 40, 0.9), inset 0 1px 0 rgba(200, 208, 232, 0.35);
+        --btn-slant-width: 10px;
+        --btn-slant-height: 2px;
+        --btn-slant-width-opposite: 2px;
+        --ff-button-indicator-left-glow: #d9f5ff;
+        --ff-button-indicator-right-glow: #fffed9;
+        --inner-text-font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: #000;
+        font-family: 'Segoe UI', 'Arial Black', sans-serif;
+        color: var(--ff-text);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

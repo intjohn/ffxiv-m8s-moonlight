@@ -1,9 +1,6 @@
 import * as THREE from 'three';
 import type { Character } from '../character/character.ts';
-import {
-  POST_PATCH_HEAL,
-  type SwordSide,
-} from '../constants.ts';
+import { POST_PATCH_HEAL, type SwordSide } from '../constants.ts';
 import { DPS_ROLES, TANK_HEALER_ROLES, type PartyRoleName } from '@/party/partyRole';
 import {
   applyHeal,
@@ -18,10 +15,7 @@ import {
   type CloneData,
   type SafeHalfInfo,
 } from './positions.ts';
-import {
-  createCleaveOverlay,
-  getCleaveDamagedNormal,
-} from './cleave.ts';
+import { createCleaveOverlay, getCleaveDamagedNormal } from './cleave.ts';
 import { playSfx } from '../audio/audioManager.ts';
 import {
   CLEAVE_DURATION,
@@ -109,9 +103,9 @@ export class BeckonMoonlightMechanic {
       patch2StackRole: null,
       safeHalf: null,
       cleaveIndex: 0,
-      patch1Group: useGameStore.getState().forceSecondPatch ?
-        getAnotherPatchGroup(getPlayerPatchGroup()) :
-        getRandomPatchGroup(),
+      patch1Group: useGameStore.getState().forceSecondPatch
+        ? getAnotherPatchGroup(getPlayerPatchGroup())
+        : getRandomPatchGroup(),
     };
   }
 
@@ -120,7 +114,7 @@ export class BeckonMoonlightMechanic {
   }
 
   private emit(event: string, data?: unknown) {
-    this.callbacks.forEach((cb) => cb(event, data));
+    this.callbacks.forEach(cb => cb(event, data));
   }
 
   setCharacters(chars: Character[]) {
@@ -215,11 +209,12 @@ export class BeckonMoonlightMechanic {
     const otherGroup = this.state.patch1Group === 'dps' ? TANK_HEALER_ROLES : DPS_ROLES;
 
     this.state.patch1PinkRoles = [...group];
-    const stackCandidates = otherGroup.filter((r) => {
-      const c = this.characters.find((ch) => ch.getRole() === r);
+    const stackCandidates = otherGroup.filter(r => {
+      const c = this.characters.find(ch => ch.getRole() === r);
       return c && !c.getIsDown();
     });
-    this.state.patch1StackRole = stackCandidates[Math.floor(Math.random() * stackCandidates.length)] ?? null;
+    this.state.patch1StackRole =
+      stackCandidates[Math.floor(Math.random() * stackCandidates.length)] ?? null;
 
     if (this.state.clones.length > 0) {
       this.state.safeHalf = getSafeHalfFromCleave(this.state.clones[0]);
@@ -230,24 +225,30 @@ export class BeckonMoonlightMechanic {
 
   private assignPatch1Marks() {
     for (const role of this.state.patch1PinkRoles) {
-      const c = this.characters.find((ch) => ch.getRole() === role);
+      const c = this.characters.find(ch => ch.getRole() === role);
       if (!c) continue;
       c.setMarkType('pink');
-      const mark = new PinkAoeMark(() => this.pinkAoeMarks.splice(this.pinkAoeMarks.indexOf(mark), 1));
+      const mark = new PinkAoeMark(() =>
+        this.pinkAoeMarks.splice(this.pinkAoeMarks.indexOf(mark), 1),
+      );
       c.addEffect(mark.getEffect());
       this.pinkAoeMarks.push(mark);
     }
     if (this.state.patch1StackRole) {
-      const c = this.characters.find((ch) => ch.getRole() === this.state.patch1StackRole);
+      const c = this.characters.find(ch => ch.getRole() === this.state.patch1StackRole);
       if (c && !c.getIsDown()) {
         c.setMarkType('stack');
-        const mark = new StackAoeMark(() => this.stackAoeMark = null);
+        const mark = new StackAoeMark(() => (this.stackAoeMark = null));
         c.addEffect(mark.getEffect());
         this.stackAoeMark = mark;
       }
     }
 
-    this.emit('marksAssigned', { patch: 1, pink: this.state.patch1PinkRoles, stack: this.state.patch1StackRole });
+    this.emit('marksAssigned', {
+      patch: 1,
+      pink: this.state.patch1PinkRoles,
+      stack: this.state.patch1StackRole,
+    });
     if (this.state.safeHalf) {
       this.emit('safeHalf', this.state.safeHalf);
     }
@@ -307,7 +308,7 @@ export class BeckonMoonlightMechanic {
         this.scene.remove(overlay);
         overlay.geometry.dispose();
         (overlay.material as THREE.Material).dispose();
-        this.cleaveOverlays = this.cleaveOverlays.filter((o) => o !== overlay);
+        this.cleaveOverlays = this.cleaveOverlays.filter(o => o !== overlay);
       }, CLEAVE_OVERLAY_OFF_DELAY);
 
       if (index === this.state.clones.length - 1) {
@@ -321,40 +322,46 @@ export class BeckonMoonlightMechanic {
 
   private assignPatch2Marks() {
     this.state.phase = 'markPatch2';
-    this.state.patch2PinkRoles = this.state.patch1PinkRoles.length > 0
-      ? this.characters
-          .map((c) => c.getRole())
-          .filter((r) => !this.state.patch1PinkRoles.includes(r))
-      : [];
+    this.state.patch2PinkRoles =
+      this.state.patch1PinkRoles.length > 0
+        ? this.characters.map(c => c.getRole()).filter(r => !this.state.patch1PinkRoles.includes(r))
+        : [];
 
-    const stackCandidates = this.state.patch1PinkRoles.filter((r) => {
-      const c = this.characters.find((ch) => ch.getRole() === r);
+    const stackCandidates = this.state.patch1PinkRoles.filter(r => {
+      const c = this.characters.find(ch => ch.getRole() === r);
       return c && !c.getIsDown();
     });
-    this.state.patch2StackRole = stackCandidates[Math.floor(Math.random() * stackCandidates.length)] ?? null;
+    this.state.patch2StackRole =
+      stackCandidates[Math.floor(Math.random() * stackCandidates.length)] ?? null;
 
     for (const role of this.state.patch2PinkRoles) {
-      const c = this.characters.find((ch) => ch.getRole() === role);
+      const c = this.characters.find(ch => ch.getRole() === role);
       if (!c) continue;
       c.setMarkType('pink');
       // const mark = createPinkCircleMark();
-      const mark = new PinkAoeMark(() => this.pinkAoeMarks.splice(this.pinkAoeMarks.indexOf(mark), 1));
+      const mark = new PinkAoeMark(() =>
+        this.pinkAoeMarks.splice(this.pinkAoeMarks.indexOf(mark), 1),
+      );
       c.addEffect(mark.getEffect());
       this.pinkAoeMarks.push(mark);
       // this.markMeshes.set(`p2_${role}`, [mark]);
     }
     if (this.state.patch2StackRole) {
-      const c = this.characters.find((ch) => ch.getRole() === this.state.patch2StackRole);
+      const c = this.characters.find(ch => ch.getRole() === this.state.patch2StackRole);
       if (c && !c.getIsDown()) {
         c.setMarkType('stack');
-        const mark = new StackAoeMark(() => this.stackAoeMark = null);
+        const mark = new StackAoeMark(() => (this.stackAoeMark = null));
         c.addEffect(mark.getEffect());
         this.stackAoeMark = mark;
         // this.markMeshes.set(`p2_${this.state.patch2StackRole}`, [mark]);
       }
     }
 
-    this.emit('marksAssigned', { patch: 2, pink: this.state.patch2PinkRoles, stack: this.state.patch2StackRole });
+    this.emit('marksAssigned', {
+      patch: 2,
+      pink: this.state.patch2PinkRoles,
+      stack: this.state.patch2StackRole,
+    });
   }
 
   update(dt: number) {
@@ -394,9 +401,7 @@ export class BeckonMoonlightMechanic {
   }
 
   isStackRole(role: PartyRoleName, patch: 1 | 2): boolean {
-    return patch === 1
-      ? role === this.state.patch1StackRole
-      : role === this.state.patch2StackRole;
+    return patch === 1 ? role === this.state.patch1StackRole : role === this.state.patch2StackRole;
   }
 
   isPinkRole(role: PartyRoleName, patch: 1 | 2): boolean {
@@ -407,7 +412,11 @@ export class BeckonMoonlightMechanic {
 
   getActivePatch(): 1 | 2 | null {
     if (this.state.phase === 'markPatch1' || this.state.phase === 'resolvePatch1') return 1;
-    if (this.state.phase === 'markPatch2' || this.state.phase === 'resolvePatch2' || this.state.phase === 'cleaveSequence') {
+    if (
+      this.state.phase === 'markPatch2' ||
+      this.state.phase === 'resolvePatch2' ||
+      this.state.phase === 'cleaveSequence'
+    ) {
       if (this.state.patch2PinkRoles.length > 0 && this.state.cleaveIndex >= 1) return 2;
       if (this.state.phase !== 'cleaveSequence') return 2;
       return this.state.cleaveIndex >= 1 ? 2 : 1;

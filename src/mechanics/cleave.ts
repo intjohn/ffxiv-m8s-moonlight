@@ -1,16 +1,11 @@
 import * as THREE from 'three';
-import {
-  FIELD_RADIUS,
-} from '../constants.ts';
+import { FIELD_RADIUS } from '../constants.ts';
 import type { CloneData } from './positions.ts';
 import { getDamagedHalfNormal } from './positions.ts';
 
 export { createBossCloneMesh, BOSS_CLONE_MESH_SCALE } from './bossCloneMesh.ts';
 
-export function createCleaveOverlay(
-  damagedNormal: THREE.Vector3,
-  scene: THREE.Scene
-): THREE.Mesh {
+export function createCleaveOverlay(damagedNormal: THREE.Vector3, scene: THREE.Scene): THREE.Mesh {
   const geometry = new THREE.CircleGeometry(FIELD_RADIUS, 32, 0, Math.PI);
   const material = new THREE.MeshBasicMaterial({
     color: 0xff6600,

@@ -22,26 +22,31 @@ const PartyRow = ({ label, fullHp, isPlayer = false, onPartyRowMount }: PartyRow
   const hpTextRef = useRef<HTMLDivElement>(null);
   const currentHp = useRef<number>(fullHp);
 
-  const handlePartyRowMount = useCallback((partyRowNode: HTMLDivElement | null) => {
-    if (partyRowNode) {
-      onPartyRowMount({ updateHp: (hp: number) => {
-        const newFillWidth = Math.max(Math.min(hp / fullHp * 100, 100), 0);
-        const currentFillWidth = Math.max(Math.min(currentHp.current / fullHp * 100, 100), 0);
-        if (newFillWidth < currentFillWidth) {
-          hpBarLostRef.current?.style.setProperty('--lost-width', `${currentFillWidth }%`)
-          hpBarLostRef.current?.classList.add(styles.active);
-          setTimeout(() => {
-            hpBarLostRef.current?.classList.remove(styles.active);
-          }, 200);
-        }
-        hpBarFillRef.current?.style.setProperty('--fill-width', `${newFillWidth}%`);
-        if (hpTextRef.current) {
-          hpTextRef.current.textContent = `${hp}`;
-        }
-        currentHp.current = hp;
-      } });
-    }
-  }, [fullHp, onPartyRowMount]);
+  const handlePartyRowMount = useCallback(
+    (partyRowNode: HTMLDivElement | null) => {
+      if (partyRowNode) {
+        onPartyRowMount({
+          updateHp: (hp: number) => {
+            const newFillWidth = Math.max(Math.min((hp / fullHp) * 100, 100), 0);
+            const currentFillWidth = Math.max(Math.min((currentHp.current / fullHp) * 100, 100), 0);
+            if (newFillWidth < currentFillWidth) {
+              hpBarLostRef.current?.style.setProperty('--lost-width', `${currentFillWidth}%`);
+              hpBarLostRef.current?.classList.add(styles.active);
+              setTimeout(() => {
+                hpBarLostRef.current?.classList.remove(styles.active);
+              }, 200);
+            }
+            hpBarFillRef.current?.style.setProperty('--fill-width', `${newFillWidth}%`);
+            if (hpTextRef.current) {
+              hpTextRef.current.textContent = `${hp}`;
+            }
+            currentHp.current = hp;
+          },
+        });
+      }
+    },
+    [fullHp, onPartyRowMount],
+  );
 
   return (
     <div className={clsx(styles.partyRow, isPlayer && styles.playerRow)} ref={handlePartyRowMount}>
@@ -51,11 +56,13 @@ const PartyRow = ({ label, fullHp, isPlayer = false, onPartyRowMount }: PartyRow
           <div className={styles.hpBarLost} ref={hpBarLostRef}></div>
           <div className={styles.hpBarFill} ref={hpBarFillRef}></div>
         </div>
-        <div className={styles.hpText} ref={hpTextRef}>{fullHp}</div>
+        <div className={styles.hpText} ref={hpTextRef}>
+          {fullHp}
+        </div>
       </div>
     </div>
   );
-}
+};
 
 export interface PartyListProps {
   partyRoles: PartyRoleName[];
@@ -76,18 +83,21 @@ const PartyList = ({ partyRoles, playerRole, fullHp }: PartyListProps) => {
   });
 
   const roleMountHandlers = useMemo(
-    () => Object.fromEntries(
-      ALL_ROLES.map(role => [
-        role,
-        (handle: PartyRowHandle | null) => { handleRef.current[role] = handle; }
-      ]),
-    ),
-    []
+    () =>
+      Object.fromEntries(
+        ALL_ROLES.map(role => [
+          role,
+          (handle: PartyRowHandle | null) => {
+            handleRef.current[role] = handle;
+          },
+        ]),
+      ),
+    [],
   );
 
   const rolesInOrder = useMemo(
     () => ALL_ROLES.filter(role => partyRoles.includes(role) && role !== playerRole),
-    [partyRoles, playerRole]
+    [partyRoles, playerRole],
   );
 
   useEffect(() => {
@@ -98,12 +108,23 @@ const PartyList = ({ partyRoles, playerRole, fullHp }: PartyListProps) => {
 
   return (
     <div className={styles.partyList}>
-      <PartyRow key={playerRole} label={playerRole} fullHp={fullHp} isPlayer={true} onPartyRowMount={roleMountHandlers[playerRole]} />
+      <PartyRow
+        key={playerRole}
+        label={playerRole}
+        fullHp={fullHp}
+        isPlayer={true}
+        onPartyRowMount={roleMountHandlers[playerRole]}
+      />
       {rolesInOrder.map(role => (
-        <PartyRow key={role} label={role} fullHp={fullHp} onPartyRowMount={roleMountHandlers[role]} />
+        <PartyRow
+          key={role}
+          label={role}
+          fullHp={fullHp}
+          onPartyRowMount={roleMountHandlers[role]}
+        />
       ))}
     </div>
-  )
+  );
 };
 
 export default PartyList;

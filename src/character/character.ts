@@ -1,10 +1,5 @@
 import * as THREE from 'three';
-import {
-  MAX_HP,
-  PC_JUMP_GRAVITY,
-  PC_JUMP_SPEED,
-  type MarkType,
-} from '../constants.ts';
+import { MAX_HP, PC_JUMP_GRAVITY, PC_JUMP_SPEED, type MarkType } from '../constants.ts';
 import { gTimer } from '../events/eventTimer.ts';
 import { useGameStore } from '@/store/gameStore';
 import { type PartyRoleName, PARTY_ROLES } from '@/party/partyRole';
@@ -69,7 +64,12 @@ export class Character {
 
   private cleanUpSkillCastListener = () => {};
 
-  constructor(role: PartyRoleName, initialPosition: CharacterPosition, private gameContext: GameContext, private isPlayer: boolean = false) {
+  constructor(
+    role: PartyRoleName,
+    initialPosition: CharacterPosition,
+    private gameContext: GameContext,
+    private isPlayer: boolean = false,
+  ) {
     this.group = new THREE.Group();
     this.bodyGroup = new THREE.Group();
     this.groundGroup = new THREE.Group();
@@ -483,7 +483,11 @@ export class Character {
   }
 
   showDamageNumber(amount: number) {
-    this.gameContext.floatingCombatTextManager?.playFloatingCombatText(this.group, amount, 'damage');
+    this.gameContext.floatingCombatTextManager?.playFloatingCombatText(
+      this.group,
+      amount,
+      'damage',
+    );
   }
 
   takeDamage(amount: number) {
@@ -493,7 +497,11 @@ export class Character {
     const delta = before - this.hp;
     this.updateHpVisual();
     if (delta > 0) {
-      this.gameContext.floatingCombatTextManager?.playFloatingCombatText(this.group, delta, 'damage');
+      this.gameContext.floatingCombatTextManager?.playFloatingCombatText(
+        this.group,
+        delta,
+        'damage',
+      );
     }
     if (this.hp <= 0) {
       this.knockDown();
@@ -529,9 +537,7 @@ export class Character {
   }
 
   isInDangerZone(dangerRadius: number): boolean {
-    const dist = Math.sqrt(
-      this.group.position.x ** 2 + this.group.position.z ** 2
-    );
+    const dist = Math.sqrt(this.group.position.x ** 2 + this.group.position.z ** 2);
     return dist >= dangerRadius;
   }
 }

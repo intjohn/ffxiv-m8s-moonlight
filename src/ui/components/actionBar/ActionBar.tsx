@@ -14,11 +14,13 @@ const ActionBar = ({ disabled }: ActionBarProps) => {
 
   return (
     <div className={styles.actionBar}>
-      {inputDevice === 'gamepad' ?
-        <CrossBar disabled={actionBarDisabled} /> :
-        <HotBar disabled={actionBarDisabled} />}
+      {inputDevice === 'gamepad' ? (
+        <CrossBar disabled={actionBarDisabled} />
+      ) : (
+        <HotBar disabled={actionBarDisabled} />
+      )}
     </div>
-  )
+  );
 };
 
 export default ActionBar;

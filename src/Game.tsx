@@ -65,7 +65,9 @@ const Game = () => {
 
   return (
     <div className={styles.main}>
-      {showGameContainer && <div id="gameContainer" className={styles.gameContainer} ref={gameContainerRef}></div>}
+      {showGameContainer && (
+        <div id="gameContainer" className={styles.gameContainer} ref={gameContainerRef}></div>
+      )}
 
       {showMenu && <StartMenu />}
       {
@@ -80,7 +82,9 @@ const Game = () => {
       }
 
       {showGameStatus && <GameStatus />}
-      {showGameStatus && <PartyList partyRoles={ALL_ROLES} playerRole={playerRole} fullHp={10000} />}
+      {showGameStatus && (
+        <PartyList partyRoles={ALL_ROLES} playerRole={playerRole} fullHp={10000} />
+      )}
 
       {showCountdown && <Countdown />}
 
