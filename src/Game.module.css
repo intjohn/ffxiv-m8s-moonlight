@@ -24,8 +24,5 @@
   position: absolute;
   inset: -24px;
   z-index: -1;
-  background-image: url('/game_background.png');
-  background-size: cover;
-  background-position: top left;
   filter: blur(8px);
 }
