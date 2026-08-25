@@ -42,8 +42,9 @@ function getExcellentRow() {
   return <div className={styles.excellentRow}>Excellent! You are prepared!</div>;
 }
 
-function getNoFaultRow(comboBreak: number) {
-  return comboBreak ? getExcellentRow() : getPerfectRow();
+function getNoFaultRow(comboBreak: number, score: number) {
+  const isPerfect = comboBreak === 0 && score >= 100;
+  return isPerfect ? getPerfectRow() : getExcellentRow();
 }
 
 const Scoreboard = () => {
@@ -73,7 +74,9 @@ const Scoreboard = () => {
       </div>
       <div className={styles.resultFaults}>
         <div className={styles.resultFaultsTitle}>表現點評</div>
-        {faults.length > 0 ? faults.map(fault => getFaultRow(fault)) : getNoFaultRow(comboBreak)}
+        {faults.length > 0
+          ? faults.map(fault => getFaultRow(fault))
+          : getNoFaultRow(comboBreak, score)}
       </div>
       <div className={styles.restartButtonRow}>
         <Button onClick={restartGame}>重新開始</Button>
