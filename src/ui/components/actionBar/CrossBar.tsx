@@ -42,10 +42,11 @@ function getButtonMetadata(
   isAdvanced: boolean,
 ): CrossBarButtonMetadata {
   const actionId = bindSlot ? (GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION[bindSlot] ?? '') : '';
+  const filterred = ['ability1', 'ability2'].includes(actionId) && !isAdvanced ? '' : actionId;
   return {
-    actionId,
-    label: actionId ? GAMEPAD_ACTION_LABEL_MAP[actionId] : '',
-    ready: (!isAdvanced && (actionId === 'ability1' || actionId === 'ability2')) || !actionId,
+    actionId: filterred,
+    label: filterred ? GAMEPAD_ACTION_LABEL_MAP[filterred] : '',
+    ready: !filterred,
   };
 }
 
