@@ -448,7 +448,7 @@ export class Character {
     }
   }
 
-  update(dt: number) {
+  update() {
     this.prevX = this.currentX;
     this.prevZ = this.currentZ;
 
@@ -506,7 +506,7 @@ export class Character {
       return true;
     }
     this.group.rotation.y = Math.atan2(dx, dz);
-    this.moveGlobal(dx / dist * speed, dz / dist * speed);
+    this.moveGlobal((dx / dist) * speed, (dz / dist) * speed);
     return false;
   }
 

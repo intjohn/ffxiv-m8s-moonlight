@@ -321,7 +321,7 @@ export class Game {
     if (!this.player.isJumping() && movement.moving) {
       this.player.moveGlobal(airVx, airVz);
     }
-    this.player.update(dt);
+    this.player.update();
 
     applyDeadZone([this.player]);
     if (this.player.getIsDown()) {
@@ -433,7 +433,11 @@ export class Game {
     this.logicFrameCount += 1;
     const realNow = performance.now();
     if (realNow - this.lastLogicFpsUpdateTime >= 1000) {
-      useGameStore.getState().setLogicFps(Math.floor(this.logicFrameCount / (realNow - this.lastLogicFpsUpdateTime) * 1000));
+      useGameStore
+        .getState()
+        .setLogicFps(
+          Math.floor((this.logicFrameCount / (realNow - this.lastLogicFpsUpdateTime)) * 1000),
+        );
       this.logicFrameCount = 0;
       this.lastLogicFpsUpdateTime = realNow;
     }
@@ -460,7 +464,11 @@ export class Game {
     const realNow = performance.now();
     this.renderFrameCount += 1;
     if (realNow - this.lastRenderFpsUpdateTime >= 1000) {
-      useGameStore.getState().setRenderFps(Math.floor(this.renderFrameCount / (realNow - this.lastRenderFpsUpdateTime) * 1000));
+      useGameStore
+        .getState()
+        .setRenderFps(
+          Math.floor((this.renderFrameCount / (realNow - this.lastRenderFpsUpdateTime)) * 1000),
+        );
       this.renderFrameCount = 0;
       this.lastRenderFpsUpdateTime = realNow;
     }
