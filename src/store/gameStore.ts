@@ -81,6 +81,8 @@ type GameStoreState = {
   gamepadTriggerMode: GamepadTriggerMode;
   forceSecondPatch: boolean;
   gameState: GameState;
+  logicFps: number;
+  renderFps: number;
   countdown: number;
   playerDown: boolean;
   playerRole: PartyRoleName;
@@ -95,6 +97,8 @@ type GameStoreActions = {
   setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => void;
   setForceSecondPatch: (forceSecondPatch: boolean) => void;
   setGameState: (gameState: GameState) => void;
+  setLogicFps: (logicFps: number) => void;
+  setRenderFps: (renderFps: number) => void;
   setCountdown: (countdown: number) => void;
   setPlayerDown: (down: boolean) => void;
   setPlayerRole: (role: PartyRoleName) => void;
@@ -112,6 +116,8 @@ export const useGameStore = create(
     gamepadTriggerMode: loadGamepadTriggerMode(),
     forceSecondPatch: loadForceSecondPatch(),
     gameState: 'menu',
+    logicFps: 0,
+    renderFps: 0,
     countdown: 0,
     playerDown: false,
     playerRole: loadPlayerRole(),
@@ -145,6 +151,8 @@ export const useGameStore = create(
       set({ forceSecondPatch });
     },
     setGameState: (gameState: GameState) => set({ gameState }),
+    setLogicFps: (logicFps: number) => set({ logicFps }),
+    setRenderFps: (renderFps: number) => set({ renderFps }),
     setCountdown: (countdown: number) => set({ countdown }),
     setPlayerDown: (down: boolean) => set({ playerDown: down }),
     setPlayerRole: (role: PartyRoleName) => {

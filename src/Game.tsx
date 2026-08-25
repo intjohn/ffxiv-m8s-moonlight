@@ -12,6 +12,7 @@ import CreditsFooter from './ui/components/footer/CreditsFooter';
 import styles from './Game.module.css';
 import BossHead from './ui/BossHead';
 import clsx from 'clsx';
+import FpsMeter from './ui/components/hud/FpsMeter';
 
 const ActionBar = lazy(() => import('./ui/components/actionBar/ActionBar'));
 
@@ -34,6 +35,7 @@ const Game = () => {
   const showScoreboard = ['gameover'].includes(gameState);
   const showCountdown = ['playing'].includes(gameState);
   const showCreditsFooter = ['menu', 'gameover', 'paused'].includes(gameState);
+  const showFpsMeter = ['playing'].includes(gameState);
 
   const actionBarDisabled = playerDown || gameState !== 'playing';
 
@@ -85,6 +87,8 @@ const Game = () => {
       {showGameStatus && (
         <PartyList partyRoles={ALL_ROLES} playerRole={playerRole} fullHp={10000} />
       )}
+
+      {showFpsMeter && <FpsMeter />}
 
       {showCountdown && <Countdown />}
 

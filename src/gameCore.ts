@@ -93,6 +93,11 @@ export class Game {
 
   private cleanUpCountdownListener = () => {};
 
+  private lastLogicFpsUpdateTime = 0;
+  private lastRenderFpsUpdateTime = 0;
+  private logicFrameCount = 0;
+  private renderFrameCount = 0;
+
   constructor() {
     this.gameContext = {
       gameMode: {
@@ -422,6 +427,13 @@ export class Game {
   }
 
   private updateLogic(dt: number) {
+    this.logicFrameCount += 1;
+    const realNow = performance.now();
+    if (realNow - this.lastLogicFpsUpdateTime >= 1000) {
+      useGameStore.getState().setLogicFps(Math.floor(this.logicFrameCount / (realNow - this.lastLogicFpsUpdateTime) * 1000));
+      this.logicFrameCount = 0;
+      this.lastLogicFpsUpdateTime = realNow;
+    }
     if (this.isPlaying) {
       const movement = this.inputManager.update(dt);
       this.eventTimer.update(dt);
@@ -442,6 +454,13 @@ export class Game {
   }
 
   private updateCanvas(now: number, dt: number, alpha: number) {
+    const realNow = performance.now();
+    this.renderFrameCount += 1;
+    if (realNow - this.lastRenderFpsUpdateTime >= 1000) {
+      useGameStore.getState().setRenderFps(Math.floor(this.renderFrameCount / (realNow - this.lastRenderFpsUpdateTime) * 1000));
+      this.renderFrameCount = 0;
+      this.lastRenderFpsUpdateTime = realNow;
+    }
     this.skills.updateRender(alpha);
 
     for (const char of this.allCharacters) {
