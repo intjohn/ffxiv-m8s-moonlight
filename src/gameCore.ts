@@ -449,7 +449,7 @@ export class Game {
       this.updatePlayer(dt, movement);
       this.updateCamera(movement);
 
-      this.npcAI?.update(dt);
+      this.npcAI?.update();
       this.gameContext.projectileSystem?.update(dt);
 
       applyDeadZone(this.npcs);

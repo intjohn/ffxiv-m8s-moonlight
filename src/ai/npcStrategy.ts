@@ -24,7 +24,7 @@ export class NpcStrategyAI {
     }
   }
 
-  update(dt: number) {
+  update() {
     // const phase = this.mechanic.getPhase();
     // this.updatePhase(phase);
 
@@ -49,7 +49,7 @@ export class NpcStrategyAI {
         npc.moveToward(center, NPC_MOVE_SPEED * 1.5);
       }
 
-      npc.update(dt);
+      npc.update();
     }
   }
 
