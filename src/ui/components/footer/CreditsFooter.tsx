@@ -63,7 +63,7 @@ const CreditsFooter = () => {
       </div>
       <div id="creditsPanel" className={styles.creditsPanel}>
         <div className={styles.disclaimerColumn}>
-          <h4>Unofficial Disclaimer</h4>
+          <h3>Unofficial Disclaimer</h3>
           <ul className={styles.creditsInnerText}>
             <li>
               Nature of Project: This is a non-commercial, fan-made mechanic simulator inspired by
@@ -88,7 +88,7 @@ const CreditsFooter = () => {
           </ul>
         </div>
         <div className={styles.creditsColumn}>
-          <h4>Credits</h4>
+          <h3>Credits</h3>
           <ul className={styles.creditsInnerText}>
             <li>
               Background Music from{' '}
