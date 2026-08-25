@@ -69,7 +69,7 @@
 .option:first-child:after {
   content: '';
   position: absolute;
-  inset: 0.5px 0.5px 0.5px 0.5px;
+  inset: 0 0 0 0.5px;
   background: linear-gradient(to bottom, var(--ff-bg-deep-top), var(--ff-bg-deep-bot));
   clip-path: polygon(
     var(--btn-slant-width) 0,
@@ -117,7 +117,7 @@
 .option:last-child:after {
   content: '';
   position: absolute;
-  inset: 0.5px 0.5px 0.5px 0.5px;
+  inset: 0 0.5px 0 0;
   background: linear-gradient(to bottom, var(--ff-bg-deep-top), var(--ff-bg-deep-bot));
   clip-path: polygon(
     0 0,
