@@ -28,7 +28,7 @@
   position: relative;
   margin: 0;
   cursor: pointer;
-  line-height: 1.6;
+  line-height: 22px;
 }
 
 .option:hover {
@@ -41,14 +41,26 @@
   color: var(--ff-text);
 }
 
-.option:first-child {
-  clip-path: polygon(
-    var(--btn-slant-width) 0,
-    100% 0,
-    100% 100%,
-    var(--btn-slant-width-opposite) 100%,
-    0 calc(100% - var(--btn-slant-height))
-  );
+.option:first-child,
+.option:last-child,
+.option:first-child:hover,
+.option:last-child:hover,
+.option:first-child.selected,
+.option:last-child.selected {
+  background: transparent;
+  border-color: transparent;
+}
+
+.option:first-child,
+.option:last-child {
+  isolation: isolate;
+}
+
+.option:first-child:before,
+.option:first-child:after,
+.option:last-child:before,
+.option:last-child:after {
+  pointer-events: none;
 }
 
 .option:first-child:before {
@@ -87,16 +99,6 @@
 
 .option:first-child.selected:after {
   background: linear-gradient(to bottom, var(--ff-bg-light), var(--ff-bg-mid));
-}
-
-.option:last-child {
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--btn-slant-width-opposite)) 0,
-    100% var(--btn-slant-height),
-    calc(100% - var(--btn-slant-width)) 100%,
-    0 100%
-  );
 }
 
 .option:last-child:before {
