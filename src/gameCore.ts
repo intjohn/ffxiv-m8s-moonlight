@@ -188,6 +188,7 @@ export class Game {
     this.cameraDistance = loadCameraDistance();
     this.spawnCharacters(this.playerRole);
     this.updateCamera(null);
+    this.updateCameraRender();
     this.isPlaying = true;
     this.gameContext.gameState.isPlaying = true;
     this.controlEnabled = true;
@@ -317,11 +318,10 @@ export class Game {
         playSfx('jump');
       }
     }
-    if (this.player.isJumping()) {
-      this.player.updateJump();
-    } else if (movement.moving) {
+    if (!this.player.isJumping() && movement.moving) {
       this.player.moveGlobal(airVx, airVz);
     }
+    this.player.update(dt);
 
     applyDeadZone([this.player]);
     if (this.player.getIsDown()) {
@@ -359,8 +359,6 @@ export class Game {
       );
     }
 
-    const playerPos = this.player.getPosition();
-    const dist = this.cameraDistance;
     if (movement?.canAdjustCamera) {
       const current = this.cameraAngle.horizontal;
       const target = this.player.getRotation() - Math.PI;
@@ -368,6 +366,11 @@ export class Game {
         THREE.MathUtils.euclideanModulo(target - current + Math.PI, Math.PI * 2) - Math.PI;
       this.cameraAngle.horizontal = current + shortest * 0.15;
     }
+  }
+
+  private updateCameraRender() {
+    const playerPos = this.player.getPosition();
+    const dist = this.cameraDistance;
     const h = this.cameraAngle.horizontal;
     const v = this.cameraAngle.vertical;
     const tilt = this.cameraTilt * CAMERA_TILT_UNIT;
@@ -378,10 +381,10 @@ export class Game {
     const targetZ = playerPos.z + Math.cos(h) * Math.cos(v) * dist;
 
     this.camera.position.set(targetX, targetY, targetZ);
-    this.gameContext.camera.position.copy(this.camera.position);
     this.camera.lookAt(playerPos.x, focusY, playerPos.z);
 
-    cameraContext.horizontalAngle = h;
+    this.gameContext.camera.position.copy(this.camera.position);
+    cameraContext.horizontalAngle = this.camera.rotation.y;
   }
 
   private recordPlayerFaults(payload: DamageResolvedPayload) {
@@ -440,12 +443,12 @@ export class Game {
       this.skills.update(dt, movement);
 
       this.updatePlayer(dt, movement);
+      this.updateCamera(movement);
 
-      this.npcAI?.update();
+      this.npcAI?.update(dt);
       this.gameContext.projectileSystem?.update(dt);
 
       applyDeadZone(this.npcs);
-      this.updateCamera(movement);
     } else {
       this.inputManager.update(dt);
       this.skills.update(dt);
@@ -463,14 +466,17 @@ export class Game {
     }
     this.skills.updateRender(alpha);
 
-    for (const char of this.allCharacters) {
-      char.updateAnimation();
+    if (this.isPlaying) {
+      for (const char of this.allCharacters) {
+        char.updateAnimation(alpha);
+      }
+      this.updateCameraRender();
+      this.gameContext.projectileSystem?.updateRender(now, alpha);
+      this.arena.update(dt);
+      this.environment.update(dt);
+      this.mechanic.updateRender(now, alpha);
     }
-    this.gameContext.projectileSystem?.updateRender(now, alpha);
     this.gameContext.floatingCombatTextManager?.update(dt);
-    this.arena.update(dt);
-    this.environment.update(dt);
-    this.mechanic.updateRender(now, alpha);
 
     this.renderer.render(this.scene, this.camera);
   }

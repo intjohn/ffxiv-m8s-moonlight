@@ -49,6 +49,8 @@ export class Character {
   private hpBarSprite: THREE.Sprite | null = null;
   private hpBarCanvas: HTMLCanvasElement | null = null;
   private hpBarTexture: THREE.CanvasTexture | null = null;
+  private currentX = 0;
+  private currentZ = 0;
   private prevX = 0;
   private prevZ = 0;
   private prevYaw = 0;
@@ -86,6 +88,9 @@ export class Character {
     this.createMesh(PARTY_ROLES[role].color, initialPosition);
     this.createLabel();
     this.createHpBar();
+
+    this.currentX = initialPosition.x;
+    this.currentZ = initialPosition.z;
 
     if (isPlayer) {
       this.cleanUpSkillCastListener = gameEventSystem.on('skillCast', () => {
@@ -195,17 +200,22 @@ export class Character {
     }
   }
 
-  updateAnimation() {
+  updateAnimation(alpha: number) {
     if (this.isDown) {
       this.leftLegPivot.rotation.x = 0;
       this.rightLegPivot.rotation.x = 0;
       this.resetArmPose();
       this.swingAmp = 0;
+      this.group.position.x = this.currentX;
+      this.group.position.z = this.currentZ;
       this.prevX = this.group.position.x;
       this.prevZ = this.group.position.z;
       this.prevYaw = this.group.rotation.y;
       return;
     }
+
+    this.group.position.x = this.currentX * alpha + this.prevX * (1 - alpha);
+    this.group.position.z = this.currentZ * alpha + this.prevZ * (1 - alpha);
 
     this.updateSkillSwing();
 
@@ -214,16 +224,12 @@ export class Character {
       return;
     }
 
-    const x = this.group.position.x;
-    const z = this.group.position.z;
     const yaw = this.group.rotation.y;
-    const dx = x - this.prevX;
-    const dz = z - this.prevZ;
+    const dx = this.currentX - this.prevX;
+    const dz = this.currentZ - this.prevZ;
     const moveSpeed = Math.hypot(dx, dz);
     const turnSpeed = Math.abs(shortestAngleDelta(this.prevYaw, yaw));
 
-    this.prevX = x;
-    this.prevZ = z;
     this.prevYaw = yaw;
 
     if (moveSpeed > LEG_TELEPORT_EPS) {
@@ -345,6 +351,7 @@ export class Character {
 
   getPosition(): THREE.Vector3 {
     return this.group.position.clone();
+    // return new THREE.Vector3(this.currentX, this.group.position.y, this.currentZ);
   }
 
   getRotation(): number {
@@ -406,6 +413,10 @@ export class Character {
   placeAt(position: THREE.Vector3, rotation?: number) {
     this.clearJumpState();
     this.group.position.set(position.x, position.y, position.z);
+    this.currentX = position.x;
+    this.currentZ = position.z;
+    this.prevX = position.x;
+    this.prevZ = position.z;
     if (rotation !== undefined) {
       this.group.rotation.y = rotation;
     }
@@ -437,6 +448,29 @@ export class Character {
     }
   }
 
+  update(dt: number) {
+    this.prevX = this.currentX;
+    this.prevZ = this.currentZ;
+
+    if (this.isDown) return;
+
+    this.currentX += this.airVx;
+    this.currentZ += this.airVz;
+
+    if (this.jumping) {
+      this.group.position.y += this.jumpVy;
+      this.jumpVy -= PC_JUMP_GRAVITY;
+
+      if (this.group.position.y <= 0) {
+        this.group.position.y = 0;
+        this.clearJumpState();
+      }
+    } else {
+      this.airVx = 0;
+      this.airVz = 0;
+    }
+  }
+
   private clearJumpState() {
     this.jumping = false;
     this.jumpVy = 0;
@@ -457,24 +491,22 @@ export class Character {
   }
 
   moveGlobal(dx: number, dz: number) {
-    this.group.position.x += dx;
-    this.group.position.z += dz;
+    if (this.isDown || this.jumping) return;
+    this.airVx = dx;
+    this.airVz = dz;
   }
 
   moveToward(target: THREE.Vector3, speed: number): boolean {
     if (this.isDown) return true;
-    const pos = this.group.position;
-    const dx = target.x - pos.x;
-    const dz = target.z - pos.z;
+    const dx = target.x - this.currentX;
+    const dz = target.z - this.currentZ;
     const dist = Math.sqrt(dx * dx + dz * dz);
     if (dist < 0.15) {
-      pos.x = target.x;
-      pos.z = target.z;
+      this.moveGlobal(dx, dz);
       return true;
     }
-    pos.x += (dx / dist) * speed;
-    pos.z += (dz / dist) * speed;
     this.group.rotation.y = Math.atan2(dx, dz);
+    this.moveGlobal(dx / dist * speed, dz / dist * speed);
     return false;
   }
 

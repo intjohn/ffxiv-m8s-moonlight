@@ -24,7 +24,7 @@ export class NpcStrategyAI {
     }
   }
 
-  update() {
+  update(dt: number) {
     // const phase = this.mechanic.getPhase();
     // this.updatePhase(phase);
 
@@ -48,6 +48,8 @@ export class NpcStrategyAI {
         const center = new THREE.Vector3(0, 0, 0);
         npc.moveToward(center, NPC_MOVE_SPEED * 1.5);
       }
+
+      npc.update(dt);
     }
   }
 

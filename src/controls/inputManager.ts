@@ -453,42 +453,53 @@ export class InputManager {
         }
       } else {
         // Mouse sub-key is being released
+        if (this.keyLeft) {
+          if (!this.keyRight) {
+            this.rotating = true;
+            this.rotatingLeft = true;
+          }
+        } else if (this.keyRight) {
+          this.rotating = true;
+          this.rotatingLeft = false;
+        }
         if (forward > 0) {
           this.moving = true;
-          if (!strafeLeft) {
-            this.movingForward = 1;
-            this.movingLeft = 0;
-          } else if (this.keyStrafeLeft || this.keyStrafeRight) {
+          if (this.keyStrafeLeft) {
+            if (!this.keyStrafeRight) {
+              this.movingForward = SQRT_0_5;
+              this.movingLeft = SQRT_0_5;
+            }
+          } else if (this.keyStrafeRight) {
             this.movingForward = SQRT_0_5;
-            this.movingLeft = strafeLeft * SQRT_0_5;
+            this.movingLeft = -SQRT_0_5;
           } else {
             this.movingForward = 1;
-            this.rotating = true;
-            this.rotatingLeft = strafeLeft > 0;
+            this.movingLeft = 0;
           }
         } else if (forward < 0) {
           this.moving = true;
-          if (!strafeLeft) {
-            this.movingForward = -1;
-            this.movingLeft = 0;
-          } else if (this.keyStrafeLeft || this.keyStrafeRight) {
+          if (this.keyStrafeLeft) {
+            if (!this.keyStrafeRight) {
+              this.movingForward = -SQRT_0_5;
+              this.movingLeft = SQRT_0_5;
+            }
+          } else if (this.keyStrafeRight) {
             this.movingForward = -SQRT_0_5;
-            this.movingLeft = strafeLeft * SQRT_0_5;
+            this.movingLeft = -SQRT_0_5;
           } else {
             this.movingForward = -1;
             this.movingLeft = 0;
-            this.rotating = true;
-            this.rotatingLeft = strafeLeft > 0;
           }
-        } else if (strafeLeft) {
-          if (this.keyStrafeLeft || this.keyStrafeRight) {
+        } else if (this.keyStrafeLeft) {
+          if (!this.keyStrafeRight) {
             this.moving = true;
             this.movingForward = 0;
-            this.movingLeft = strafeLeft;
-          } else {
-            this.rotating = true;
-            this.rotatingLeft = strafeLeft > 0;
+            this.movingLeft = 1;
           }
+        } else if (this.keyStrafeRight) {
+          this.moving = true;
+          this.movingForward = 0;
+          this.movingLeft = -1;
         }
       }
     }
