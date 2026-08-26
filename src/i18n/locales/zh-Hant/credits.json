@@ -8,6 +8,6 @@
   "creditsTitle": "致謝",
   "bgm": "背景音樂來自 <site>甘茶の音楽工房 (Amacha Music Factory)</site>",
   "sfx": "音效來自 <site>效果音ラボ (Sound Effect Lab)</site>",
-  "strategies": "攻略參考自 <site>ゲームエイト (Game8)</site>",
+  "strategies": "攻略參考自 <siteGame8>ゲームエイト (Game8)</siteGame8> 和 <siteMmw>MMW攻略組</siteMmw>",
   "builtWith": "使用 Three.js 與 React.js 製作"
 }

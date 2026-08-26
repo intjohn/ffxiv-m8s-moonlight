@@ -8,6 +8,6 @@
   "creditsTitle": "Credits",
   "bgm": "Background Music from <site>甘茶の音楽工房 (Amacha Music Factory)</site>",
   "sfx": "Sound Effects from <site>效果音ラボ (Sound Effect Lab)</site>",
-  "strategies": "Strategies from <site>ゲームエイト (Game8)</site>",
+  "strategies": "Strategies from <siteGame8>ゲームエイト (Game8)</siteGame8> and <siteMmw>MMW攻略組</siteMmw>",
   "builtWith": "Built with Three.js and React.js"
 }
