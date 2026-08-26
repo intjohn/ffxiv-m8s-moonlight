@@ -104,7 +104,7 @@ const StartMenu = () => {
           {gameMode === 'normal' ? NORMAL_HINT : TRAINING_HINT}
         </div>
         <div className={styles.roleSelectTitle}>
-          選擇團隊角色
+          選擇團隊角色 ({spreadStrategy})
           <GearButton onClick={flipShowMechanismConfig} className={styles.gearButton} />
         </div>
         <SwitchButton
