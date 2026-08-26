@@ -35,11 +35,11 @@ function getFaultRow(fault: Fault) {
 }
 
 function getPerfectRow() {
-  return <div className={styles.perfectRow}>Perfect! You are awesome!</div>;
+  return <div className={styles.perfectRow}>PERFECT!<br />零失誤、流暢的輸出！你是個老手！</div>;
 }
 
 function getExcellentRow() {
-  return <div className={styles.excellentRow}>Excellent! You are prepared!</div>;
+  return <div className={styles.excellentRow}>EXCELLENT!<br />無失誤！你已經準備好了！</div>;
 }
 
 function getNoFaultRow(comboBreak: number, score: number) {

@@ -28,19 +28,16 @@
 }
 
 .perfectRow {
-  color: var(--ff-gold);
-  font-size: 18px;
-  margin: 20px 0;
-  text-align: center;
-}
-
-.excellentRow {
   background-image: linear-gradient(
     180deg,
-    var(--ff-text-secondary) 20%,
-    var(--ff-text) 50%,
-    var(--ff-text-secondary) 60%,
-    var(--ff-text) 90%
+    var(--ff-gold) 15%,
+    var(--ff-gold-dim) 25%,
+    var(--ff-gold) 30%,
+    var(--ff-gold) 70%,
+    var(--ff-gold-dim) 75%,
+    var(--ff-gold) 80%,
+    var(--ff-gold) 90%,
+    var(--ff-gold-dim) 95%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -49,6 +46,29 @@
   font-size: 18px;
   margin: 20px 0;
   text-align: center;
+  line-height: 2;
+}
+
+.excellentRow {
+  background-image: linear-gradient(
+    180deg,
+    var(--ff-text) 15%,
+    var(--ff-text-silver-glow) 25%,
+    var(--ff-text) 30%,
+    var(--ff-text) 70%,
+    var(--ff-text-silver-glow) 75%,
+    var(--ff-text) 85%,
+    var(--ff-text) 90%,
+    var(--ff-text-secondary) 95%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  font-size: 18px;
+  margin: 20px 0;
+  text-align: center;
+  line-height: 2;
 }
 
 .resultRow {
