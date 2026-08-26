@@ -6,11 +6,13 @@ import { type InputDevice, loadInputDevice, saveInputDevice } from '@/controls/i
 import { type MovementMode, loadMovementMode, saveMovementMode } from '@/controls/movementMode';
 import { clampTiltCamera, loadTiltCamera, saveTiltCamera } from '@/camera/tiltCamera';
 import { loadDisableCameraPivot, saveDisableCameraPivot } from '@/controls/cameraPivot';
+import { type SpreadStrategy, spreadStrategySchema } from '@/ai/npcStrategy';
 
 const GAME_MODE_STORAGE_KEY = 'gameMode';
 const PLAYER_ROLE_STORAGE_KEY = 'playerRole';
 const GAMEPAD_TRIGGER_MODE_STORAGE_KEY = 'gamepadTriggerMode';
 const FORCE_SECOND_PATCH_STORAGE_KEY = 'forceSecondPatch';
+const SPREAD_STRATEGY_STORAGE_KEY = 'spreadStrategy';
 
 // Type of gamepad trigger mode
 const gamepadTriggerModeSchema = z.enum(['oneClick', 'hold', 'both']);
@@ -26,6 +28,19 @@ function loadGamepadTriggerMode(): GamepadTriggerMode {
 
 function saveGamepadTriggerMode(gamepadTriggerMode: GamepadTriggerMode) {
   localStorage.setItem(GAMEPAD_TRIGGER_MODE_STORAGE_KEY, gamepadTriggerMode);
+}
+
+// Spread strategy
+const DEFAULT_SPREAD_STRATEGY: SpreadStrategy = 'Game8';
+
+function loadSpreadStrategy(): SpreadStrategy {
+  return spreadStrategySchema
+    .catch(DEFAULT_SPREAD_STRATEGY)
+    .parse(localStorage.getItem(SPREAD_STRATEGY_STORAGE_KEY));
+}
+
+function saveSpreadStrategy(spreadStrategy: SpreadStrategy) {
+  localStorage.setItem(SPREAD_STRATEGY_STORAGE_KEY, spreadStrategy);
 }
 
 // Force second patch
@@ -79,6 +94,7 @@ type GameStoreState = {
   disableCameraPivot: boolean;
   cameraTilt: number;
   gamepadTriggerMode: GamepadTriggerMode;
+  spreadStrategy: SpreadStrategy;
   forceSecondPatch: boolean;
   gameState: GameState;
   logicFps: number;
@@ -95,6 +111,7 @@ type GameStoreActions = {
   setDisableCameraPivot: (disableCameraPivot: boolean) => void;
   setCameraTilt: (cameraTilt: number) => void;
   setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => void;
+  setSpreadStrategy: (spreadStrategy: SpreadStrategy) => void;
   setForceSecondPatch: (forceSecondPatch: boolean) => void;
   setGameState: (gameState: GameState) => void;
   setLogicFps: (logicFps: number) => void;
@@ -114,6 +131,7 @@ export const useGameStore = create(
     disableCameraPivot: loadDisableCameraPivot(),
     cameraTilt: loadTiltCamera(),
     gamepadTriggerMode: loadGamepadTriggerMode(),
+    spreadStrategy: loadSpreadStrategy(),
     forceSecondPatch: loadForceSecondPatch(),
     gameState: 'menu',
     logicFps: 0,
@@ -145,6 +163,10 @@ export const useGameStore = create(
     setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => {
       saveGamepadTriggerMode(gamepadTriggerMode);
       set({ gamepadTriggerMode });
+    },
+    setSpreadStrategy: (spreadStrategy: SpreadStrategy) => {
+      saveSpreadStrategy(spreadStrategy);
+      set({ spreadStrategy });
     },
     setForceSecondPatch: (forceSecondPatch: boolean) => {
       saveForceSecondPatch(forceSecondPatch);

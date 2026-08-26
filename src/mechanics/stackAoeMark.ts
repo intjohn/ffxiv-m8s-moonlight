@@ -117,15 +117,6 @@ function createStackMark(): THREE.Group {
     addGroundArrowWithTails(group, dir.x, dir.z, dir.ry, materials, animatedMeshes);
   }
 
-  // const pillarHeight = 4.2;
-  // const pillar = new THREE.Mesh(
-  //   new THREE.CylinderGeometry(0.06, 0.12, pillarHeight, 8),
-  //   createGlowMaterial(0xffaa33, 0.45)
-  // );
-  // pillar.position.y = pillarHeight / 2 + 0.2;
-  // group.add(pillar);
-  // materials.push(pillar.material as THREE.MeshBasicMaterial);
-
   const chevrons = new THREE.Group();
 
   for (const { color, opacity, scale, y } of CHEVRON_SPECS) {
@@ -138,13 +129,6 @@ function createStackMark(): THREE.Group {
   }
 
   group.add(chevrons);
-
-  // const downArrow = createArrowMesh(0xffffaa, 0.95);
-  // downArrow.rotation.x = Math.PI;
-  // downArrow.position.set(0, 5.2, 0);
-  // group.add(downArrow);
-  // materials.push(downArrow.material as THREE.MeshBasicMaterial);
-  // animatedMeshes.push(downArrow);
 
   group.userData.isStackMark = true;
   group.userData.materials = materials;

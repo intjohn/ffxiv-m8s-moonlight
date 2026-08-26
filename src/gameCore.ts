@@ -220,7 +220,11 @@ export class Game {
     }
 
     this.mechanic.setCharacters(this.allCharacters);
-    this.npcAI = new NpcStrategyAI(this.npcs, this.mechanic);
+    this.npcAI = new NpcStrategyAI(
+      this.npcs,
+      this.mechanic,
+      useGameStore.getState().spreadStrategy,
+    );
   }
 
   private addPlayerArrow(char: Character) {

@@ -44,24 +44,12 @@ const TRAINING_HINT = (
   </>
 );
 
-const TH_GROUP = ['MT', 'H1', 'ST', 'H2'] as const satisfies [
-  PartyRoleName,
-  PartyRoleName,
-  PartyRoleName,
-  PartyRoleName,
-];
-const DPS_GROUP = ['D3', 'D1', 'D2', 'D4'] as const satisfies [
-  PartyRoleName,
-  PartyRoleName,
-  PartyRoleName,
-  PartyRoleName,
-];
-
 const StartMenu = () => {
   const inputDevice = useGameStore(state => state.inputDevice);
   const setInputDevice = useGameStore(state => state.setInputDevice);
   const gameMode = useGameStore(state => state.gameMode);
   const setGameMode = useGameStore(state => state.setGameMode);
+  const spreadStrategy = useGameStore(state => state.spreadStrategy);
   const playerRole = useGameStore(state => state.playerRole);
   const setPlayerRole = useGameStore(state => state.setPlayerRole);
   const [showDetailConfig, setShowDetailConfig] = useState(false);
@@ -136,12 +124,7 @@ const StartMenu = () => {
           onChange={setPlayerRole}
         />
         <div className={styles.stratageHintWrapper}>
-          <SpreadHint
-            labels={
-              (TH_GROUP as readonly PartyRoleName[]).includes(playerRole) ? TH_GROUP : DPS_GROUP
-            }
-            playerRole={playerRole}
-          />
+          <SpreadHint spreadStrategy={spreadStrategy} playerRole={playerRole} />
         </div>
         <hr className={styles.divider} />
         <div className={styles.startButtonRow}>

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   CARDINAL_POSITIONS,
   DANGER_ZONE_RADIUS,
+  PINK_CIRCLE_RADIUS,
   FIELD_RADIUS,
   type Cardinal,
   type SwordSide,
@@ -10,6 +11,19 @@ import { type PartyRoleName } from '@/party/partyRole';
 
 const TH_SPREAD_ORDER: PartyRoleName[] = ['MT', 'H1', 'ST', 'H2'];
 const DPS_SPREAD_ORDER: PartyRoleName[] = ['D3', 'D1', 'D2', 'D4'];
+
+const MMW_TH_SPREAD_ORDER: PartyRoleName[] = ['H1', 'MT', 'ST', 'H2'];
+const MMW_DPS_SPREAD_ORDER: PartyRoleName[] = ['D3', 'D1', 'D2', 'D4'];
+
+const ANGLE_45 = Math.PI / 4;
+const MMW_SPREAD_ANGLE_OFFSET = Math.PI / 180;
+const MMW_SPREAD_RADIUS_OFFSET = 1;
+const MMW_STACK_RADIUS_OFFSET = 2.5;
+
+type QuarterPositions = {
+  spreads: [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3];
+  stack: THREE.Vector3;
+};
 
 export interface CloneData {
   cardinal: Cardinal;
@@ -42,6 +56,12 @@ export function getSafeHalfFromCleave(clone: CloneData): SafeHalfInfo {
   };
 }
 
+export function getSafeQuarterFromCleave(clone1: CloneData, clone2: CloneData): THREE.Vector3 {
+  const safeHalf1 = getDamagedHalfNormal(clone1).clone().negate();
+  const safeHalf2 = getDamagedHalfNormal(clone2).clone().negate();
+  return new THREE.Vector3().addVectors(safeHalf1, safeHalf2).normalize();
+}
+
 export function isInDamagedHalf(position: THREE.Vector3, damagedNormal: THREE.Vector3): boolean {
   return position.dot(damagedNormal) > 0;
 }
@@ -72,6 +92,46 @@ export function computeSpreadPosition(
 export function computeStackPosition(safeNormal: THREE.Vector3): THREE.Vector3 {
   const offset = safeNormal.clone().multiplyScalar(FIELD_RADIUS * 0.25);
   return new THREE.Vector3(offset.x, 0, offset.z);
+}
+
+function getQuarterPositions(safeQuarter: THREE.Vector3): QuarterPositions {
+  const safeAngle = Math.atan2(safeQuarter.x, safeQuarter.z);
+  const leftEdgeAngle = safeAngle - ANGLE_45 + MMW_SPREAD_ANGLE_OFFSET;
+  const rightEdgeAngle = safeAngle + ANGLE_45 - MMW_SPREAD_ANGLE_OFFSET;
+
+  const leftEdgeNormal = new THREE.Vector3(Math.sin(leftEdgeAngle), 0, Math.cos(leftEdgeAngle));
+  const rightEdgeNormal = new THREE.Vector3(Math.sin(rightEdgeAngle), 0, Math.cos(rightEdgeAngle));
+
+  const farRadius = DANGER_ZONE_RADIUS - MMW_SPREAD_RADIUS_OFFSET;
+  const nearRadius = farRadius - PINK_CIRCLE_RADIUS - 1;
+  const stackRadius = DANGER_ZONE_RADIUS - MMW_STACK_RADIUS_OFFSET;
+
+  const stackPosition = safeQuarter.clone().multiplyScalar(stackRadius);
+
+  return {
+    spreads: [
+      leftEdgeNormal.clone().multiplyScalar(farRadius),
+      leftEdgeNormal.clone().multiplyScalar(nearRadius),
+      rightEdgeNormal.clone().multiplyScalar(nearRadius),
+      rightEdgeNormal.clone().multiplyScalar(farRadius),
+    ],
+    stack: stackPosition,
+  };
+}
+
+export function computeQuarterSpreadPosition(
+  role: PartyRoleName,
+  safeQuarter: THREE.Vector3,
+): THREE.Vector3 {
+  const positions = getQuarterPositions(safeQuarter);
+  const order = role.startsWith('D') ? MMW_DPS_SPREAD_ORDER : MMW_TH_SPREAD_ORDER;
+  const index = order.indexOf(role);
+  return positions.spreads[index];
+}
+
+export function computeQuarterStackPosition(safeQuarter: THREE.Vector3): THREE.Vector3 {
+  const positions = getQuarterPositions(safeQuarter);
+  return positions.stack;
 }
 
 export function getCardinalIndex(cardinal: Cardinal): number {

@@ -55,6 +55,7 @@ export const ORB_START_Y = 1.2;
 export const CHARACTER_COLOR_BLUE = 0x135cc4;
 export const CHARACTER_COLOR_RED = 0xff6b6b;
 export const CHARACTER_COLOR_GREEN = 0x26ae34;
+export const BOSS_TARGET_CIRCLE_COLOR = 0xff0022;
 
 export type Cardinal = 'N' | 'E' | 'S' | 'W';
 export type SwordSide = 'left' | 'right';
@@ -68,3 +69,6 @@ export const CARDINAL_POSITIONS: Record<Cardinal, { x: number; z: number }> = {
   S: { x: 0, z: FIELD_RADIUS * 0.95 },
   W: { x: -FIELD_RADIUS * 0.95, z: 0 },
 };
+
+export const BOSS_TARGET_CIRCLE_RADIUS = 2.25;
+export const BOSS_TARGET_CIRCLE_THICKNESS = 0.05;

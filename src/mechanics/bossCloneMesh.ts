@@ -1,5 +1,10 @@
 import * as THREE from 'three';
-import type { SwordSide } from '../constants.ts';
+import {
+  BOSS_TARGET_CIRCLE_COLOR,
+  BOSS_TARGET_CIRCLE_RADIUS,
+  BOSS_TARGET_CIRCLE_THICKNESS,
+  type SwordSide,
+} from '@/constants';
 
 export const BOSS_CLONE_MESH_SCALE = 2;
 
@@ -282,6 +287,78 @@ export function createBossHitbox(): THREE.Mesh {
   mesh.name = BOSS_HITBOX_NAME;
   mesh.position.y = BOSS_HITBOX_LOCAL_Y;
   return mesh;
+}
+
+function createBossTargetCircleArrow(): THREE.Mesh {
+  const arrowShape = new THREE.Shape();
+  arrowShape.moveTo(0, 0.25);
+  arrowShape.lineTo(-0.2, 0);
+  arrowShape.lineTo(0.2, 0);
+  arrowShape.lineTo(0, 0.25);
+  const mesh = new THREE.Mesh(
+    new THREE.ShapeGeometry(arrowShape),
+    new THREE.MeshBasicMaterial({
+      color: BOSS_TARGET_CIRCLE_COLOR,
+      transparent: true,
+      opacity: 0.5,
+    }),
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.rotation.z = Math.PI;
+  return mesh;
+}
+
+function createBossTargetCircleMaterial(): THREE.ShaderMaterial {
+  const color = new THREE.Color(BOSS_TARGET_CIRCLE_COLOR);
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uColor: { value: color },
+      uOpacity: { value: 0.3 },
+    },
+    vertexShader: `
+      varying vec2 vLocal;
+      void main() {
+        vLocal = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      varying vec2 vLocal;
+
+      void main() {
+        float angle = atan(vLocal.y, vLocal.x);
+        float t = angle / 6.28318530718 + 0.5;
+        float d = min(t, 1.0 - t);
+        float alpha = smoothstep(0.125, 0.22, d);
+        gl_FragColor = vec4(uColor, uOpacity * alpha);
+      }
+    `,
+  });
+}
+
+export function createBossTargetCircle(): THREE.Group {
+  const group = new THREE.Group();
+  const mesh = new THREE.Mesh(
+    new THREE.RingGeometry(
+      BOSS_TARGET_CIRCLE_RADIUS - BOSS_TARGET_CIRCLE_THICKNESS,
+      BOSS_TARGET_CIRCLE_RADIUS,
+      64,
+    ),
+    createBossTargetCircleMaterial(),
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.rotation.z = -Math.PI / 2;
+  mesh.position.y = 0.1;
+  group.add(mesh);
+  const arrow = createBossTargetCircleArrow();
+  arrow.position.z = BOSS_TARGET_CIRCLE_RADIUS - 0.05;
+  arrow.position.y = 0.1;
+  group.add(arrow);
+  return group;
 }
 
 /** World-space point on the hitbox surface facing `fromWorld` (near side from the attacker). */

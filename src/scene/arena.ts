@@ -6,7 +6,11 @@ import {
   FIELD_RADIUS,
   PINK_CIRCLE_RADIUS,
 } from '../constants.ts';
-import { createBossCloneMesh, createBossHitbox } from '../mechanics/bossCloneMesh.ts';
+import {
+  createBossCloneMesh,
+  createBossHitbox,
+  createBossTargetCircle,
+} from '../mechanics/bossCloneMesh.ts';
 import { createArenaFloorTexture } from './arenaTexture.ts';
 import type { GameContext } from '../gameContext.ts';
 
@@ -138,6 +142,7 @@ export class Arena {
   private createCenterBoss() {
     this.centerBoss = createBossCloneMesh('right');
     this.centerBoss.add(createBossHitbox());
+    this.centerBoss.add(createBossTargetCircle());
     this.centerBoss.userData.isVibrating = false;
     this.centerBoss.userData.vibratingElapsedTime = 0;
     this.centerBoss.userData.vibratingBase = this.centerBoss.position.clone();
