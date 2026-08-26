@@ -1,8 +1,10 @@
 import { useState, useCallback, useEffect } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import styles from './CreditsFooter.module.css';
 
 const CreditsFooter = () => {
+  const { t } = useTranslation('credits');
   const [isExpanded, setIsExpanded] = useState(false);
 
   const handleEscKeyDown = useCallback((event: KeyboardEvent) => {
@@ -54,7 +56,7 @@ const CreditsFooter = () => {
           className={styles.creditsToggle}
           onClick={handleToggle}
         >
-          About & Credits
+          {t('toggle')}
         </button>
         <div
           className={clsx(styles.creditsEdgeLine, styles.creditsEdgeLineRight)}
@@ -63,52 +65,65 @@ const CreditsFooter = () => {
       </div>
       <div id="creditsPanel" className={styles.creditsPanel}>
         <div className={styles.disclaimerColumn}>
-          <h3>Unofficial Disclaimer</h3>
+          <h3>{t('disclaimerTitle')}</h3>
           <ul className={styles.creditsInnerText}>
+            <li>{t('nature')}</li>
             <li>
-              Nature of Project: This is a non-commercial, fan-made mechanic simulator inspired by
-              the "Beckon Moonlight" mechanic. It is created solely for personal practice and
-              community strategy sharing. This tool is completely free to use, requires no
-              registration, and will never contain advertisements or any form of monetization.
+              <Trans i18nKey="copyright" ns="credits" components={{ owner: <b /> }} />
             </li>
+            <li>{t('assets')}</li>
             <li>
-              Copyright Notice: All original game designs, mechanics, concepts, and trademarks
-              referenced belong entirely to <b>Square Enix</b>. No copyright infringement is
-              intended.
-            </li>
-            <li>
-              Assets & Credits: All 3D models and UI components are self-made. Sound effects and
-              background music are sourced from free/authorized libraries (see the Credits column).
-            </li>
-            <li>
-              Take-down Policy: If the copyright owners wish to have this project removed, please
-              contact <a href="mailto:radiocat2728@gmail.com">radiocat2728@gmail.com</a>. I will
-              immediately comply and take down the website.
+              <Trans
+                i18nKey="takedown"
+                ns="credits"
+                components={{ email: <a href="mailto:radiocat2728@gmail.com" /> }}
+              />
             </li>
           </ul>
         </div>
         <div className={styles.creditsColumn}>
-          <h3>Credits</h3>
+          <h3>{t('creditsTitle')}</h3>
           <ul className={styles.creditsInnerText}>
             <li>
-              Background Music from{' '}
-              <a href="https://amachamusic.chagasi.com/" target="_blank" rel="noopener noreferrer">
-                甘茶の音楽工房 (Amacha Music Factory)
-              </a>
+              <Trans
+                i18nKey="bgm"
+                ns="credits"
+                components={{
+                  site: (
+                    <a
+                      href="https://amachamusic.chagasi.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                  ),
+                }}
+              />
             </li>
             <li>
-              Sound Effects from{' '}
-              <a href="https://soundeffect-lab.info/" target="_blank" rel="noopener noreferrer">
-                效果音ラボ (Sound Effect Lab)
-              </a>
+              <Trans
+                i18nKey="sfx"
+                ns="credits"
+                components={{
+                  site: (
+                    <a
+                      href="https://soundeffect-lab.info/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                  ),
+                }}
+              />
             </li>
             <li>
-              Strategies from{' '}
-              <a href="https://game8.jp/" target="_blank" rel="noopener noreferrer">
-                ゲームエイト (Game8)
-              </a>
+              <Trans
+                i18nKey="strategies"
+                ns="credits"
+                components={{
+                  site: <a href="https://game8.jp/" target="_blank" rel="noopener noreferrer" />,
+                }}
+              />
             </li>
-            <li>Built with Three.js and React.js</li>
+            <li>{t('builtWith')}</li>
           </ul>
         </div>
       </div>

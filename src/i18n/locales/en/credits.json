@@ -1,0 +1,13 @@
+{
+  "toggle": "About & Credits",
+  "disclaimerTitle": "Unofficial Disclaimer",
+  "nature": "Nature of Project: This is a non-commercial, fan-made mechanic simulator inspired by the \"Beckon Moonlight\" mechanic. It is created solely for personal practice and community strategy sharing. This tool is completely free to use, requires no registration, and will never contain advertisements or any form of monetization.",
+  "copyright": "Copyright Notice: All original game designs, mechanics, concepts, and trademarks referenced belong entirely to <owner>Square Enix</owner>. No copyright infringement is intended.",
+  "assets": "Assets & Credits: All 3D models and UI components are self-made. Sound effects and background music are sourced from free/authorized libraries (see the Credits column).",
+  "takedown": "Take-down Policy: If the copyright owners wish to have this project removed, please contact <email>radiocat2728@gmail.com</email>. I will immediately comply and take down the website.",
+  "creditsTitle": "Credits",
+  "bgm": "Background Music from <site>甘茶の音楽工房 (Amacha Music Factory)</site>",
+  "sfx": "Sound Effects from <site>效果音ラボ (Sound Effect Lab)</site>",
+  "strategies": "Strategies from <site>ゲームエイト (Game8)</site>",
+  "builtWith": "Built with Three.js and React.js"
+}

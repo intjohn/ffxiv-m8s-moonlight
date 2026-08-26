@@ -1,0 +1,13 @@
+{
+  "toggle": "關於 & 致謝",
+  "disclaimerTitle": "免責聲明",
+  "nature": "性質聲明：本網頁為玩家自製的非官方機制練習模擬器（基於特定 MMORPG 的 Beckon Moonlight 機制啟發），僅供社群戰術交流與個人反應練習使用。本作品完全免費、免登入，且承諾永不放廣告或進行任何形式的商業營利。",
+  "copyright": "版權歸屬：本網頁所參考之原始遊戲機制、世界觀、副本設計等相關概念與智慧財產權，皆屬於原遊戲開發商 <owner>Square Enix</owner> 所有。本作無意侵犯任何官方權益。",
+  "assets": "素材來源：本網頁使用之 3D 建模與 UI 介面皆為作者完全自製；其餘音效與背景音樂皆採用免費授權素材（見致謝欄）。",
+  "takedown": "下架配合：若版權所有方認為本網頁有侵權疑慮，請透過 <email>radiocat2728@gmail.com</email> 與我聯繫，我將全力配合並在第一時間立即將此網頁下架。",
+  "creditsTitle": "致謝",
+  "bgm": "背景音樂來自 <site>甘茶の音楽工房 (Amacha Music Factory)</site>",
+  "sfx": "音效來自 <site>效果音ラボ (Sound Effect Lab)</site>",
+  "strategies": "攻略參考自 <site>ゲームエイト (Game8)</site>",
+  "builtWith": "以 Three.js 與 React.js 製作"
+}
