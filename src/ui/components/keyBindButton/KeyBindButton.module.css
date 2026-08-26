@@ -38,5 +38,5 @@
   background: var(--ff-btn-disabled);
   border-color: var(--ff-border-disabled);
   color: var(--ff-text-muted);
-  cursor: default;
+  cursor: not-allowed;
 }
