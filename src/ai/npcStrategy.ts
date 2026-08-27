@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import type { Character } from '../character/character.ts';
-import { DANGER_ZONE_RADIUS, FIELD_RADIUS, NPC_MOVE_SPEED } from '../constants.ts';
+import {
+  DANGER_ZONE_RADIUS,
+  FIELD_RADIUS,
+  NPC_MOVE_SPEED,
+  RANDOM_NPC_STACK_RADIUS,
+} from '../constants.ts';
 import type { PartyRoleName } from '../party/partyRole.ts';
 import type { BeckonMoonlightMechanic } from '../mechanics/beckonMoonlight.ts';
 import {
@@ -16,6 +21,11 @@ export type NpcState = 'wait' | 'spread' | 'stack' | 'hold' | 'reposition';
 
 export const spreadStrategySchema = z.enum(['Game8', 'MMW']);
 export type SpreadStrategy = z.infer<typeof spreadStrategySchema>;
+
+type RandomStackTargetOptions = {
+  range?: number;
+  invert?: boolean;
+};
 
 export class NpcStrategyAI {
   private npcStates = new Map<PartyRoleName, NpcState>();
@@ -100,7 +110,7 @@ export class NpcStrategyAI {
       for (const npc of this.npcs) {
         if (npc.getIsDown()) continue;
         const role = npc.getRole();
-        this.targets.set(role, this.getRandomStackTarget(stackPos, Math.PI * 0.5));
+        this.targets.set(role, this.getRandomStackTarget(stackPos, { range: Math.PI * 0.5 }));
         this.npcStates.set(role, 'stack');
       }
     }
@@ -121,7 +131,9 @@ export class NpcStrategyAI {
       } else if (this.stackRole && stackPos) {
         this.targets.set(
           role,
-          role === this.stackRole ? stackPos : this.getRandomStackTarget(stackPos),
+          role === this.stackRole
+            ? stackPos
+            : this.getRandomStackTarget(stackPos, { invert: this.strategy === 'MMW' }),
         );
         this.npcStates.set(role, 'stack');
       }
@@ -207,10 +219,15 @@ export class NpcStrategyAI {
     return getSafeQuarterFromCleave(clones[cloneIndex1], clones[cloneIndex1 + 1]);
   }
 
-  private getRandomStackTarget(stackTarget: THREE.Vector3, range: number = Math.PI): THREE.Vector3 {
+  private getRandomStackTarget(
+    stackTarget: THREE.Vector3,
+    options: RandomStackTargetOptions = { range: Math.PI, invert: false },
+  ): THREE.Vector3 {
+    const range = options.range ?? Math.PI;
+    const invert = options.invert ?? false;
     const centerAngle = Math.atan2(stackTarget.x, stackTarget.z);
-    const randomAngle = centerAngle + (Math.random() - 0.5) * range;
-    const randomRadius = Math.random() * FIELD_RADIUS * 0.1;
+    const randomAngle = centerAngle + (Math.random() - 0.5) * range + (invert ? Math.PI : 0);
+    const randomRadius = Math.random() * RANDOM_NPC_STACK_RADIUS;
     return new THREE.Vector3(
       stackTarget.x + Math.sin(randomAngle) * randomRadius,
       0,

@@ -17,8 +17,8 @@ const MMW_DPS_SPREAD_ORDER: PartyRoleName[] = ['D3', 'D1', 'D2', 'D4'];
 
 const ANGLE_45 = Math.PI / 4;
 const MMW_SPREAD_ANGLE_OFFSET = Math.PI / 180;
-const MMW_SPREAD_RADIUS_OFFSET = 1;
-const MMW_STACK_RADIUS_OFFSET = 2.5;
+const MMW_SPREAD_RADIUS_OFFSET = 0.25;
+const MMW_STACK_RADIUS_OFFSET = 1;
 
 type QuarterPositions = {
   spreads: [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3];
@@ -103,7 +103,7 @@ function getQuarterPositions(safeQuarter: THREE.Vector3): QuarterPositions {
   const rightEdgeNormal = new THREE.Vector3(Math.sin(rightEdgeAngle), 0, Math.cos(rightEdgeAngle));
 
   const farRadius = DANGER_ZONE_RADIUS - MMW_SPREAD_RADIUS_OFFSET;
-  const nearRadius = farRadius - PINK_CIRCLE_RADIUS - 1;
+  const nearRadius = farRadius - PINK_CIRCLE_RADIUS - 0.5;
   const stackRadius = DANGER_ZONE_RADIUS - MMW_STACK_RADIUS_OFFSET;
 
   const stackPosition = safeQuarter.clone().multiplyScalar(stackRadius);

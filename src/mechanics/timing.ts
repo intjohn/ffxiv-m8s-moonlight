@@ -1,5 +1,5 @@
-export const CLONE_SPAWN_INTERVAL = 1.5;
-export const CLONE_SPAWN_DURATION = 1.2;
+export const CLONE_SPAWN_INTERVAL = 1;
+export const CLONE_SPAWN_DURATION = 1;
 export const MARK_PATCH1_DELAY = 0;
 export const RESOLVE_PATCH1_DELAY = 3;
 export const HEAL_DELAY = 1;

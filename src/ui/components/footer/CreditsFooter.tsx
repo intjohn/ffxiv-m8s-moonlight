@@ -122,7 +122,13 @@ const CreditsFooter = () => {
                   siteGame8: (
                     <a href="https://game8.jp/" target="_blank" rel="noopener noreferrer" />
                   ),
-                  siteMmw: <a href="https://space.bilibili.com/1578887" target="_blank" rel="noopener noreferrer" />,
+                  siteMmw: (
+                    <a
+                      href="https://space.bilibili.com/1578887"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                  ),
                 }}
               />
             </li>

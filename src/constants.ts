@@ -47,8 +47,8 @@ export const PINK_AOE_DAMAGE = 7000;
 export const STACK_TOTAL_DAMAGE = 27000;
 export const CLEAVE_DAMAGE = 7000;
 export const POST_PATCH_HEAL = 5000;
-export const PINK_CIRCLE_RADIUS = 5.5;
-export const STACK_CIRCLE_RADIUS = 5.5;
+export const PINK_CIRCLE_RADIUS = 6.4;
+export const STACK_CIRCLE_RADIUS = 6.4;
 export const ORB_START_Y = 1.2;
 
 // Colors
@@ -72,3 +72,6 @@ export const CARDINAL_POSITIONS: Record<Cardinal, { x: number; z: number }> = {
 
 export const BOSS_TARGET_CIRCLE_RADIUS = 2.25;
 export const BOSS_TARGET_CIRCLE_THICKNESS = 0.05;
+
+// NPC
+export const RANDOM_NPC_STACK_RADIUS = 1;
