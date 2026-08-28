@@ -37,8 +37,8 @@ const HotBar = ({ disabled }: HotBarProps) => {
 
   return (
     <div className={styles.hotBar}>
-      {isAdvanced && (
-        <div className={styles.abilityRow}>
+      <div className={styles.abilityRow}>
+        {isAdvanced && (
           <BarButton
             isSmall
             actionId="ability1"
@@ -47,6 +47,8 @@ const HotBar = ({ disabled }: HotBarProps) => {
             disabled={disabled}
             ready={false}
           />
+        )}
+        {isAdvanced && (
           <BarButton
             isSmall
             actionId="ability2"
@@ -55,16 +57,16 @@ const HotBar = ({ disabled }: HotBarProps) => {
             disabled={disabled}
             ready={false}
           />
-          <BarButton
-            isSmall
-            actionId="sprint"
-            {...getHotBarLabel('sprint', keyboardBindCodeMap.sprint)}
-            onMouseDown={onButtonMouseDown}
-            disabled={disabled}
-            ready={false}
-          />
-        </div>
-      )}
+        )}
+        <BarButton
+          isSmall
+          actionId="sprint"
+          {...getHotBarLabel('sprint', keyboardBindCodeMap.sprint)}
+          onMouseDown={onButtonMouseDown}
+          disabled={disabled}
+          ready={false}
+        />
+      </div>
       <div className={styles.skillRow}>
         <BarButton
           actionId="skill1"

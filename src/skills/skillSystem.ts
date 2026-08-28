@@ -147,7 +147,7 @@ export class SkillSystem {
   }
 
   private isAbilityEnabled(actionId: AllAction): boolean {
-    if (!this.advancedMode) return false;
+    if (!this.advancedMode && actionId.startsWith('ability')) return false;
     return useSkillStore.getState().actionStates[actionId as AllAction].isReady;
   }
 
@@ -170,7 +170,7 @@ export class SkillSystem {
   }
 
   private canQueueAbility(actionId: AllAction): boolean {
-    if (!this.advancedMode || !this.isAbilityEnabled(actionId)) return false;
+    if (!this.isAbilityEnabled(actionId)) return false;
     return this.isInActionBufferWindow(actionId) && this.isSystemLockActive();
   }
 
@@ -337,7 +337,11 @@ export class SkillSystem {
       // Update skill state.
       useSkillStore.getState().setPrevAbility(actionId);
       this.updateWindowReadyActions(removeFromArray(this.windowReadyActions, actionId));
-      this.updateWindowHighlightedActions(highlighted);
+
+      // Update highlighted(combo) actions only if this ability provides a bonus (makes combo).
+      if (actionMetadata.bonuses.length > 0) {
+        this.updateWindowHighlightedActions(highlighted);
+      }
 
       // Update score.
       if (points > 0) {

@@ -37,7 +37,7 @@ const Game = () => {
   const showCountdown = ['playing'].includes(gameState);
   const showCreditsFooter = ['menu', 'gameover', 'paused'].includes(gameState);
   const showFpsMeter = ['playing'].includes(gameState);
-  const showPlayerStates = ['playing', 'paused', 'gameover'].includes(gameState);
+  const showPlayerStates = ['playing', 'paused'].includes(gameState);
 
   const actionBarDisabled = playerDown || gameState !== 'playing';
 
