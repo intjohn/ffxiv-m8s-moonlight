@@ -335,11 +335,11 @@ export class SkillSystem {
       }
 
       // Update skill state.
-      useSkillStore.getState().setPrevAbility(actionId);
       this.updateWindowReadyActions(removeFromArray(this.windowReadyActions, actionId));
 
       // Update highlighted(combo) actions only if this ability provides a bonus (makes combo).
       if (actionMetadata.bonuses.length > 0) {
+        useSkillStore.getState().setPrevAbility(actionId);
         this.updateWindowHighlightedActions(highlighted);
       }
 
