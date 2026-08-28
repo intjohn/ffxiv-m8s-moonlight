@@ -29,7 +29,8 @@ import {
   RESOLVE_PATCH1_DELAY,
   RESOLVE_PATCH2_DELAY,
 } from './timing.ts';
-import { eventTimer, gTimer } from '../events/eventTimer.ts';
+import { eventTimer } from '@/events/eventTimer';
+import { gTimer } from '@/gTimer';
 import { BossCleaveClone } from './bossCleaveClone.ts';
 import { PinkAoeMark } from './pinkAoeMark.ts';
 import { StackAoeMark } from './stackAoeMark.ts';

@@ -116,6 +116,17 @@ const CreditsFooter = () => {
             </li>
             <li>
               <Trans
+                i18nKey="icons"
+                ns="credits"
+                components={{
+                  site: (
+                    <a href="https://game-icons.net/" target="_blank" rel="noopener noreferrer" />
+                  ),
+                }}
+              />
+            </li>
+            <li>
+              <Trans
                 i18nKey="strategies"
                 ns="credits"
                 components={{

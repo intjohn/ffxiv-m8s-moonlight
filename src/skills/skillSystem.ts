@@ -1,13 +1,12 @@
 import { playSfx } from '@/audio/audioManager';
-import { type AttackAction, ACTION_METADATA } from '@/skills/actions';
+import { type AllAction, ACTION_METADATA } from '@/skills/actions';
 import { gameEventSystem } from '@/events/gameEventSystem';
 import type { Movement } from '@/controls/inputManager';
 import { useScoreStore } from '@/store/scoreStore';
 import { useSkillStore } from '@/store/skillStore';
 import { removeFromArray } from '@/utils/utils';
 import { useGameStore } from '@/store/gameStore';
-
-export type QueuedAction = AttackAction;
+import { type BuffStateName } from './buffState';
 
 type ActionCdState = {
   remainingCd: number;
@@ -29,7 +28,7 @@ export class SkillSystem {
   private enabled = false;
   private advancedMode = false;
   private remainingSystemLock = 0;
-  private queuedAction: QueuedAction | null = null;
+  private queuedAction: AllAction | null = null;
   private cleanUpButtonMountListener = () => {};
   private cleanUpActionPressedListener = () => {};
   private actionCdStates = {
@@ -49,27 +48,39 @@ export class SkillSystem {
       fullCycle: ABILITY_CD_SEC,
       renderDone: true as boolean,
     },
-  } satisfies Record<AttackAction, ActionCdState>;
-  private cdRadarHandlers: Record<AttackAction, CdRadarHandler[]> = {
+    sprint: {
+      remainingCd: 0,
+      prevRemainingCd: 0,
+      fullCycle: ABILITY_CD_SEC,
+      renderDone: true as boolean,
+    },
+  } satisfies Record<AllAction, ActionCdState>;
+  private cdRadarHandlers: Record<AllAction, CdRadarHandler[]> = {
     skill1: [],
     skill2: [],
     skill3: [],
     skill4: [],
     ability1: [],
     ability2: [],
+    sprint: [],
   };
+  private windowReadyActions: AllAction[] = [];
+  private windowHighlightedActions: AllAction[] = [];
 
   destroy() {
     this.cleanUpButtonMountListener();
     this.cleanUpActionPressedListener();
   }
 
-  registerCdRadarHandler(actionId: AttackAction, handler: CdRadarHandler) {
-    const _handler = (percentage: number) => handler(percentage);
-    this.cdRadarHandlers[actionId].push(_handler);
-    return () => {
-      this.cdRadarHandlers[actionId] = removeFromArray(this.cdRadarHandlers[actionId], _handler);
-    };
+  registerCdRadarHandler(actionId: AllAction, handler: CdRadarHandler) {
+    if (actionId in this.cdRadarHandlers) {
+      const _handler = (percentage: number) => handler(percentage);
+      this.cdRadarHandlers[actionId].push(_handler);
+      return () => {
+        this.cdRadarHandlers[actionId] = removeFromArray(this.cdRadarHandlers[actionId], _handler);
+      };
+    }
+    return () => {};
   }
 
   setAdvancedMode(advanced: boolean) {
@@ -81,6 +92,7 @@ export class SkillSystem {
   }
 
   start() {
+    this.updateWindowReadyActions([]);
     this.enabled = true;
     this.remainingSystemLock = 0;
     this.queuedAction = null;
@@ -92,6 +104,32 @@ export class SkillSystem {
     this.queuedAction = null;
   }
 
+  private updateWindowReadyActions(newActions: AllAction[]) {
+    const newWindowReadyActions = [...newActions];
+    for (const actionId of this.windowReadyActions) {
+      if (!newWindowReadyActions.includes(actionId)) {
+        useSkillStore.getState().setActionReady(actionId, false);
+      }
+    }
+    for (const actionId of newWindowReadyActions) {
+      useSkillStore.getState().setActionReady(actionId, true);
+    }
+    this.windowReadyActions = newWindowReadyActions;
+  }
+
+  private updateWindowHighlightedActions(newActions: AllAction[]) {
+    const newWindowHighlightedActions = [...newActions];
+    for (const actionId of this.windowHighlightedActions) {
+      if (!newWindowHighlightedActions.includes(actionId)) {
+        useSkillStore.getState().setActionHighlighted(actionId, false);
+      }
+    }
+    for (const actionId of newWindowHighlightedActions) {
+      useSkillStore.getState().setActionHighlighted(actionId, true);
+    }
+    this.windowHighlightedActions = newWindowHighlightedActions;
+  }
+
   private isSystemLockActive(): boolean {
     return this.remainingSystemLock > 0;
   }
@@ -100,48 +138,40 @@ export class SkillSystem {
     return this.remainingSystemLock <= BUFFER_SEC;
   }
 
-  private isSkillCdActive(skillId: AttackAction): boolean {
-    return this.actionCdStates[skillId].remainingCd > 0;
-  }
-
-  private isInSkillBufferWindow(skillId: AttackAction): boolean {
-    return this.actionCdStates[skillId].remainingCd <= BUFFER_SEC;
-  }
-
-  private isAbilityCdActive(actionId: AttackAction): boolean {
+  private isActionCdActive(actionId: AllAction): boolean {
     return this.actionCdStates[actionId].remainingCd > 0;
   }
 
-  private isInAbilityBufferWindow(actionId: AttackAction): boolean {
+  private isInActionBufferWindow(actionId: AllAction): boolean {
     return this.actionCdStates[actionId].remainingCd <= BUFFER_SEC;
   }
 
-  private isAbilityEnabled(actionId: AttackAction): boolean {
+  private isAbilityEnabled(actionId: AllAction): boolean {
     if (!this.advancedMode) return false;
-    return useSkillStore.getState().abilitiesReady.includes(actionId);
+    return useSkillStore.getState().actionStates[actionId as AllAction].isReady;
   }
 
-  private canExecuteSkillNow(skillId: AttackAction): boolean {
-    return !this.isSkillCdActive(skillId) && !this.isSystemLockActive();
+  private canExecuteSkillNow(skillId: AllAction): boolean {
+    return !this.isActionCdActive(skillId) && !this.isSystemLockActive();
   }
 
-  private canExecuteAbilityNow(actionId: AttackAction): boolean {
+  private canExecuteAbilityNow(actionId: AllAction): boolean {
     return (
       this.isAbilityEnabled(actionId) &&
       !this.isSystemLockActive() &&
-      !this.isAbilityCdActive(actionId)
+      !this.isActionCdActive(actionId)
     );
   }
 
-  private canQueueSkill(skillId: AttackAction): boolean {
-    const skillBlocking = !this.isInSkillBufferWindow(skillId);
+  private canQueueSkill(skillId: AllAction): boolean {
+    const skillBlocking = !this.isInActionBufferWindow(skillId);
     const systemBlocking = !this.isInSystemBufferWindow();
     return !skillBlocking && !systemBlocking;
   }
 
-  private canQueueAbility(actionId: AttackAction): boolean {
+  private canQueueAbility(actionId: AllAction): boolean {
     if (!this.advancedMode || !this.isAbilityEnabled(actionId)) return false;
-    return this.isInAbilityBufferWindow(actionId) && this.isSystemLockActive();
+    return this.isInActionBufferWindow(actionId) && this.isSystemLockActive();
   }
 
   update(delta: number, movement?: Movement | null) {
@@ -149,15 +179,15 @@ export class SkillSystem {
       this.remainingSystemLock = Math.max(0, this.remainingSystemLock - delta);
     }
     for (const actionId in this.actionCdStates) {
-      const state = this.actionCdStates[actionId as AttackAction];
+      const state = this.actionCdStates[actionId as AllAction];
       if (state.prevRemainingCd > 0) {
         state.prevRemainingCd = state.remainingCd;
         state.remainingCd = Math.max(0, state.remainingCd - delta);
       }
     }
     if (this.enabled) {
-      if (movement?.tryingAttack && !useGameStore.getState().playerDown) {
-        const actionId = movement.tryingAttack;
+      if (movement?.tryingAction && !useGameStore.getState().playerDown) {
+        const actionId = movement.tryingAction;
         if (actionId.startsWith('skill')) {
           if (this.canExecuteSkillNow(actionId)) {
             this.executeSkillNow(actionId);
@@ -192,12 +222,12 @@ export class SkillSystem {
   // Unlimited FPS update for CD radar
   updateRender(alpha: number) {
     for (const actionId in this.actionCdStates) {
-      const state = this.actionCdStates[actionId as AttackAction];
+      const state = this.actionCdStates[actionId as AllAction];
       if (!state.renderDone) {
         const renderCd =
           state.prevRemainingCd - (state.prevRemainingCd - state.remainingCd) * alpha;
         const progress = renderCd / state.fullCycle;
-        this.cdRadarHandlers[actionId as AttackAction].forEach(handler => handler(progress));
+        this.cdRadarHandlers[actionId as AllAction].forEach(handler => handler(progress));
         if (renderCd <= 0) {
           state.renderDone = true;
         }
@@ -224,12 +254,19 @@ export class SkillSystem {
     this.actionCdStates['skill4'].renderDone = false;
   }
 
-  private executeSkillNow(actionId: AttackAction) {
+  private emitSkillCast(actionId: AllAction, points: number, isBonus: boolean) {
+    gameEventSystem.emit('skillCast', { actionId, points, isBonus });
+  }
+
+  private emitGainBuffState(buffStates: BuffStateName[]) {
+    gameEventSystem.emit('gainBuffState', buffStates);
+  }
+
+  private executeSkillNow(actionId: AllAction) {
     playSfx('playerAttack');
 
     let points = 0;
     let bonus = 0;
-    // const prevCombo = this.stats.combo;
 
     const actionMetadata = ACTION_METADATA[actionId];
 
@@ -241,21 +278,21 @@ export class SkillSystem {
         points += bonus;
         useSkillStore.getState().setPrevCombo(actionId);
         useSkillStore.getState().setNextCombo(actionMetadata.nextCombo);
-        useSkillStore.getState().setAbilitiesReady(actionMetadata.makeReady);
-        useSkillStore.getState().setAbilitiesHighlighted(actionMetadata.makeHighlighted);
+        this.updateWindowReadyActions(actionMetadata.makeReady);
+        this.updateWindowHighlightedActions(actionMetadata.makeHighlighted);
       } else if (actionMetadata.prevCombo.length === 0) {
         useSkillStore.getState().setPrevCombo(actionId);
         useSkillStore.getState().setNextCombo(actionMetadata.nextCombo);
-        useSkillStore.getState().setAbilitiesReady(actionMetadata.makeReady);
-        useSkillStore.getState().setAbilitiesHighlighted(actionMetadata.makeHighlighted);
+        this.updateWindowReadyActions(actionMetadata.makeReady);
+        this.updateWindowHighlightedActions(actionMetadata.makeHighlighted);
         if (nextCombo.length) {
           useScoreStore.getState().setComboBreak(prev => prev + 1);
         }
       } else {
         useSkillStore.getState().setPrevCombo(null);
         useSkillStore.getState().setNextCombo([]);
-        useSkillStore.getState().setAbilitiesReady([]);
-        useSkillStore.getState().setAbilitiesHighlighted([]);
+        this.updateWindowReadyActions([]);
+        this.updateWindowHighlightedActions([]);
         useScoreStore.getState().setComboBreak(prev => prev + 1);
       }
 
@@ -267,11 +304,11 @@ export class SkillSystem {
       this.remainingSystemLock = SYSTEM_LOCK_SEC;
       this.setGcdState();
 
-      gameEventSystem.emit('skillCast', { actionId, points, isBonus: bonus > 0 });
+      this.emitSkillCast(actionId, points, bonus > 0);
     }
   }
 
-  private executeAbilityNow(actionId: AttackAction) {
+  private executeAbilityNow(actionId: AllAction) {
     const actionMetadata = ACTION_METADATA[actionId];
 
     if (actionMetadata && actionMetadata.type === 'ability') {
@@ -281,7 +318,7 @@ export class SkillSystem {
       const currentCombo = useSkillStore.getState().prevCombo;
       const currentAbility = useSkillStore.getState().prevAbility;
       let isBonus = false;
-      let highlighted = [] as AttackAction[];
+      let highlighted = [] as AllAction[];
 
       if (currentCombo || currentAbility) {
         const bonusData = actionMetadata.bonuses.find(({ prevCombo, prevAbility }) => {
@@ -299,21 +336,31 @@ export class SkillSystem {
 
       // Update skill state.
       useSkillStore.getState().setPrevAbility(actionId);
-      useSkillStore.getState().setAbilitiesReady(prev => removeFromArray(prev, actionId));
-      useSkillStore.getState().setAbilitiesHighlighted(highlighted);
+      this.updateWindowReadyActions(removeFromArray(this.windowReadyActions, actionId));
+      this.updateWindowHighlightedActions(highlighted);
 
       // Update score.
-      useScoreStore.getState().setScore(prev => prev + points);
+      if (points > 0) {
+        useScoreStore.getState().setScore(prev => prev + points);
+      }
 
       // Update cooldown.
+      const cdSec = Math.max(actionMetadata.cdSec, ABILITY_CD_SEC);
       this.remainingSystemLock = SYSTEM_LOCK_SEC;
-      this.actionCdStates[actionId].remainingCd = ABILITY_CD_SEC;
-      this.actionCdStates[actionId].prevRemainingCd = ABILITY_CD_SEC;
-      this.actionCdStates[actionId].fullCycle = ABILITY_CD_SEC;
+      this.actionCdStates[actionId].remainingCd = cdSec;
+      this.actionCdStates[actionId].prevRemainingCd = cdSec;
+      this.actionCdStates[actionId].fullCycle = cdSec;
       this.actionCdStates[actionId].renderDone = false;
 
+      // Gain buff state.
+      if (actionMetadata.buffState.length > 0) {
+        this.emitGainBuffState(actionMetadata.buffState);
+      }
+
       // Propagate the action.
-      gameEventSystem.emit('skillCast', { actionId, points, isBonus });
+      if (points > 0) {
+        this.emitSkillCast(actionId, points, isBonus);
+      }
     }
   }
 }

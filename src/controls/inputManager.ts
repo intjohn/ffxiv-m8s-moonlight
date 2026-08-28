@@ -1,6 +1,6 @@
 import { GamepadController } from './gamepadController.ts';
 import { KeyboardMouseController } from './keyboardMouseController.ts';
-import { AttackAction } from '../skills/actions.ts';
+import type { AllAction } from '../skills/actions.ts';
 import { ControllerBase, ControllerRotation } from './controllerBase.ts';
 import { gameEventSystem } from '@/events/gameEventSystem.ts';
 import { HotbarClickEvent } from '@/events/gameEvents.ts';
@@ -19,7 +19,7 @@ export interface Movement {
   facing: { left: number; forward: number } | null; // camera based direction
   moving: { left: number; forward: number } | null; // character based direction
   tryingJump: boolean;
-  tryingAttack: AttackAction | null;
+  tryingAction: AllAction | null;
   cameraRotationDeltaX: number;
   cameraRotationDeltaY: number;
   cameraZoomDelta: number;
@@ -42,7 +42,7 @@ export class InputManager {
   private movingLeft: number = 0;
   private movingForward: number = 0;
   private tryingJump = false;
-  private tryingAttack: AttackAction | null = null;
+  private tryingAction: AllAction | null = null;
   private isAutoRunning = false;
 
   private cameraRotationDeltaX: number = 0;
@@ -98,20 +98,21 @@ export class InputManager {
         'hotbarClick',
         (event: HotbarClickEvent) => {
           if (this.enabled) {
-            this.handleAttackAction(event.actionId);
+            this.handleAction(event.actionId);
           }
         },
       );
     }
 
     // Wire key-pressing actions based on which controller player has chosen.
-    controller.subscribeBtnSkill1Pressed(() => this.onAttackAction('skill1'));
-    controller.subscribeBtnSkill2Pressed(() => this.onAttackAction('skill2'));
-    controller.subscribeBtnSkill3Pressed(() => this.onAttackAction('skill3'));
-    controller.subscribeBtnSkill4Pressed(() => this.onAttackAction('skill4'));
-    controller.subscribeBtnAbility1Pressed(() => this.onAttackAction('ability1'));
-    controller.subscribeBtnAbility2Pressed(() => this.onAttackAction('ability2'));
+    controller.subscribeBtnSkill1Pressed(() => this.onAction('skill1'));
+    controller.subscribeBtnSkill2Pressed(() => this.onAction('skill2'));
+    controller.subscribeBtnSkill3Pressed(() => this.onAction('skill3'));
+    controller.subscribeBtnSkill4Pressed(() => this.onAction('skill4'));
+    controller.subscribeBtnAbility1Pressed(() => this.onAction('ability1'));
+    controller.subscribeBtnAbility2Pressed(() => this.onAction('ability2'));
     controller.subscribeBtnJumpPressed(() => this.onJump());
+    controller.subscribeBtnSprintPressed(() => this.onAction('sprint'));
   }
 
   destroy(): void {
@@ -173,7 +174,7 @@ export class InputManager {
       facing: this.facing ? { left: this.facingLeft, forward: this.facingForward } : null,
       moving: this.moving ? { left: this.movingLeft, forward: this.movingForward } : null,
       tryingJump: this.tryingJump,
-      tryingAttack: this.tryingAttack,
+      tryingAction: this.tryingAction,
       cameraRotationDeltaX: this.cameraRotationDeltaX,
       cameraRotationDeltaY: this.cameraRotationDeltaY,
       cameraZoomDelta: this.cameraZoomDelta,
@@ -187,7 +188,7 @@ export class InputManager {
     this.cameraRotationDeltaY = 0;
     this.cameraZoomDelta = 0;
     this.tryingJump = false;
-    this.tryingAttack = null;
+    this.tryingAction = null;
     return ret;
   }
 
@@ -197,10 +198,10 @@ export class InputManager {
     this.cameraRotationDeltaY += rotation.y;
   }
 
-  private onAttackAction(action: AttackAction) {
+  private onAction(action: AllAction) {
     if (!this.enabled) return;
     gameEventSystem.emit('actionPressed', { actionId: action });
-    this.handleAttackAction(action);
+    this.handleAction(action);
   }
 
   /**
@@ -209,9 +210,9 @@ export class InputManager {
    * @param action - The attack action to handle.
    * @returns
    */
-  private handleAttackAction(action: AttackAction) {
+  private handleAction(action: AllAction) {
     if (!this.enabled) return;
-    this.tryingAttack = action;
+    this.tryingAction = action;
   }
 
   private onJump() {

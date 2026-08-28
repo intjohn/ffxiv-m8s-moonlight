@@ -30,12 +30,14 @@ import { COUNTDOWN_DURATION } from './mechanics/timing.ts';
 import { NpcStrategyAI } from './ai/npcStrategy.ts';
 import { getSkillSystem, SkillSystem } from './skills/skillSystem.ts';
 import { InputManager, Movement } from './controls/inputManager.ts';
-import { eventTimer, gTimer } from './events/eventTimer.ts';
+import { eventTimer } from './events/eventTimer.ts';
+import { gTimer } from './gTimer.ts';
 import { cameraContext } from './camera/cameraContext.ts';
 import type { GameContext } from './gameContext.ts';
 import { useGameStore } from './store/gameStore.ts';
 import { ProjectileSystem } from './combat/projectileSystem.ts';
 import { useScoreStore } from './store/scoreStore.ts';
+import { StateManager } from './combat/stateManager.ts';
 
 const DEFAULT_ROLE_POSITIONS: Record<PartyRoleName, { x: number; z: number; rotation: number }> = {
   MT: { x: -1.5, z: 0, rotation: Math.PI / 2 },
@@ -66,6 +68,7 @@ export class Game {
   private npcAI!: NpcStrategyAI;
   private skills!: SkillSystem;
   private gameContext: GameContext;
+  private stateManager!: StateManager;
 
   private isLegacyMovement = useGameStore.getState().movementMode === 'legacy';
   private isCameraPivotDisabled = useGameStore.getState().disableCameraPivot;
@@ -116,6 +119,7 @@ export class Game {
       projectileSystem: null,
       floatingCombatTextManager: new FloatingCombatTextManager(),
     };
+    this.stateManager = new StateManager(this.gameContext);
     this.initThree();
     this.startGame();
     gTimer.connect(document);
@@ -450,7 +454,6 @@ export class Game {
       const movement = this.inputManager.update(dt);
       this.eventTimer.update(dt);
       this.skills.update(dt, movement);
-
       this.updatePlayer(dt, movement);
       this.updateCamera(movement);
 
@@ -462,6 +465,7 @@ export class Game {
       this.inputManager.update(dt);
       this.skills.update(dt);
     }
+    this.stateManager.update(dt);
     this.mechanic.update(dt);
   }
 
@@ -516,5 +520,6 @@ export class Game {
   destroy() {
     // TODO: Implement destroy
     this.cleanUpCountdownListener();
+    this.stateManager.destroy();
   }
 }

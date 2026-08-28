@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { gTimer } from '../events/eventTimer';
+import { gTimer } from '@/gTimer';
 import { STACK_CIRCLE_RADIUS } from '../constants';
 import { disposeObject } from '../utils/disposeObject';
 import { STACK_RESOLVE_FLASH_DURATION } from './timing';

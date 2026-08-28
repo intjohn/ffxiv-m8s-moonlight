@@ -1,5 +1,6 @@
 import type { PartyRoleName } from '@/party/partyRole';
-import type { AllAction, AttackAction } from '@/skills/actions';
+import type { AllAction, GamepadButtonAction } from '@/skills/actions';
+import type { BuffStateName } from '@/skills/buffState';
 
 export interface DamageResolveEvent {
   ole: string;
@@ -10,15 +11,15 @@ export interface DamageResolveEvent {
 }
 
 export interface HotbarClickEvent {
-  actionId: AttackAction;
-}
-
-export interface ActionPressedEvent {
   actionId: AllAction;
 }
 
+export interface ActionPressedEvent {
+  actionId: AllAction | GamepadButtonAction;
+}
+
 export interface SkillCastEvent {
-  actionId: AttackAction;
+  actionId: AllAction;
   isBonus: boolean;
   points: number;
 }
@@ -39,7 +40,7 @@ export interface GameEventMap {
   skillCast: SkillCastEvent;
   score: ScoreEvent;
   updatePartyHp: [role: PartyRoleName, hp: number];
-  setBarButtonHighlight: AttackAction[];
-  setBarButtonReady: AttackAction[];
   counterAnimationScore: CounterAnimationScoreEvent;
+  gainBuffState: [buffStates: BuffStateName[]];
+  removeBuffState: [buffStates: BuffStateName[]];
 }

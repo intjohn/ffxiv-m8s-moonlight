@@ -1,7 +1,8 @@
 import type { KeyboardBindSlot, GamepadButtonBindSlot } from '@/controls/binding';
+import { type BuffStateName } from './buffState';
 
 export type AttackAction = 'skill1' | 'skill2' | 'skill3' | 'skill4' | 'ability1' | 'ability2';
-export type AllAction = AttackAction | 'jump';
+export type AllAction = AttackAction | 'sprint';
 
 export const KEYBOARD_BIND_SLOT_TO_ACTION = {
   skill1: 'skill1',
@@ -10,7 +11,8 @@ export const KEYBOARD_BIND_SLOT_TO_ACTION = {
   skill4: 'skill4',
   ability1: 'ability1',
   ability2: 'ability2',
-  jump: 'jump',
+  jump: undefined,
+  sprint: 'sprint',
   up: undefined,
   down: undefined,
   left: undefined,
@@ -18,6 +20,8 @@ export const KEYBOARD_BIND_SLOT_TO_ACTION = {
   upLeft: undefined,
   upRight: undefined,
 } as const satisfies Record<KeyboardBindSlot, AllAction | undefined>;
+
+export type GamepadButtonAction = AllAction | 'jump';
 
 export const GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION = {
   skill1: 'skill1',
@@ -27,7 +31,8 @@ export const GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION = {
   ability1: 'ability1',
   ability2: 'ability2',
   jump: 'jump',
-} as const satisfies Partial<Record<GamepadButtonBindSlot, AllAction>>;
+  sprint: 'sprint',
+} as const satisfies Partial<Record<GamepadButtonBindSlot, GamepadButtonAction>>;
 
 type SkillMetadata = {
   type: 'skill';
@@ -50,6 +55,8 @@ type AbilityMetadata = {
   type: 'ability';
   baseScore: number;
   bonuses: AbilityBonus[];
+  cdSec: number;
+  buffState: BuffStateName[];
 };
 
 export const ACTION_METADATA = {
@@ -107,6 +114,8 @@ export const ACTION_METADATA = {
         makeHighlighted: [] as AttackAction[],
       },
     ] as AbilityBonus[],
+    cdSec: 0,
+    buffState: [] as BuffStateName[],
   },
   ability2: {
     type: 'ability',
@@ -125,6 +134,15 @@ export const ACTION_METADATA = {
         makeHighlighted: ['ability1'] as AttackAction[],
       },
     ],
+    cdSec: 0,
+    buffState: [] as BuffStateName[],
+  },
+  sprint: {
+    type: 'ability',
+    baseScore: 0,
+    bonuses: [] as AbilityBonus[],
+    cdSec: 60,
+    buffState: ['sprint'] as BuffStateName[],
   },
 } as const satisfies Partial<Record<AllAction, SkillMetadata | AbilityMetadata>>;
 

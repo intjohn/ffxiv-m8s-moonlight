@@ -2,7 +2,7 @@ import { useCallback, useRef, memo, RefObject, useEffect } from 'react';
 import { useSkillStore } from '@/store/skillStore.ts';
 import clsx from 'clsx';
 import styles from './BarButton.module.css';
-import { type AttackAction, type AllAction, isAttackAction } from '@/skills/actions.ts';
+import { type AllAction } from '@/skills/actions.ts';
 import { getSkillSystem } from '@/skills/skillSystem';
 import { type ActionPressedEvent } from '@/events/gameEvents';
 import { gameEventSystem } from '@/events/gameEventSystem';
@@ -99,29 +99,30 @@ const BarButton = ({
     gamepadTriggerState === 'RT' && styles.rtIndicator,
   );
 
-  const highlighted = useSkillStore(state =>
-    actionId.startsWith('ability')
-      ? state.abilitiesHighlighted.includes(actionId as AttackAction)
-      : actionId.startsWith('skill') && state.nextCombo.includes(actionId as AttackAction),
-  );
-  const ready = useSkillStore(
-    state =>
-      actionId.startsWith('skill') || state.abilitiesReady.includes(actionId as AttackAction),
-  );
+  const highlighted = useSkillStore(state => {
+    const actionState = state.actionStates[actionId as AllAction];
+    if (!actionState) return false;
+    return actionState.isHighlighted || state.nextCombo.includes(actionId as AllAction);
+  });
+  const ready = useSkillStore(state => {
+    const actionState = state.actionStates[actionId as AllAction];
+    if (!actionState) return true;
+    return actionState.isReady;
+  });
 
   const handleButtonMount = useCallback(
     (buttonNode: HTMLButtonElement | null) => {
       buttonRef.current = buttonNode;
-      if (buttonNode && isAttackAction(actionId as AllAction)) {
+      if (buttonNode && actionId) {
         cleanUpCdRadarHandler.current = getSkillSystem().registerCdRadarHandler(
-          actionId as AttackAction,
+          actionId as AllAction,
           (percentage: number) => {
             gcdOverlayRef.current?.style.setProperty('--gcd-progress', String(percentage));
             gcdOverlayRef.current?.classList.toggle(styles.active, percentage > 0);
           },
         );
       }
-      if (buttonNode) {
+      if (buttonNode && actionId) {
         cleanUpActionPressedListener.current = gameEventSystem.on(
           'actionPressed',
           (event: ActionPressedEvent) => {

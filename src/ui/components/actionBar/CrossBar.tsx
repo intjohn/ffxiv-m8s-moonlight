@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import styles from './CrossBar.module.css';
 import BarButton from './BarButton';
-import { type AllAction, GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION } from '@/skills/actions';
+import { type GamepadButtonAction, GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION } from '@/skills/actions';
 import { useGameStore } from '@/store/gameStore';
 import {
   GamepadButtonBindCode,
@@ -29,10 +29,11 @@ const GAMEPAD_ACTION_LABEL_MAP = {
   ability1: 'Ability 1',
   ability2: 'Ability 2',
   jump: 'Jump',
-} as const satisfies Record<AllAction, string>;
+  sprint: 'Sprint',
+} as const satisfies Record<GamepadButtonAction, string>;
 
 type CrossBarButtonMetadata = {
-  actionId: AllAction | '';
+  actionId: GamepadButtonAction | '';
   label: string;
   ready: boolean;
 };

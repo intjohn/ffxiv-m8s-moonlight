@@ -10,13 +10,13 @@ import {
   loadKeyBindConfig,
   saveKeyBindConfig,
   gamepadButtonBindCodeKeySchema,
-  GAMEPAD_BUTTON_ID_MAP,
 } from '@/controls/binding';
 import { buttonIdPressed, getBindKey } from '@/controls/gamepadController';
 import { getKeyboardBindCodeFromEvent } from '@/controls/keyboardMouseController';
 import { GamepadTriggerManager } from '@/controls/gamepadTriggerManager';
 import { useGameStore } from '@/store/gameStore';
 import { useControlStore } from '@/store/controlStore';
+import { GAMEPAD_BUTTON_NAME_ID_MAP } from '@/controls/gamepad.ts';
 
 export const useKeyBindConfig = () => {
   const bindWrapperRef = useRef<BindWrapper>(null);
@@ -116,7 +116,7 @@ export const useKeyBindConfig = () => {
 
           // Then monitor buttons based on trigger state
           for (const bindCodeKey of gamepadButtonBindCodeKeySchema.options) {
-            const pressed = buttonIdPressed(pad, GAMEPAD_BUTTON_ID_MAP[bindCodeKey]);
+            const pressed = buttonIdPressed(pad, GAMEPAD_BUTTON_NAME_ID_MAP[bindCodeKey]);
             const triggerState = useControlStore.getState().gamepadTriggerState;
             const bindKey = getBindKey({ key: bindCodeKey, trigger: triggerState });
             const was = prev.get(bindKey) ?? false;

@@ -7,6 +7,7 @@ import { type MovementMode, loadMovementMode, saveMovementMode } from '@/control
 import { clampTiltCamera, loadTiltCamera, saveTiltCamera } from '@/camera/tiltCamera';
 import { loadDisableCameraPivot, saveDisableCameraPivot } from '@/controls/cameraPivot';
 import { type SpreadStrategy, spreadStrategySchema } from '@/ai/npcStrategy';
+import { type BuffStateName } from '@/skills/buffState';
 
 const GAME_MODE_STORAGE_KEY = 'gameMode';
 const PLAYER_ROLE_STORAGE_KEY = 'playerRole';
@@ -87,6 +88,11 @@ function savePlayerRole(role: PartyRoleName) {
   localStorage.setItem(PLAYER_ROLE_STORAGE_KEY, role);
 }
 
+export type PlayerState = {
+  name: BuffStateName;
+  remainSec: number;
+};
+
 type GameStoreState = {
   gameMode: GameMode;
   inputDevice: InputDevice;
@@ -102,6 +108,7 @@ type GameStoreState = {
   countdown: number;
   playerDown: boolean;
   playerRole: PartyRoleName;
+  playerStates: PlayerState[];
 };
 
 type GameStoreActions = {
@@ -119,6 +126,7 @@ type GameStoreActions = {
   setCountdown: (countdown: number) => void;
   setPlayerDown: (down: boolean) => void;
   setPlayerRole: (role: PartyRoleName) => void;
+  updatePlayerStates: (playerStates: PlayerState[]) => void;
 };
 
 type GameStore = GameStoreState & GameStoreActions;
@@ -139,6 +147,7 @@ export const useGameStore = create(
     countdown: 0,
     playerDown: false,
     playerRole: loadPlayerRole(),
+    playerStates: [],
     setGameMode: (gameMode: GameMode) => {
       saveGameMode(gameMode);
       set({ gameMode });
@@ -181,5 +190,6 @@ export const useGameStore = create(
       savePlayerRole(role);
       set({ playerRole: role });
     },
+    updatePlayerStates: (playerStates: PlayerState[]) => set({ playerStates }),
   })),
 );

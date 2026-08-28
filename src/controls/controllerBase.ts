@@ -37,6 +37,8 @@ export class ControllerBase {
   private btnAutoMoveReleasedSubscribers: BtnSubscriber[] = [];
   private btnJumpPressedSubscribers: BtnSubscriber[] = [];
   private btnJumpReleasedSubscribers: BtnSubscriber[] = [];
+  private btnSprintPressedSubscribers: BtnSubscriber[] = [];
+  private btnSprintReleasedSubscribers: BtnSubscriber[] = [];
   private btnMainRotatePressedSubscribers: BtnSubscriber[] = [];
   private btnMainRotateReleasedSubscribers: BtnSubscriber[] = [];
   private btnSubRotatePressedSubscribers: BtnSubscriber[] = [];
@@ -74,6 +76,8 @@ export class ControllerBase {
     this._onBtnAutoMoveReleased = this._onBtnAutoMoveReleased.bind(this);
     this._onBtnJumpPressed = this._onBtnJumpPressed.bind(this);
     this._onBtnJumpReleased = this._onBtnJumpReleased.bind(this);
+    this._onBtnSprintPressed = this._onBtnSprintPressed.bind(this);
+    this._onBtnSprintReleased = this._onBtnSprintReleased.bind(this);
     this._onBtnMainRotatePressed = this._onBtnMainRotatePressed.bind(this);
     this._onBtnMainRotateReleased = this._onBtnMainRotateReleased.bind(this);
     this._onBtnSubRotatePressed = this._onBtnSubRotatePressed.bind(this);
@@ -166,6 +170,12 @@ export class ControllerBase {
   }
   subscribeBtnJumpReleased(s: BtnSubscriber) {
     this.btnJumpReleasedSubscribers.push(s);
+  }
+  subscribeBtnSprintPressed(s: BtnSubscriber) {
+    this.btnSprintPressedSubscribers.push(s);
+  }
+  subscribeBtnSprintReleased(s: BtnSubscriber) {
+    this.btnSprintReleasedSubscribers.push(s);
   }
   subscribeBtnMainRotatePressed(s: BtnSubscriber) {
     this.btnMainRotatePressedSubscribers.push(s);
@@ -272,6 +282,12 @@ export class ControllerBase {
   }
   _onBtnJumpReleased() {
     this.btnJumpReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnSprintPressed() {
+    this.btnSprintPressedSubscribers.forEach(s => s());
+  }
+  _onBtnSprintReleased() {
+    this.btnSprintReleasedSubscribers.forEach(s => s());
   }
   _onBtnMainRotatePressed() {
     this.btnMainRotatePressedSubscribers.forEach(s => s());

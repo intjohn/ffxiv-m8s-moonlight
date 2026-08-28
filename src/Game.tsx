@@ -13,6 +13,7 @@ import styles from './Game.module.css';
 import BossHead from './ui/BossHead';
 import clsx from 'clsx';
 import FpsMeter from './ui/components/hud/FpsMeter';
+import PlayerStates from './ui/components/hud/PlayerStates';
 
 const ActionBar = lazy(() => import('./ui/components/actionBar/ActionBar'));
 
@@ -36,6 +37,7 @@ const Game = () => {
   const showCountdown = ['playing'].includes(gameState);
   const showCreditsFooter = ['menu', 'gameover', 'paused'].includes(gameState);
   const showFpsMeter = ['playing'].includes(gameState);
+  const showPlayerStates = ['playing', 'paused', 'gameover'].includes(gameState);
 
   const actionBarDisabled = playerDown || gameState !== 'playing';
 
@@ -89,6 +91,7 @@ const Game = () => {
       )}
 
       {showFpsMeter && <FpsMeter />}
+      {showPlayerStates && <PlayerStates />}
 
       {showCountdown && <Countdown />}
 

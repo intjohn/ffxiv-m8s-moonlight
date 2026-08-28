@@ -1,7 +1,3 @@
-import * as THREE from 'three';
-
-export const gTimer = new THREE.Timer();
-
 type gameEvent = {
   id: number;
   remainSec: number;

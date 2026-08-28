@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { FLOATING_COMBAT_TEXT_DURATION } from '../mechanics/timing.ts';
 
-export type FloatingCombatKind = 'damage' | 'heal' | 'score' | 'bonus';
+export type FloatingCombatKind =
+  'damage' | 'heal' | 'score' | 'bonus' | 'gainState' | 'removeState';
 
 const DEFAULT_SPRITE_POOL_SIZE = 10;
 
@@ -12,15 +13,15 @@ const HEAL_COLOR = '#3ce05a';
 const SCORE_COLOR = '#efefef';
 const BONUS_COLOR = '#ffd24a';
 
-function formatAmount(amount: number, kind: FloatingCombatKind): string {
-  if (kind === 'heal') return `+${amount}`;
-  else if (kind === 'damage') return `-${amount}`;
+function formatAmount(amount: number | string, kind: FloatingCombatKind): string {
+  if (kind === 'heal' || kind === 'gainState') return `+${amount}`;
+  else if (kind === 'damage' || kind === 'removeState') return `-${amount}`;
   return `${amount}`;
 }
 
 function colorForKind(kind: FloatingCombatKind): string {
   if (kind === 'heal') return HEAL_COLOR;
-  if (kind === 'score') return SCORE_COLOR;
+  if (kind === 'score' || kind === 'gainState' || kind === 'removeState') return SCORE_COLOR;
   if (kind === 'bonus') return BONUS_COLOR;
   return DAMAGE_COLOR;
 }
@@ -90,7 +91,11 @@ export class FloatingCombatTextManager {
     }
   }
 
-  playFloatingCombatText(parent: THREE.Object3D, amount: number, kind: FloatingCombatKind): void {
+  playFloatingCombatText(
+    parent: THREE.Object3D,
+    amount: number | string,
+    kind: FloatingCombatKind,
+  ): void {
     let sprite = this.spritePool.pop();
 
     if (!sprite) {

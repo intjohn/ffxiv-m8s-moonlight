@@ -1,6 +1,6 @@
 import { ControllerBase } from './controllerBase.ts';
+import { GAMEPAD_BUTTON_NAME_ID_MAP } from './gamepad.ts';
 import {
-  GAMEPAD_BUTTON_ID_MAP,
   loadKeyBindConfig,
   type GamepadButtonBindSlot,
   type GamepadButtonBindCode,
@@ -56,7 +56,7 @@ type stickAxesIds = typeof leftStickAxesIds | typeof rightStickAxesIds;
 type FixedBindSlot = 'zoomTrigger';
 
 const FIXED_BIND_SLOT_BUTTON_MAP = {
-  zoomTrigger: GAMEPAD_BUTTON_ID_MAP.LB,
+  zoomTrigger: GAMEPAD_BUTTON_NAME_ID_MAP.LB,
 } as const satisfies Record<FixedBindSlot, number>;
 
 /**
@@ -136,6 +136,10 @@ export class GamepadController extends ControllerBase {
         release: () => this._onBtnAbility2Released(),
       },
       jump: { press: () => this._onBtnJumpPressed(), release: () => this._onBtnJumpReleased() },
+      sprint: {
+        press: () => this._onBtnSprintPressed(),
+        release: () => this._onBtnSprintReleased(),
+      },
     };
 
     // Build bind code to handler map
@@ -234,7 +238,7 @@ export class GamepadController extends ControllerBase {
     for (const [bindKey, { bindCode, handler }] of this.bindCodeHandlerMap) {
       const { key, trigger } = bindCode;
       const triggerMatched = trigger === useControlStore.getState().gamepadTriggerState;
-      const pressed = buttonIdPressed(pad, GAMEPAD_BUTTON_ID_MAP[key]) && triggerMatched;
+      const pressed = buttonIdPressed(pad, GAMEPAD_BUTTON_NAME_ID_MAP[key]) && triggerMatched;
       const wasPressed = this.prevButtons.get(bindKey) ?? false;
       if (pressed === wasPressed) continue;
       this.prevButtons.set(bindKey, pressed);

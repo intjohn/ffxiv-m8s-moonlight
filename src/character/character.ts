@@ -1,16 +1,18 @@
 import * as THREE from 'three';
-import { MAX_HP, PC_JUMP_GRAVITY, PC_JUMP_SPEED, type MarkType } from '../constants.ts';
-import { gTimer } from '../events/eventTimer.ts';
+import { MAX_HP, PC_JUMP_GRAVITY, PC_JUMP_SPEED, type MarkType } from '@/constants';
+import { gTimer } from '@/gTimer';
 import { useGameStore } from '@/store/gameStore';
 import { type PartyRoleName, PARTY_ROLES } from '@/party/partyRole';
-import type { GameContext } from '../gameContext.ts';
-import { gameEventSystem } from '@/events/gameEventSystem.ts';
+import type { GameContext } from '@/gameContext';
+import { gameEventSystem } from '@/events/gameEventSystem';
 
 export interface CharacterPosition {
   x: number;
   y: number;
   z: number;
 }
+
+const BASE_MOVE_SPEED_FACTOR = 1;
 
 const LEG_SWING_MAX_AMP = 0.45;
 const LEG_PHASE_PER_MOVE = 0.6;
@@ -63,6 +65,7 @@ export class Character {
   private jumpVy = 0;
   private airVx = 0;
   private airVz = 0;
+  private moveSpeedFactor = BASE_MOVE_SPEED_FACTOR;
 
   private cleanUpSkillCastListener = () => {};
 
@@ -428,8 +431,8 @@ export class Character {
     if (this.isDown || this.jumping) return false;
     this.jumping = true;
     this.jumpVy = PC_JUMP_SPEED;
-    this.airVx = airVx;
-    this.airVz = airVz;
+    this.airVx = airVx * this.moveSpeedFactor;
+    this.airVz = airVz * this.moveSpeedFactor;
     return true;
   }
 
@@ -492,8 +495,8 @@ export class Character {
 
   moveGlobal(dx: number, dz: number) {
     if (this.isDown || this.jumping) return;
-    this.airVx = dx;
-    this.airVz = dz;
+    this.airVx = dx * this.moveSpeedFactor;
+    this.airVz = dz * this.moveSpeedFactor;
   }
 
   moveToward(target: THREE.Vector3, speed: number): boolean {
@@ -571,5 +574,13 @@ export class Character {
   isInDangerZone(dangerRadius: number): boolean {
     const dist = Math.sqrt(this.group.position.x ** 2 + this.group.position.z ** 2);
     return dist >= dangerRadius;
+  }
+
+  getMoveSpeedFactor(): number {
+    return this.moveSpeedFactor;
+  }
+
+  setMoveSpeedFactor(factor: number) {
+    this.moveSpeedFactor = factor;
   }
 }

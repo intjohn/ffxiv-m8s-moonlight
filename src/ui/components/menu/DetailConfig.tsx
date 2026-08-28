@@ -72,6 +72,7 @@ const getKeyboardBindUiSchema = (
         { slot: 'upLeft', label: isStandardMode ? '左平移' : '向左前走', type: 'keyBindButton' },
         { slot: 'upRight', label: isStandardMode ? '右平移' : '向右前走', type: 'keyBindButton' },
         { slot: 'jump', label: '跳躍', isReadOnly: true, type: 'keyBindButton' },
+        { slot: 'sprint', label: '疾跑', type: 'keyBindButton' },
       ],
     },
     combatSkills: {
@@ -108,6 +109,7 @@ const getGamepadBindUiSchema = (showAbilities: boolean): GamepadBindUiSchema => 
           selectedValue: false,
         },
         { slot: 'jump', label: '跳躍', type: 'keyBindButton' },
+        { slot: 'sprint', label: '疾跑', type: 'keyBindButton' },
       ],
     },
     combatSkills: {

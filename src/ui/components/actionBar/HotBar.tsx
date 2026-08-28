@@ -1,6 +1,6 @@
 import { gameEventSystem } from '@/events/gameEventSystem';
 import BarButton from './BarButton';
-import type { AttackAction } from '@/skills/actions';
+import type { AllAction } from '@/skills/actions';
 import { useGameStore } from '@/store/gameStore';
 import styles from './HotBar.module.css';
 import { useKeyBind } from '@/ui/hooks/useKeyBind';
@@ -26,7 +26,7 @@ const getHotBarLabel = (
 };
 
 const onButtonMouseDown = (actionId: string) => {
-  gameEventSystem.emit('hotbarClick', { actionId: actionId as AttackAction });
+  gameEventSystem.emit('hotbarClick', { actionId: actionId as AllAction });
 };
 
 const HotBar = ({ disabled }: HotBarProps) => {
@@ -51,6 +51,14 @@ const HotBar = ({ disabled }: HotBarProps) => {
             isSmall
             actionId="ability2"
             {...getHotBarLabel('ability2', keyboardBindCodeMap.ability2)}
+            onMouseDown={onButtonMouseDown}
+            disabled={disabled}
+            ready={false}
+          />
+          <BarButton
+            isSmall
+            actionId="sprint"
+            {...getHotBarLabel('sprint', keyboardBindCodeMap.sprint)}
             onMouseDown={onButtonMouseDown}
             disabled={disabled}
             ready={false}
