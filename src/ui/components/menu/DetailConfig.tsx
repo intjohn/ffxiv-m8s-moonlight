@@ -13,7 +13,7 @@ import SwitchButton from '../switchButton/SwitchButton';
 import KeyBindButton from '../keyBindButton/KeyBindButton';
 import { useKeyBindConfig } from '@/ui/hooks/useKeyBindConfig';
 import { GamepadTriggerMode, useGameStore } from '@/store/gameStore';
-import { CAMERA_TILT_MIN, CAMERA_TILT_MAX } from '@/constants';
+import { CAMERA_TILT_MIN, CAMERA_TILT_MAX, MIN_AUDIO_VOLUME, MAX_AUDIO_VOLUME } from '@/constants';
 import Slider from '../slider/Slider';
 
 interface KeyBindUiItem<T> {
@@ -145,7 +145,8 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
   const showAbilities = gameMode === 'advanced';
   const cameraTilt = useGameStore(state => state.cameraTilt);
   const setCameraTilt = useGameStore(state => state.setCameraTilt);
-
+  const audioVolume = useGameStore(state => state.audioVolume);
+  const setAudioVolume = useGameStore(state => state.setAudioVolume);
   const gamepadTriggerMode = useGameStore(state => state.gamepadTriggerMode);
   const setGamepadTriggerMode = useGameStore(state => state.setGamepadTriggerMode);
 
@@ -304,14 +305,25 @@ const DetailConfig = ({ isOpen, inputDevice, onClose }: DetailConfigProps) => {
           </div>
         )}
       </div>
-      <div className={styles.cameraTiltRow}>
-        <Slider
-          label="相機高度"
-          min={CAMERA_TILT_MIN}
-          max={CAMERA_TILT_MAX}
-          value={cameraTilt}
-          onChange={setCameraTilt}
-        />
+      <div className={styles.sliderSection}>
+        <div className={styles.sliderRow}>
+          <Slider
+            label="相機高度"
+            min={CAMERA_TILT_MIN}
+            max={CAMERA_TILT_MAX}
+            value={cameraTilt}
+            onChange={setCameraTilt}
+          />
+        </div>
+        <div className={styles.sliderRow}>
+          <Slider
+            label="音量"
+            min={MIN_AUDIO_VOLUME}
+            max={MAX_AUDIO_VOLUME}
+            value={audioVolume}
+            onChange={setAudioVolume}
+          />
+        </div>
       </div>
     </div>
   );

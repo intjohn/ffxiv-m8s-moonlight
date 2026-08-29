@@ -75,3 +75,8 @@ export const BOSS_TARGET_CIRCLE_THICKNESS = 0.05;
 
 // NPC
 export const RANDOM_NPC_STACK_RADIUS = 1;
+
+// Audio
+export const DEFAULT_AUDIO_VOLUME = 75; // 75%
+export const MAX_AUDIO_VOLUME = 100; // 100%
+export const MIN_AUDIO_VOLUME = 0; // 0%

@@ -70,15 +70,20 @@
   color: var(--ff-text-muted);
 }
 
-.cameraTiltRow {
+.sliderSection {
+  margin-top: 35px;
+}
+
+.sliderRow {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin: 35px 50px 0;
+  margin: 0 50px 25px;
 }
 
-.cameraTiltRow label {
+.sliderRow label {
   font-size: 14px;
   font-weight: 300;
+  width: 70px;
 }

@@ -1,3 +1,5 @@
+import { DEFAULT_AUDIO_VOLUME } from '@/constants';
+import { useGameStore } from '@/store/gameStore';
 import * as THREE from 'three';
 
 export type SfxName =
@@ -19,6 +21,7 @@ const SFX_MAP: Record<SfxName, string> = {
   countdownEnd: '決定ボタンを押す17.mp3',
 };
 
+let audioVolume: number = DEFAULT_AUDIO_VOLUME;
 let listener: THREE.AudioListener | null = null;
 let audioLoader: THREE.AudioLoader | null = null;
 let bgm: THREE.Audio | null = null;
@@ -32,6 +35,7 @@ function getLoader() {
 
 export function getListener() {
   if (!listener) {
+    audioVolume = useGameStore.getState().audioVolume / 100;
     listener = new THREE.AudioListener();
   }
   return listener;
@@ -43,7 +47,7 @@ export function playBgm() {
     bgm = new THREE.Audio(getListener());
     bgm.setBuffer(buffer);
     bgm.setLoop(true);
-    bgm.setVolume(0.75);
+    bgm.setVolume(audioVolume);
     bgm.play();
   });
 }
@@ -61,6 +65,7 @@ export function playSfx(sfxName: SfxName, targetMesh?: THREE.Mesh | THREE.Group)
     : new THREE.Audio(getListener());
   loader.load(`/${SFX_MAP[sfxName]}`, buffer => {
     sfx.setBuffer(buffer);
+    sfx.setVolume(audioVolume);
     if (targetMesh && sfx instanceof THREE.PositionalAudio) {
       targetMesh.add(sfx);
       sfx.setRefDistance(1);

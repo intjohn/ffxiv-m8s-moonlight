@@ -8,6 +8,7 @@ import { clampTiltCamera, loadTiltCamera, saveTiltCamera } from '@/camera/tiltCa
 import { loadDisableCameraPivot, saveDisableCameraPivot } from '@/controls/cameraPivot';
 import { type SpreadStrategy, spreadStrategySchema } from '@/ai/npcStrategy';
 import { type BuffStateName } from '@/skills/buffState';
+import { loadAudioVolume, saveAudioVolume } from '@/audio/audioVolume';
 
 const GAME_MODE_STORAGE_KEY = 'gameMode';
 const PLAYER_ROLE_STORAGE_KEY = 'playerRole';
@@ -100,6 +101,7 @@ type GameStoreState = {
   disableCameraPivot: boolean;
   cameraTilt: number;
   gamepadTriggerMode: GamepadTriggerMode;
+  audioVolume: number;
   spreadStrategy: SpreadStrategy;
   forceSecondPatch: boolean;
   gameState: GameState;
@@ -118,6 +120,7 @@ type GameStoreActions = {
   setDisableCameraPivot: (disableCameraPivot: boolean) => void;
   setCameraTilt: (cameraTilt: number) => void;
   setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => void;
+  setAudioVolume: (audioVolume: number) => void;
   setSpreadStrategy: (spreadStrategy: SpreadStrategy) => void;
   setForceSecondPatch: (forceSecondPatch: boolean) => void;
   setGameState: (gameState: GameState) => void;
@@ -139,6 +142,7 @@ export const useGameStore = create(
     disableCameraPivot: loadDisableCameraPivot(),
     cameraTilt: loadTiltCamera(),
     gamepadTriggerMode: loadGamepadTriggerMode(),
+    audioVolume: loadAudioVolume(),
     spreadStrategy: loadSpreadStrategy(),
     forceSecondPatch: loadForceSecondPatch(),
     gameState: 'menu',
@@ -172,6 +176,10 @@ export const useGameStore = create(
     setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => {
       saveGamepadTriggerMode(gamepadTriggerMode);
       set({ gamepadTriggerMode });
+    },
+    setAudioVolume: (audioVolume: number) => {
+      saveAudioVolume(audioVolume);
+      set({ audioVolume });
     },
     setSpreadStrategy: (spreadStrategy: SpreadStrategy) => {
       saveSpreadStrategy(spreadStrategy);
