@@ -47,6 +47,9 @@ const Game = () => {
     let cancelled = false;
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     prefetchGameChunks();
+    void import('./audio/audioManager').then(({ preloadAudio }) => {
+      void preloadAudio();
+    });
 
     const loadingStartedAt = performance.now();
 

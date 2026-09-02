@@ -21,16 +21,45 @@ const SFX_MAP: Record<SfxName, string> = {
   countdownEnd: '決定ボタンを押す17.mp3',
 };
 
+const BGM_URL = '/retropark.mp3';
+
 let audioVolume: number = DEFAULT_AUDIO_VOLUME;
 let listener: THREE.AudioListener | null = null;
 let audioLoader: THREE.AudioLoader | null = null;
 let bgm: THREE.Audio | null = null;
+
+const bufferCache = new Map<string, Promise<AudioBuffer>>();
+let preloadPromise: Promise<void> | null = null;
 
 function getLoader() {
   if (!audioLoader) {
     audioLoader = new THREE.AudioLoader();
   }
   return audioLoader;
+}
+
+function loadBuffer(url: string): Promise<AudioBuffer> {
+  const cached = bufferCache.get(url);
+  if (cached) return cached;
+
+  const promise = new Promise<AudioBuffer>((resolve, reject) => {
+    getLoader().load(url, resolve, undefined, reject);
+  });
+  bufferCache.set(url, promise);
+  return promise;
+}
+
+function sfxUrl(sfxName: SfxName): string {
+  return `/${SFX_MAP[sfxName]}`;
+}
+
+/** Prefetch BGM and all SFX into memory so later plays hit no network. */
+export function preloadAudio(): Promise<void> {
+  if (!preloadPromise) {
+    const urls = [BGM_URL, ...Object.keys(SFX_MAP).map(name => sfxUrl(name as SfxName))];
+    preloadPromise = Promise.all(urls.map(url => loadBuffer(url))).then(() => undefined);
+  }
+  return preloadPromise;
 }
 
 export function getListener() {
@@ -42,8 +71,7 @@ export function getListener() {
 }
 
 export function playBgm() {
-  const audioLoader = getLoader();
-  audioLoader.load('/retropark.mp3', buffer => {
+  void loadBuffer(BGM_URL).then(buffer => {
     bgm = new THREE.Audio(getListener());
     bgm.setBuffer(buffer);
     bgm.setLoop(true);
@@ -59,11 +87,11 @@ export function stopBgm() {
 }
 
 export function playSfx(sfxName: SfxName, targetMesh?: THREE.Mesh | THREE.Group) {
-  const loader = getLoader();
   const sfx = targetMesh
     ? new THREE.PositionalAudio(getListener())
     : new THREE.Audio(getListener());
-  loader.load(`/${SFX_MAP[sfxName]}`, buffer => {
+
+  void loadBuffer(sfxUrl(sfxName)).then(buffer => {
     sfx.setBuffer(buffer);
     sfx.setVolume(audioVolume);
     if (targetMesh && sfx instanceof THREE.PositionalAudio) {

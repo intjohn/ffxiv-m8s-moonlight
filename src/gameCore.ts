@@ -23,7 +23,7 @@ import { Arena } from './scene/arena.ts';
 import { Environment } from './scene/environment.ts';
 import { FloatingCombatTextManager } from './combat/floatingCombatText.ts';
 import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
-import { playBgm, playSfx } from './audio/audioManager.ts';
+import { playBgm, playSfx, preloadAudio } from './audio/audioManager.ts';
 import { applyDeadZone } from './mechanics/damage.ts';
 import { classifyPlayerFaults, type DamageResolvedPayload } from './mechanics/faults.ts';
 import { COUNTDOWN_DURATION } from './mechanics/timing.ts';
@@ -121,6 +121,7 @@ export class Game {
     };
     this.stateManager = new StateManager(this.gameContext);
     this.initThree();
+    void preloadAudio();
     this.startGame();
     gTimer.connect(document);
     gTimer.reset();
