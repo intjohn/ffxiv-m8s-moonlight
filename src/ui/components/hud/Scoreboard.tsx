@@ -66,7 +66,7 @@ const Scoreboard = () => {
   const faults = useScoreStore(state => state.faults);
 
   const restartGame = useCallback(() => {
-    location.reload();
+    useGameStore.getState().setGameState('menu');
   }, []);
 
   return (

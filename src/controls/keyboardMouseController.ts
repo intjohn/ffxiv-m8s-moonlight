@@ -244,4 +244,38 @@ export class KeyboardMouseController extends ControllerBase {
   private onSubRotation(rotation: ControllerRotation) {
     if (this.btnSubRotatePressed) this._onSubRotation(rotation);
   }
+
+  dispose() {
+    if (this.keyDownHandler) {
+      document.removeEventListener('keydown', this.keyDownHandler);
+      this.keyDownHandler = null;
+    }
+    if (this.keyUpHandler) {
+      document.removeEventListener('keyup', this.keyUpHandler);
+      this.keyUpHandler = null;
+    }
+    if (this.mouseDownHandler) {
+      this.canvas.removeEventListener('mousedown', this.mouseDownHandler);
+      this.mouseDownHandler = null;
+    }
+    if (this.mouseUpHandler) {
+      this.canvas.removeEventListener('mouseup', this.mouseUpHandler);
+      this.mouseUpHandler = null;
+    }
+    if (this.mouseMoveHandler) {
+      this.canvas.removeEventListener('mousemove', this.mouseMoveHandler);
+      this.mouseMoveHandler = null;
+    }
+    if (this.wheelHandler) {
+      this.canvas.removeEventListener('wheel', this.wheelHandler);
+      this.wheelHandler = null;
+    }
+    if (this.contextmenuHandler) {
+      this.canvas.removeEventListener('contextmenu', this.contextmenuHandler);
+      this.contextmenuHandler = null;
+    }
+    if (document.pointerLockElement === this.canvas) {
+      document.exitPointerLock();
+    }
+  }
 }

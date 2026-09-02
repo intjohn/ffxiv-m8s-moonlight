@@ -23,6 +23,17 @@ type SkillStoreActions = {
   setAbilitiesHighlighted: (value: AllAction[] | ((prev: AllAction[]) => AllAction[])) => void;
   setActionReady: (actionId: AllAction, value: boolean) => void;
   setActionHighlighted: (actionId: AllAction, value: boolean) => void;
+  reset: () => void;
+};
+
+const DEFAULT_ACTION_STATES: Record<AllAction, ActionState> = {
+  skill1: { isReady: true, isHighlighted: false },
+  skill2: { isReady: true, isHighlighted: false },
+  skill3: { isReady: true, isHighlighted: false },
+  skill4: { isReady: true, isHighlighted: false },
+  ability1: { isReady: false, isHighlighted: false },
+  ability2: { isReady: false, isHighlighted: false },
+  sprint: { isReady: true, isHighlighted: false },
 };
 
 type SkillStore = SkillStoreState & SkillStoreActions;
@@ -34,34 +45,13 @@ export const useSkillStore = create<SkillStore>(set => ({
   abilitiesReady: [],
   abilitiesHighlighted: [],
   actionStates: {
-    skill1: {
-      isReady: true,
-      isHighlighted: false,
-    },
-    skill2: {
-      isReady: true,
-      isHighlighted: false,
-    },
-    skill3: {
-      isReady: true,
-      isHighlighted: false,
-    },
-    skill4: {
-      isReady: true,
-      isHighlighted: false,
-    },
-    ability1: {
-      isReady: false,
-      isHighlighted: false,
-    },
-    ability2: {
-      isReady: false,
-      isHighlighted: false,
-    },
-    sprint: {
-      isReady: true,
-      isHighlighted: false,
-    },
+    skill1: { ...DEFAULT_ACTION_STATES.skill1 },
+    skill2: { ...DEFAULT_ACTION_STATES.skill2 },
+    skill3: { ...DEFAULT_ACTION_STATES.skill3 },
+    skill4: { ...DEFAULT_ACTION_STATES.skill4 },
+    ability1: { ...DEFAULT_ACTION_STATES.ability1 },
+    ability2: { ...DEFAULT_ACTION_STATES.ability2 },
+    sprint: { ...DEFAULT_ACTION_STATES.sprint },
   },
   setPrevCombo: value => set({ prevCombo: value }),
   setPrevAbility: value => set({ prevAbility: value }),
@@ -89,4 +79,21 @@ export const useSkillStore = create<SkillStore>(set => ({
         [actionId]: { ...state.actionStates[actionId], isHighlighted: value },
       },
     })),
+  reset: () =>
+    set({
+      prevCombo: null,
+      prevAbility: null,
+      nextCombo: [],
+      abilitiesReady: [],
+      abilitiesHighlighted: [],
+      actionStates: {
+        skill1: { ...DEFAULT_ACTION_STATES.skill1 },
+        skill2: { ...DEFAULT_ACTION_STATES.skill2 },
+        skill3: { ...DEFAULT_ACTION_STATES.skill3 },
+        skill4: { ...DEFAULT_ACTION_STATES.skill4 },
+        ability1: { ...DEFAULT_ACTION_STATES.ability1 },
+        ability2: { ...DEFAULT_ACTION_STATES.ability2 },
+        sprint: { ...DEFAULT_ACTION_STATES.sprint },
+      },
+    }),
 }));

@@ -117,6 +117,8 @@ export class InputManager {
 
   destroy(): void {
     this.cleanupHotbarClickListener();
+    this.keyboardMouseController?.dispose();
+    this.gamepadController?.dispose();
   }
 
   enable(reset: boolean = true): void {

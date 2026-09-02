@@ -5,6 +5,7 @@ import { useGameStore } from '@/store/gameStore';
 import { type PartyRoleName, PARTY_ROLES } from '@/party/partyRole';
 import type { GameContext } from '@/gameContext';
 import { gameEventSystem } from '@/events/gameEventSystem';
+import { disposeObject } from '@/utils/disposeObject';
 
 export interface CharacterPosition {
   x: number;
@@ -106,6 +107,7 @@ export class Character {
 
   destroy() {
     this.cleanUpSkillCastListener();
+    disposeObject(this.group);
   }
 
   private createMesh(color: number, position: CharacterPosition) {

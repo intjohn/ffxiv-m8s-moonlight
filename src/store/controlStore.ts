@@ -17,6 +17,7 @@ type ControlStoreActions = {
   setGamepadTriggerState: (
     valueOrFn: GamepadTriggerState | ((prev: GamepadTriggerState) => GamepadTriggerState),
   ) => void;
+  reset: () => void;
 };
 
 type ControlStore = ControlStoreState & ControlStoreActions;
@@ -28,4 +29,5 @@ export const useControlStore = create<ControlStore>((set, get) => ({
       gamepadTriggerState:
         typeof valueOrFn === 'function' ? valueOrFn(get().gamepadTriggerState) : valueOrFn,
     }),
+  reset: () => set({ gamepadTriggerState: '' }),
 }));

@@ -27,6 +27,7 @@ let audioVolume: number = DEFAULT_AUDIO_VOLUME;
 let listener: THREE.AudioListener | null = null;
 let audioLoader: THREE.AudioLoader | null = null;
 let bgm: THREE.Audio | null = null;
+let bgmGeneration = 0;
 
 const bufferCache = new Map<string, Promise<AudioBuffer>>();
 let preloadPromise: Promise<void> | null = null;
@@ -71,7 +72,10 @@ export function getListener() {
 }
 
 export function playBgm() {
+  stopBgm();
+  const generation = bgmGeneration;
   void loadBuffer(BGM_URL).then(buffer => {
+    if (generation !== bgmGeneration) return;
     bgm = new THREE.Audio(getListener());
     bgm.setBuffer(buffer);
     bgm.setLoop(true);
@@ -81,6 +85,7 @@ export function playBgm() {
 }
 
 export function stopBgm() {
+  bgmGeneration++;
   if (!bgm) return;
   bgm.stop();
   bgm = null;

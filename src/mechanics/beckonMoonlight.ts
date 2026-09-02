@@ -424,4 +424,10 @@ export class BeckonMoonlightMechanic {
     }
     return null;
   }
+
+  destroy() {
+    this.reset();
+    this.callbacks = [];
+    this.characters = [];
+  }
 }

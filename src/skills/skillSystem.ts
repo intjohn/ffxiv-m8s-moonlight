@@ -72,6 +72,20 @@ export class SkillSystem {
     this.cleanUpActionPressedListener();
   }
 
+  reset() {
+    this.enabled = false;
+    this.remainingSystemLock = 0;
+    this.queuedAction = null;
+    this.windowReadyActions = [];
+    this.windowHighlightedActions = [];
+    for (const actionId of Object.keys(this.actionCdStates) as AllAction[]) {
+      const state = this.actionCdStates[actionId];
+      state.remainingCd = 0;
+      state.prevRemainingCd = 0;
+      state.renderDone = true;
+    }
+  }
+
   registerCdRadarHandler(actionId: AllAction, handler: CdRadarHandler) {
     if (actionId in this.cdRadarHandlers) {
       const _handler = (percentage: number) => handler(percentage);

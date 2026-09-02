@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FLOATING_COMBAT_TEXT_DURATION } from '../mechanics/timing.ts';
+import { disposeObject } from '@/utils/disposeObject';
 
 export type FloatingCombatKind =
   'damage' | 'heal' | 'score' | 'bonus' | 'gainState' | 'removeState';
@@ -129,5 +130,17 @@ export class FloatingCombatTextManager {
         this.activeSprites.splice(this.activeSprites.indexOf(sprite), 1);
       }
     }
+  }
+
+  destroy() {
+    for (const sprite of this.activeSprites) {
+      sprite.parent?.remove(sprite);
+      disposeObject(sprite);
+    }
+    for (const sprite of this.spritePool) {
+      disposeObject(sprite);
+    }
+    this.activeSprites = [];
+    this.spritePool = [];
   }
 }

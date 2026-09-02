@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { playSfx } from '../audio/audioManager.ts';
+import { disposeObject } from '@/utils/disposeObject';
 
 const DEFAULT_BOLT_COUNT = 5;
 
@@ -225,5 +226,26 @@ export class ThunderBolt {
     this.activeExplosions.push(explosion);
     this.addToScene(explosion);
     playSfx('playerAttackHit', explosion);
+  }
+
+  destroy() {
+    for (const bolt of this.activeBolts) {
+      this.removeFromScene(bolt);
+      disposeObject(bolt);
+    }
+    for (const explosion of this.activeExplosions) {
+      this.removeFromScene(explosion);
+      disposeObject(explosion);
+    }
+    for (const bolt of this.boltPool) {
+      disposeObject(bolt);
+    }
+    for (const explosion of this.explosionPool) {
+      disposeObject(explosion);
+    }
+    this.activeBolts = [];
+    this.activeExplosions = [];
+    this.boltPool = [];
+    this.explosionPool = [];
   }
 }

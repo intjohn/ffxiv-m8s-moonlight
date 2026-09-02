@@ -22,6 +22,7 @@ export class ProjectileSystem {
 
   destroy() {
     this.cleanUpSkillCastListener();
+    this.thunderBolt.destroy();
   }
 
   castThunderBolt(points: number, isBonus: boolean) {

@@ -23,7 +23,7 @@ import { Arena } from './scene/arena.ts';
 import { Environment } from './scene/environment.ts';
 import { FloatingCombatTextManager } from './combat/floatingCombatText.ts';
 import { BeckonMoonlightMechanic } from './mechanics/beckonMoonlight.ts';
-import { playBgm, playSfx, preloadAudio } from './audio/audioManager.ts';
+import { playBgm, playSfx, preloadAudio, stopBgm } from './audio/audioManager.ts';
 import { applyDeadZone } from './mechanics/damage.ts';
 import { classifyPlayerFaults, type DamageResolvedPayload } from './mechanics/faults.ts';
 import { COUNTDOWN_DURATION } from './mechanics/timing.ts';
@@ -37,7 +37,9 @@ import type { GameContext } from './gameContext.ts';
 import { useGameStore } from './store/gameStore.ts';
 import { ProjectileSystem } from './combat/projectileSystem.ts';
 import { useScoreStore } from './store/scoreStore.ts';
+import { resetGameSession } from './store/resetGameSession.ts';
 import { StateManager } from './combat/stateManager.ts';
+import { disposeObject } from './utils/disposeObject.ts';
 
 const DEFAULT_ROLE_POSITIONS: Record<PartyRoleName, { x: number; z: number; rotation: number }> = {
   MT: { x: -1.5, z: 0, rotation: Math.PI / 2 },
@@ -101,6 +103,9 @@ export class Game {
   private logicFrameCount = 0;
   private renderFrameCount = 0;
 
+  private animationFrameId = 0;
+  private destroyed = false;
+
   constructor() {
     this.gameContext = {
       gameMode: {
@@ -125,7 +130,7 @@ export class Game {
     this.startGame();
     gTimer.connect(document);
     gTimer.reset();
-    requestAnimationFrame(ts => this.animate(ts));
+    this.animationFrameId = requestAnimationFrame(ts => this.animate(ts));
   }
 
   private initThree() {
@@ -171,14 +176,18 @@ export class Game {
       this.npcAI?.onMechanicEvent(event, data);
     });
 
-    window.addEventListener('resize', () => {
-      this.camera.aspect = window.innerWidth / window.innerHeight;
-      this.camera.updateProjectionMatrix();
-      this.renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    window.addEventListener('resize', this.onResize);
   }
 
+  private onResize = () => {
+    this.camera.aspect = window.innerWidth / window.innerHeight;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+  };
+
   private startGame() {
+    resetGameSession();
+    this.skills.reset();
     eventTimer.reset();
     this.playerRole = useGameStore.getState().playerRole;
     this.faultsClosed = false;
@@ -500,7 +509,8 @@ export class Game {
   }
 
   private animate(ts: DOMHighResTimeStamp) {
-    requestAnimationFrame(ts => this.animate(ts));
+    if (this.destroyed) return;
+    this.animationFrameId = requestAnimationFrame(ts => this.animate(ts));
 
     gTimer.update(ts);
     const now = gTimer.getElapsed();
@@ -519,8 +529,43 @@ export class Game {
   }
 
   destroy() {
-    // TODO: Implement destroy
+    if (this.destroyed) return;
+    this.destroyed = true;
+
+    this.isPlaying = false;
+    this.controlEnabled = false;
+    this.movementEnabled = false;
+    this.gameContext.gameState.isPlaying = false;
+
+    cancelAnimationFrame(this.animationFrameId);
+    window.removeEventListener('resize', this.onResize);
     this.cleanUpCountdownListener();
+    stopBgm();
+    eventTimer.reset();
+    gTimer.reset();
+    gTimer.disconnect();
+
+    this.mechanic.destroy();
+    this.gameContext.floatingCombatTextManager?.destroy();
+    this.gameContext.projectileSystem?.destroy();
+    for (const char of this.allCharacters) {
+      char.destroy();
+    }
+    this.inputManager.destroy();
     this.stateManager.destroy();
+    this.skills.reset();
+    resetGameSession();
+
+    this.npcs = [];
+    this.allCharacters = [];
+    this.gameContext.player = null;
+    this.gameContext.scene = null;
+    this.gameContext.arena = null;
+    this.gameContext.projectileSystem = null;
+    this.gameContext.floatingCombatTextManager = null;
+
+    disposeObject(this.scene);
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
   }
 }

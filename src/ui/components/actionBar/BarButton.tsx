@@ -112,6 +112,8 @@ const BarButton = ({
 
   const handleButtonMount = useCallback(
     (buttonNode: HTMLButtonElement | null) => {
+      cleanUpCdRadarHandler.current();
+      cleanUpActionPressedListener.current();
       buttonRef.current = buttonNode;
       if (buttonNode && actionId) {
         cleanUpCdRadarHandler.current = getSkillSystem().registerCdRadarHandler(
@@ -121,8 +123,6 @@ const BarButton = ({
             gcdOverlayRef.current?.classList.toggle(styles.active, percentage > 0);
           },
         );
-      }
-      if (buttonNode && actionId) {
         cleanUpActionPressedListener.current = gameEventSystem.on(
           'actionPressed',
           (event: ActionPressedEvent) => {
@@ -137,7 +137,10 @@ const BarButton = ({
   );
 
   useEffect(() => {
-    return cleanUpCdRadarHandler.current;
+    return () => {
+      cleanUpCdRadarHandler.current();
+      cleanUpActionPressedListener.current();
+    };
   }, []);
 
   return (

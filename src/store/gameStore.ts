@@ -130,6 +130,7 @@ type GameStoreActions = {
   setPlayerDown: (down: boolean) => void;
   setPlayerRole: (role: PartyRoleName) => void;
   updatePlayerStates: (playerStates: PlayerState[]) => void;
+  resetSession: () => void;
 };
 
 type GameStore = GameStoreState & GameStoreActions;
@@ -199,5 +200,13 @@ export const useGameStore = create(
       set({ playerRole: role });
     },
     updatePlayerStates: (playerStates: PlayerState[]) => set({ playerStates }),
+    resetSession: () =>
+      set({
+        logicFps: 0,
+        renderFps: 0,
+        countdown: 0,
+        playerDown: false,
+        playerStates: [],
+      }),
   })),
 );

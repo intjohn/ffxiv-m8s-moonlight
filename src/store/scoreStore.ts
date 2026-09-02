@@ -13,6 +13,7 @@ type ScoreStoreActions = {
   setSkillsCast: (valueOrFn: number | ((prev: number) => number)) => void;
   setComboBreak: (valueOrFn: number | ((prev: number) => number)) => void;
   setFaults: (valueOrFn: Fault[] | ((prev: Fault[]) => Fault[])) => void;
+  reset: () => void;
 };
 
 type ScoreStore = ScoreStoreState & ScoreStoreActions;
@@ -40,4 +41,5 @@ export const useScoreStore = create<ScoreStore>(set => ({
       faults: typeof valueOrFn === 'function' ? valueOrFn(state.faults) : valueOrFn,
     }));
   },
+  reset: () => set({ score: 0, skillsCast: 0, comboBreak: 0, faults: [] }),
 }));
