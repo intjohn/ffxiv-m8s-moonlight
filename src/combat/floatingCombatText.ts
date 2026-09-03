@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FLOATING_COMBAT_TEXT_DURATION } from '../mechanics/timing.ts';
+import { FLOATING_COMBAT_TEXT_DURATION } from '../mechanisms/beckonMoonlight/timing.ts';
 import { disposeObject } from '@/utils/disposeObject';
 
 export type FloatingCombatKind =

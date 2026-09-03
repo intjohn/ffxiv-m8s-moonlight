@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import type { Character } from '../character/character.ts';
-import { POST_PATCH_HEAL, type SwordSide } from '../constants.ts';
+import type { Character } from '../../character/character.ts';
+import { POST_PATCH_HEAL, type SwordSide } from '../../constants.ts';
 import { DPS_ROLES, TANK_HEALER_ROLES, type PartyRoleName } from '@/party/partyRole';
 import {
   applyHeal,
@@ -16,7 +16,7 @@ import {
   type SafeHalfInfo,
 } from './positions.ts';
 import { createCleaveOverlay, getCleaveDamagedNormal } from './cleave.ts';
-import { playSfx } from '../audio/audioManager.ts';
+import { playSfx } from '../../audio/audioManager.ts';
 import {
   CLEAVE_DURATION,
   CLEAVE_INTERVAL,

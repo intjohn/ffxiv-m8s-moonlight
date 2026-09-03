@@ -1,7 +1,7 @@
 import { SkillCastEvent } from '@/events/gameEvents';
 import { gameEventSystem } from '@/events/gameEventSystem';
 import { GameContext } from '@/gameContext';
-import { getBossHitImpactPoint } from '@/mechanics/bossCloneMesh';
+import { getBossHitImpactPoint } from '@/mechanisms/beckonMoonlight/bossCloneMesh';
 import { ThunderBolt } from '@/skills/thunerBolt';
 
 export class ProjectileSystem {

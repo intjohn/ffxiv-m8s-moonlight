@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FIELD_RADIUS } from '../constants.ts';
+import { FIELD_RADIUS } from '../../constants.ts';
 import type { CloneData } from './positions.ts';
 import { getDamagedHalfNormal } from './positions.ts';
 

@@ -10,7 +10,7 @@ import {
   createBossCloneMesh,
   createBossHitbox,
   createBossTargetCircle,
-} from '../mechanics/bossCloneMesh.ts';
+} from '../mechanisms/beckonMoonlight/bossCloneMesh.ts';
 import { createArenaFloorTexture } from './arenaTexture.ts';
 import type { GameContext } from '../gameContext.ts';
 

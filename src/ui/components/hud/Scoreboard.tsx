@@ -1,7 +1,7 @@
 import styles from './Scoreboard.module.css';
 import { useScoreStore } from '@/store/scoreStore';
 import { useGameStore } from '@/store/gameStore';
-import type { Fault } from '@/mechanics/faults';
+import type { Fault } from '@/mechanisms/beckonMoonlight/faults';
 import Button from '../button/Button';
 import { useCallback } from 'react';
 

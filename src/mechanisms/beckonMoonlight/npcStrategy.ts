@@ -1,20 +1,20 @@
 import * as THREE from 'three';
-import type { Character } from '../character/character.ts';
+import type { Character } from '../../character/character.ts';
 import {
   DANGER_ZONE_RADIUS,
   FIELD_RADIUS,
   NPC_MOVE_SPEED,
   RANDOM_NPC_STACK_RADIUS,
-} from '../constants.ts';
-import type { PartyRoleName } from '../party/partyRole.ts';
-import type { BeckonMoonlightMechanic } from '../mechanics/beckonMoonlight.ts';
+} from '../../constants.ts';
+import type { PartyRoleName } from '../../party/partyRole.ts';
+import type { BeckonMoonlightMechanic } from './beckonMoonlight.ts';
 import {
   getSafeHalfFromCleave,
   computeSpreadPosition,
   getSafeQuarterFromCleave,
   computeQuarterSpreadPosition,
   computeQuarterStackPosition,
-} from '../mechanics/positions.ts';
+} from './positions.ts';
 import { z } from 'zod';
 
 export type NpcState = 'wait' | 'spread' | 'stack' | 'hold' | 'reposition';

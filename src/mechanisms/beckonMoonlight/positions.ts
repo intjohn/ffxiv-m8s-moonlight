@@ -6,7 +6,7 @@ import {
   FIELD_RADIUS,
   type Cardinal,
   type SwordSide,
-} from '../constants.ts';
+} from '../../constants.ts';
 import { type PartyRoleName } from '@/party/partyRole';
 
 const TH_SPREAD_ORDER: PartyRoleName[] = ['MT', 'H1', 'ST', 'H2'];

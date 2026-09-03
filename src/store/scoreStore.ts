@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Fault } from '@/mechanics/faults';
+import type { Fault } from '@/mechanisms/beckonMoonlight/faults';
 
 type ScoreStoreState = {
   score: number;

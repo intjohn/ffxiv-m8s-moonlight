@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Character } from '../character/character.ts';
+import type { Character } from '../../character/character.ts';
 import {
   CLEAVE_DAMAGE,
   DANGER_ZONE_RADIUS,
@@ -8,7 +8,7 @@ import {
   POST_PATCH_HEAL,
   STACK_CIRCLE_RADIUS,
   STACK_TOTAL_DAMAGE,
-} from '../constants.ts';
+} from '../../constants.ts';
 import { isInDamagedHalf } from './positions.ts';
 import type { SafeHalfInfo } from './positions.ts';
 import { gameEventSystem } from '@/events/gameEventSystem.ts';

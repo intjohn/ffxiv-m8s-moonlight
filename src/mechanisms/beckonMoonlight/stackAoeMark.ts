@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { gTimer } from '@/gTimer';
-import { STACK_CIRCLE_RADIUS } from '../constants';
-import { disposeObject } from '../utils/disposeObject';
-import { STACK_RESOLVE_FLASH_DURATION } from './timing';
-import { cameraContext } from '../camera/cameraContext.ts';
+import { STACK_CIRCLE_RADIUS } from '../../constants.ts';
+import { disposeObject } from '../../utils/disposeObject.ts';
+import { STACK_RESOLVE_FLASH_DURATION } from './timing.ts';
+import { cameraContext } from '../../camera/cameraContext.ts';
 
 const STACK_RING_WIDTH = 0.45;
 const STACK_ARROW_RADIUS = STACK_CIRCLE_RADIUS;

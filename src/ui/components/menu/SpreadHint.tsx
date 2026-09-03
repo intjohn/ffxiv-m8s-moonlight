@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { PartyRoleName } from '@/party/partyRole';
 
 import styles from './SpreadHint.module.css';
-import { SpreadStrategy } from '@/ai/npcStrategy';
+import { SpreadStrategy } from '@/mechanisms/beckonMoonlight/npcStrategy';
 
 export interface SpreadHintProps {
   spreadStrategy: SpreadStrategy;
