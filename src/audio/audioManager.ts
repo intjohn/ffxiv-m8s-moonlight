@@ -91,7 +91,7 @@ export function stopBgm() {
   bgm = null;
 }
 
-export function playSfx(sfxName: SfxName, targetMesh?: THREE.Mesh | THREE.Group) {
+export function playSfx(sfxName: SfxName, targetMesh?: THREE.Mesh | THREE.Group | THREE.Object3D) {
   const sfx = targetMesh
     ? new THREE.PositionalAudio(getListener())
     : new THREE.Audio(getListener());

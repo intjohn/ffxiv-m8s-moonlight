@@ -6,7 +6,10 @@ import { type InputDevice, loadInputDevice, saveInputDevice } from '@/controls/i
 import { type MovementMode, loadMovementMode, saveMovementMode } from '@/controls/movementMode';
 import { clampTiltCamera, loadTiltCamera, saveTiltCamera } from '@/camera/tiltCamera';
 import { loadDisableCameraPivot, saveDisableCameraPivot } from '@/controls/cameraPivot';
-import { type SpreadStrategy, spreadStrategySchema } from '@/mechanisms/beckonMoonlight/npcStrategy';
+import {
+  type SpreadStrategy,
+  spreadStrategySchema,
+} from '@/mechanisms/beckonMoonlight/npcStrategy';
 import { type BuffStateName } from '@/skills/buffState';
 import { loadAudioVolume, saveAudioVolume } from '@/audio/audioVolume';
 

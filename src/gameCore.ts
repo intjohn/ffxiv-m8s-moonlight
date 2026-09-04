@@ -25,17 +25,20 @@ import { FloatingCombatTextManager } from './combat/floatingCombatText.ts';
 import { BeckonMoonlightMechanic } from './mechanisms/beckonMoonlight/beckonMoonlight.ts';
 import { playBgm, playSfx, preloadAudio, stopBgm } from './audio/audioManager.ts';
 import { applyDeadZone } from './mechanisms/beckonMoonlight/damage.ts';
-import { classifyPlayerFaults, type DamageResolvedPayload } from './mechanisms/beckonMoonlight/faults.ts';
+import {
+  classifyPlayerFaults,
+  type DamageResolvedPayload,
+} from './mechanisms/beckonMoonlight/faults.ts';
 import { COUNTDOWN_DURATION } from './mechanisms/beckonMoonlight/timing.ts';
 import { NpcStrategyAI } from './mechanisms/beckonMoonlight/npcStrategy.ts';
 import { getSkillSystem, SkillSystem } from './skills/skillSystem.ts';
+import { SkillCaster } from './skills/skillCaster.ts';
 import { InputManager, Movement } from './controls/inputManager.ts';
 import { eventTimer } from './events/eventTimer.ts';
 import { gTimer } from './gTimer.ts';
 import { cameraContext } from './camera/cameraContext.ts';
 import type { GameContext } from './gameContext.ts';
 import { useGameStore } from './store/gameStore.ts';
-import { ProjectileSystem } from './combat/projectileSystem.ts';
 import { useScoreStore } from './store/scoreStore.ts';
 import { resetGameSession } from './store/resetGameSession.ts';
 import { StateManager } from './combat/stateManager.ts';
@@ -71,6 +74,7 @@ export class Game {
   private skills!: SkillSystem;
   private gameContext: GameContext;
   private stateManager!: StateManager;
+  private skillCaster!: SkillCaster;
 
   private isLegacyMovement = useGameStore.getState().movementMode === 'legacy';
   private isCameraPivotDisabled = useGameStore.getState().disableCameraPivot;
@@ -121,7 +125,6 @@ export class Game {
       },
       scene: null,
       arena: null,
-      projectileSystem: null,
       floatingCombatTextManager: new FloatingCombatTextManager(),
     };
     this.stateManager = new StateManager(this.gameContext);
@@ -138,7 +141,7 @@ export class Game {
 
     this.scene = new THREE.Scene();
     this.gameContext.scene = this.scene;
-    this.gameContext.projectileSystem = new ProjectileSystem(this.gameContext);
+    this.skillCaster = new SkillCaster(this.gameContext);
 
     this.camera = new THREE.PerspectiveCamera(
       35,
@@ -468,7 +471,7 @@ export class Game {
       this.updateCamera(movement);
 
       this.npcAI?.update();
-      this.gameContext.projectileSystem?.update(dt);
+      this.skillCaster.update(dt);
 
       applyDeadZone(this.npcs);
     } else {
@@ -498,7 +501,7 @@ export class Game {
         char.updateAnimation(alpha);
       }
       this.updateCameraRender();
-      this.gameContext.projectileSystem?.updateRender(now, alpha);
+      this.skillCaster?.updateRender(now, alpha);
       this.arena.update(dt);
       this.environment.update(dt);
       this.mechanic.updateRender(now, alpha);
@@ -547,7 +550,7 @@ export class Game {
 
     this.mechanic.destroy();
     this.gameContext.floatingCombatTextManager?.destroy();
-    this.gameContext.projectileSystem?.destroy();
+    this.skillCaster.destroy();
     for (const char of this.allCharacters) {
       char.destroy();
     }
@@ -561,7 +564,6 @@ export class Game {
     this.gameContext.player = null;
     this.gameContext.scene = null;
     this.gameContext.arena = null;
-    this.gameContext.projectileSystem = null;
     this.gameContext.floatingCombatTextManager = null;
 
     disposeObject(this.scene);
