@@ -31,6 +31,8 @@ export const GAMEPAD_CAM_ZOOM_FACTOR = 2000;
 export const FIELD_RADIUS = 14;
 export const DANGER_ZONE_WIDTH = 2;
 export const DANGER_ZONE_RADIUS = FIELD_RADIUS - DANGER_ZONE_WIDTH;
+export const GROUND_MARK_HEIGHT = 0.1;
+export const FLOW_MARK_HEIGHT = 4.5;
 
 // Movement
 export const PC_MOVE_SPEED = 4.5;

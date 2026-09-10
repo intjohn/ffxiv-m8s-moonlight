@@ -158,7 +158,6 @@ export class BossCleaveClone {
       const newOpacity = this.prevOpacity + (this.opacity - this.prevOpacity) * alpha;
       for (const mat of this.materials) {
         mat.opacity = newOpacity;
-        mat.needsUpdate = true;
       }
       if (this.prevX === this.x && this.prevZ === this.z && this.prevOpacity === this.opacity) {
         this.rushRenderDone = true;

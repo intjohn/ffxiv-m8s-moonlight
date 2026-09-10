@@ -89,7 +89,6 @@ export class StateManager {
       );
       const playerGroup = this.gameContext.player?.getGroup();
       if (playerGroup) {
-        console.log('gainState', state.label);
         this.gameContext.floatingCombatTextManager?.playFloatingCombatText(
           playerGroup,
           state.label,

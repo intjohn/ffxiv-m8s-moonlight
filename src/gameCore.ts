@@ -43,6 +43,8 @@ import { useScoreStore } from './store/scoreStore.ts';
 import { resetGameSession } from './store/resetGameSession.ts';
 import { StateManager } from './combat/stateManager.ts';
 import { disposeObject } from './utils/disposeObject.ts';
+import { logicTicker, canvasTicker } from './ticker/ticker.ts';
+import { materialManager } from './utils/materialManager.ts';
 
 const DEFAULT_ROLE_POSITIONS: Record<PartyRoleName, { x: number; z: number; rotation: number }> = {
   MT: { x: -1.5, z: 0, rotation: Math.PI / 2 },
@@ -259,7 +261,7 @@ export class Game {
     );
     arrow.rotation.x = -Math.PI / 2;
     arrow.position.y = 0.05;
-    char.addEffect(arrow);
+    char.addBodyEffect(arrow);
   }
 
   private runCountdown() {
@@ -406,7 +408,7 @@ export class Game {
     this.camera.lookAt(playerPos.x, focusY, playerPos.z);
 
     this.gameContext.camera.position.copy(this.camera.position);
-    cameraContext.horizontalAngle = this.camera.rotation.y;
+    cameraContext.horizontalAngle = this.cameraAngle.horizontal;
   }
 
   private recordPlayerFaults(payload: DamageResolvedPayload) {
@@ -501,7 +503,7 @@ export class Game {
         char.updateAnimation(alpha);
       }
       this.updateCameraRender();
-      this.skillCaster?.updateRender(now, alpha);
+      this.skillCaster?.updateRender(alpha);
       this.arena.update(dt);
       this.environment.update(dt);
       this.mechanic.updateRender(now, alpha);
@@ -524,11 +526,13 @@ export class Game {
     while (this.accumulatedTime >= LOGIC_STEP) {
       this.accumulatedTime -= LOGIC_STEP;
       this.updateLogic(LOGIC_STEP);
+      logicTicker.update(LOGIC_STEP, now, 0);
     }
 
     const alpha = this.accumulatedTime / LOGIC_STEP;
 
     this.updateCanvas(now, dt, alpha);
+    canvasTicker.update(dt, now, alpha);
   }
 
   destroy() {
@@ -569,5 +573,7 @@ export class Game {
     disposeObject(this.scene);
     this.renderer.dispose();
     this.renderer.domElement.remove();
+
+    materialManager.dispose();
   }
 }

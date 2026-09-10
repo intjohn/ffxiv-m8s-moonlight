@@ -38,8 +38,8 @@ export class SkillCaster {
     this.thunderBolts.update(delta);
   }
 
-  updateRender(alpha: number, now: number) {
-    this.thunderBolts.updateRender(alpha, now);
+  updateRender(alpha: number) {
+    this.thunderBolts.updateRender(alpha);
   }
 
   destroy() {

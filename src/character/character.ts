@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import { MAX_HP, PC_JUMP_GRAVITY, PC_JUMP_SPEED, type MarkType } from '@/constants';
+import { GROUND_MARK_HEIGHT, MAX_HP, PC_JUMP_GRAVITY, PC_JUMP_SPEED, type MarkType } from '@/constants';
 import { gTimer } from '@/gTimer';
 import { useGameStore } from '@/store/gameStore';
 import { type PartyRoleName, PARTY_ROLES } from '@/party/partyRole';
 import type { GameContext } from '@/gameContext';
 import { gameEventSystem } from '@/events/gameEventSystem';
 import { disposeObject } from '@/utils/disposeObject';
+import { EffectCarrier } from '@/types/effectCarrier';
 
 export interface CharacterPosition {
   x: number;
@@ -29,6 +30,8 @@ const ARM_SKILL_CYCLES = 2;
 const ARM_LEFT_START_TIME = ARM_CYCLE_TIME / 2;
 const ARM_TWO_CYCLES_RAD = Math.PI * 2 * ARM_SKILL_CYCLES;
 
+const HEAD_EFFECT_HEIGHT = 4.5;
+
 function shortestAngleDelta(from: number, to: number): number {
   let d = to - from;
   while (d > Math.PI) d -= Math.PI * 2;
@@ -36,9 +39,10 @@ function shortestAngleDelta(from: number, to: number): number {
   return d;
 }
 
-export class Character {
+export class Character implements EffectCarrier {
   private group: THREE.Group;
   private bodyGroup: THREE.Group;
+  private bodyFacingGroup: THREE.Group;
   private groundGroup: THREE.Group;
   private leftLegPivot: THREE.Group;
   private rightLegPivot: THREE.Group;
@@ -67,6 +71,8 @@ export class Character {
   private airVx = 0;
   private airVz = 0;
   private moveSpeedFactor = BASE_MOVE_SPEED_FACTOR;
+  private groundEffects: THREE.Group;
+  private headEffects: THREE.Group;
 
   private cleanUpSkillCastListener = () => {};
 
@@ -78,13 +84,19 @@ export class Character {
   ) {
     this.group = new THREE.Group();
     this.bodyGroup = new THREE.Group();
+    this.bodyFacingGroup = new THREE.Group();
     this.groundGroup = new THREE.Group();
+    this.groundEffects = new THREE.Group();
+    this.headEffects = new THREE.Group();
     this.leftLegPivot = new THREE.Group();
     this.rightLegPivot = new THREE.Group();
     this.leftArmPivot = new THREE.Group();
     this.rightArmPivot = new THREE.Group();
-    this.group.add(this.bodyGroup);
+    this.bodyFacingGroup.add(this.bodyGroup);
+    this.group.add(this.bodyFacingGroup);
     this.group.add(this.groundGroup);
+    this.group.add(this.groundEffects);
+    this.group.add(this.headEffects);
     this.role = role;
     this.hp = MAX_HP;
     this.isDown = false;
@@ -92,6 +104,9 @@ export class Character {
     this.createMesh(PARTY_ROLES[role].color, initialPosition);
     this.createLabel();
     this.createHpBar();
+
+    this.groundEffects.position.y = GROUND_MARK_HEIGHT;
+    this.headEffects.position.y = HEAD_EFFECT_HEIGHT;
 
     this.currentX = initialPosition.x;
     this.currentZ = initialPosition.z;
@@ -167,7 +182,7 @@ export class Character {
   private resetLocomotionPose() {
     this.prevX = this.group.position.x;
     this.prevZ = this.group.position.z;
-    this.prevYaw = this.group.rotation.y;
+    this.prevYaw = this.bodyFacingGroup.rotation.y;
     this.walkPhase = 0;
     this.swingAmp = 0;
     this.leftLegPivot.rotation.x = 0;
@@ -215,7 +230,7 @@ export class Character {
       this.group.position.z = this.currentZ;
       this.prevX = this.group.position.x;
       this.prevZ = this.group.position.z;
-      this.prevYaw = this.group.rotation.y;
+      this.prevYaw = this.bodyFacingGroup.rotation.y;
       return;
     }
 
@@ -229,7 +244,8 @@ export class Character {
       return;
     }
 
-    const yaw = this.group.rotation.y;
+    // const yaw = this.group.rotation.y;
+    const yaw = this.bodyFacingGroup.rotation.y;
     const dx = this.currentX - this.prevX;
     const dz = this.currentZ - this.prevZ;
     const moveSpeed = Math.hypot(dx, dz);
@@ -360,7 +376,8 @@ export class Character {
   }
 
   getRotation(): number {
-    return this.group.rotation.y;
+    // return this.group.rotation.y;
+    return this.bodyFacingGroup.rotation.y;
   }
 
   getRole(): PartyRoleName {
@@ -396,6 +413,11 @@ export class Character {
     effect.position.y = 0.1;
   }
 
+  addBodyEffect(effect: THREE.Object3D) {
+    this.bodyFacingGroup.add(effect);
+    effect.position.y = 0.1;
+  }
+
   removeEffect(effect: THREE.Object3D) {
     this.groundGroup.remove(effect);
   }
@@ -408,11 +430,13 @@ export class Character {
 
   rotate(delta: number) {
     if (this.isDown) return;
-    this.group.rotation.y += delta;
+    // this.group.rotation.y += delta;
+    this.bodyFacingGroup.rotation.y += delta;
   }
 
   rotateTo(target: number) {
-    this.group.rotation.y = target;
+    // this.group.rotation.y = target;
+    this.bodyFacingGroup.rotation.y = target;
   }
 
   placeAt(position: THREE.Vector3, rotation?: number) {
@@ -423,7 +447,8 @@ export class Character {
     this.prevX = position.x;
     this.prevZ = position.z;
     if (rotation !== undefined) {
-      this.group.rotation.y = rotation;
+      // this.group.rotation.y = rotation;
+      this.bodyFacingGroup.rotation.y = rotation;
     }
     this.resetLocomotionPose();
   }
@@ -486,12 +511,16 @@ export class Character {
   move(forward: number, right: number) {
     if (this.isDown) return;
     if (forward) {
-      this.group.position.x += Math.sin(this.group.rotation.y) * forward;
-      this.group.position.z += Math.cos(this.group.rotation.y) * forward;
+      // this.group.position.x += Math.sin(this.group.rotation.y) * forward;
+      // this.group.position.z += Math.cos(this.group.rotation.y) * forward;
+      this.group.position.x += Math.sin(this.bodyFacingGroup.rotation.y) * forward;
+      this.group.position.z += Math.cos(this.bodyFacingGroup.rotation.y) * forward;
     }
     if (right) {
-      this.group.position.x -= Math.cos(this.group.rotation.y) * right;
-      this.group.position.z += Math.sin(this.group.rotation.y) * right;
+      // this.group.position.x -= Math.cos(this.group.rotation.y) * right;
+      // this.group.position.z += Math.sin(this.group.rotation.y) * right;
+      this.group.position.x -= Math.cos(this.bodyFacingGroup.rotation.y) * right;
+      this.group.position.z += Math.sin(this.bodyFacingGroup.rotation.y) * right;
     }
   }
 
@@ -510,7 +539,8 @@ export class Character {
       this.moveGlobal(dx, dz);
       return true;
     }
-    this.group.rotation.y = Math.atan2(dx, dz);
+    // this.group.rotation.y = Math.atan2(dx, dz);
+    this.bodyFacingGroup.rotation.y = Math.atan2(dx, dz);
     this.moveGlobal((dx / dist) * speed, (dz / dist) * speed);
     return false;
   }
@@ -584,5 +614,21 @@ export class Character {
 
   setMoveSpeedFactor(factor: number) {
     this.moveSpeedFactor = factor;
+  }
+
+  addGroundEffect(effect: THREE.Object3D) {
+    this.groundEffects.add(effect);
+  }
+
+  removeGroundEffect(effect: THREE.Object3D) {
+    this.groundEffects.remove(effect);
+  }
+
+  addHeadEffect(effect: THREE.Object3D) {
+    this.headEffects.add(effect);
+  }
+
+  removeHeadEffect(effect: THREE.Object3D) {
+    this.headEffects.remove(effect);
   }
 }

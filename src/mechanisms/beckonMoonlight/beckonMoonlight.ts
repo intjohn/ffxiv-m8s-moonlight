@@ -30,11 +30,10 @@ import {
   RESOLVE_PATCH2_DELAY,
 } from './timing.ts';
 import { eventTimer } from '@/events/eventTimer';
-import { gTimer } from '@/gTimer';
 import { BossCleaveClone } from './bossCleaveClone.ts';
-import { PinkAoeMark } from './pinkAoeMark.ts';
-import { StackAoeMark } from './stackAoeMark.ts';
 import { useGameStore } from '@/store/gameStore.ts';
+import { PinkAoe } from './pinkAoe.ts';
+import { Stack4Aoe } from './stack4Aoe.ts';
 
 export type MechanicPhase =
   | 'countdown'
@@ -85,12 +84,14 @@ export class BeckonMoonlightMechanic {
   private cleaveOverlays: THREE.Mesh[] = [];
   private spawnDirection = 1;
   private spawnStartCardinal = 0;
-  private pinkAoeMarks: PinkAoeMark[] = [];
-  private stackAoeMark: StackAoeMark | null = null;
+  private pinkAoe: PinkAoe;
+  private stackAoe: Stack4Aoe;
 
   constructor(scene: THREE.Scene) {
     this.scene = scene;
     this.state = this.createInitialState();
+    this.pinkAoe = new PinkAoe();
+    this.stackAoe = new Stack4Aoe();
   }
 
   private createInitialState(): MechanicState {
@@ -146,15 +147,9 @@ export class BeckonMoonlightMechanic {
 
   private reset() {
     // Clear pink AOE marks
-    for (const mark of this.pinkAoeMarks) {
-      mark.dispose();
-    }
-    this.pinkAoeMarks = [];
+    this.pinkAoe.reset();
     // Clear stack AOE mark
-    if (this.stackAoeMark) {
-      this.stackAoeMark.dispose();
-      this.stackAoeMark = null;
-    }
+    this.stackAoe.reset();
     // Clear cleave overlays
     for (const overlay of this.cleaveOverlays) {
       this.scene.remove(overlay);
@@ -225,23 +220,13 @@ export class BeckonMoonlightMechanic {
   }
 
   private assignPatch1Marks() {
-    for (const role of this.state.patch1PinkRoles) {
-      const c = this.characters.find(ch => ch.getRole() === role);
-      if (!c) continue;
-      c.setMarkType('pink');
-      const mark = new PinkAoeMark(() =>
-        this.pinkAoeMarks.splice(this.pinkAoeMarks.indexOf(mark), 1),
-      );
-      c.addEffect(mark.getEffect());
-      this.pinkAoeMarks.push(mark);
-    }
+    const patch1PinkTargets = this.state.patch1PinkRoles.map(role => this.characters.find(ch => ch.getRole() === role)).filter(c => !!c);
+    this.pinkAoe.assignTo(patch1PinkTargets);
     if (this.state.patch1StackRole) {
       const c = this.characters.find(ch => ch.getRole() === this.state.patch1StackRole);
       if (c && !c.getIsDown()) {
         c.setMarkType('stack');
-        const mark = new StackAoeMark(() => (this.stackAoeMark = null));
-        c.addEffect(mark.getEffect());
-        this.stackAoeMark = mark;
+        this.stackAoe.assignTo(c);
       }
     }
 
@@ -263,13 +248,11 @@ export class BeckonMoonlightMechanic {
     events.push(...resolvePinkAoE(this.characters, this.state.patch1PinkRoles));
     const stack = resolveStack(this.characters, this.state.patch1StackRole);
     events.push(...stack.events);
-    // this.playResolveVfx(this.state.patch1PinkRoles, this.state.patch1StackRole);
-    for (const mark of this.pinkAoeMarks) {
-      mark.resolve(gTimer.getElapsed());
-    }
-    this.stackAoeMark?.resolve(gTimer.getElapsed());
+
+    // Trigger pink AOE explosions
+    this.pinkAoe.triggerAll();
+    this.stackAoe.triggerAll();
     playSfx('stackAOE');
-    // this.clearPatchMarks(this.state.patch1PinkRoles, this.state.patch1StackRole);
     this.emit('damageResolved', { patch: 1, events, stackInRange: stack.inRangeRoles });
 
     eventTimer.setTimeout(() => {
@@ -335,26 +318,13 @@ export class BeckonMoonlightMechanic {
     this.state.patch2StackRole =
       stackCandidates[Math.floor(Math.random() * stackCandidates.length)] ?? null;
 
-    for (const role of this.state.patch2PinkRoles) {
-      const c = this.characters.find(ch => ch.getRole() === role);
-      if (!c) continue;
-      c.setMarkType('pink');
-      // const mark = createPinkCircleMark();
-      const mark = new PinkAoeMark(() =>
-        this.pinkAoeMarks.splice(this.pinkAoeMarks.indexOf(mark), 1),
-      );
-      c.addEffect(mark.getEffect());
-      this.pinkAoeMarks.push(mark);
-      // this.markMeshes.set(`p2_${role}`, [mark]);
-    }
+    const patch2PinkTargets = this.state.patch2PinkRoles.map(role => this.characters.find(ch => ch.getRole() === role)).filter(c => !!c);
+    this.pinkAoe.assignTo(patch2PinkTargets);
     if (this.state.patch2StackRole) {
       const c = this.characters.find(ch => ch.getRole() === this.state.patch2StackRole);
       if (c && !c.getIsDown()) {
         c.setMarkType('stack');
-        const mark = new StackAoeMark(() => (this.stackAoeMark = null));
-        c.addEffect(mark.getEffect());
-        this.stackAoeMark = mark;
-        // this.markMeshes.set(`p2_${this.state.patch2StackRole}`, [mark]);
+        this.stackAoe.assignTo(c);
       }
     }
 
@@ -369,16 +339,14 @@ export class BeckonMoonlightMechanic {
     for (const clone of this.state.bossCleaveClones) {
       clone.update(dt);
     }
+    this.pinkAoe.update(dt);
   }
 
-  updateRender(now: number, alpha: number) {
+  updateRender(_now: number, alpha: number) {
     for (const clone of this.state.bossCleaveClones) {
       clone.updateRender(alpha);
     }
-    for (const mark of this.pinkAoeMarks) {
-      mark.updateRender(now);
-    }
-    this.stackAoeMark?.updateRender(now);
+    this.pinkAoe.updateRender(alpha);
   }
 
   private resolvePatch2() {
@@ -387,10 +355,10 @@ export class BeckonMoonlightMechanic {
     events.push(...resolvePinkAoE(this.characters, this.state.patch2PinkRoles));
     const stack = resolveStack(this.characters, this.state.patch2StackRole);
     events.push(...stack.events);
-    for (const mark of this.pinkAoeMarks) {
-      mark.resolve(gTimer.getElapsed());
-    }
-    this.stackAoeMark?.resolve(gTimer.getElapsed());
+
+    // Trigger pink AOE explosions
+    this.pinkAoe.triggerAll();
+    this.stackAoe.triggerAll();
     playSfx('stackAOE');
     this.emit('damageResolved', { patch: 2, events, stackInRange: stack.inRangeRoles });
 
@@ -427,6 +395,8 @@ export class BeckonMoonlightMechanic {
 
   destroy() {
     this.reset();
+    this.pinkAoe.destroy();
+    this.stackAoe.destroy();
     this.callbacks = [];
     this.characters = [];
   }
