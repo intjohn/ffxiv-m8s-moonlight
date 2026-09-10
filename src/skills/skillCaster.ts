@@ -2,6 +2,7 @@ import { GameContext } from '@/gameContext';
 import { gameEventSystem } from '@/events/gameEventSystem';
 import { type SkillCastEvent } from '@/events/gameEvents';
 import { ThunderBolts } from './thunderBolts/thunderBolts';
+import { getBossHitImpactPoint } from '@/mechanisms/beckonMoonlight/bossCloneMesh';
 
 export class SkillCaster {
   private thunderBolts: ThunderBolts;
@@ -21,7 +22,7 @@ export class SkillCaster {
       player.playSkillSwing();
 
       const { points, isBonus } = event;
-      this.thunderBolts.shootbolt(player.getPosition(), boss.position.clone(), () => {
+      this.thunderBolts.shootbolt(player.getPosition(), getBossHitImpactPoint(boss, player.getPosition()), () => {
         if (points > 0) {
           this.gameContext.arena?.vibrateBoss();
           this.gameContext.floatingCombatTextManager?.playFloatingCombatText(
