@@ -1,5 +1,11 @@
 import * as THREE from 'three';
-import { GROUND_MARK_HEIGHT, MAX_HP, PC_JUMP_GRAVITY, PC_JUMP_SPEED, type MarkType } from '@/constants';
+import {
+  GROUND_MARK_HEIGHT,
+  MAX_HP,
+  PC_JUMP_GRAVITY,
+  PC_JUMP_SPEED,
+  type MarkType,
+} from '@/constants';
 import { gTimer } from '@/gTimer';
 import { useGameStore } from '@/store/gameStore';
 import { type PartyRoleName, PARTY_ROLES } from '@/party/partyRole';
@@ -630,5 +636,9 @@ export class Character implements EffectCarrier {
 
   removeHeadEffect(effect: THREE.Object3D) {
     this.headEffects.remove(effect);
+  }
+
+  getIsPlayer(): boolean {
+    return this.isPlayer;
   }
 }

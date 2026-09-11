@@ -220,7 +220,9 @@ export class BeckonMoonlightMechanic {
   }
 
   private assignPatch1Marks() {
-    const patch1PinkTargets = this.state.patch1PinkRoles.map(role => this.characters.find(ch => ch.getRole() === role)).filter(c => !!c);
+    const patch1PinkTargets = this.state.patch1PinkRoles
+      .map(role => this.characters.find(ch => ch.getRole() === role))
+      .filter(c => !!c);
     this.pinkAoe.assignTo(patch1PinkTargets);
     if (this.state.patch1StackRole) {
       const c = this.characters.find(ch => ch.getRole() === this.state.patch1StackRole);
@@ -318,7 +320,9 @@ export class BeckonMoonlightMechanic {
     this.state.patch2StackRole =
       stackCandidates[Math.floor(Math.random() * stackCandidates.length)] ?? null;
 
-    const patch2PinkTargets = this.state.patch2PinkRoles.map(role => this.characters.find(ch => ch.getRole() === role)).filter(c => !!c);
+    const patch2PinkTargets = this.state.patch2PinkRoles
+      .map(role => this.characters.find(ch => ch.getRole() === role))
+      .filter(c => !!c);
     this.pinkAoe.assignTo(patch2PinkTargets);
     if (this.state.patch2StackRole) {
       const c = this.characters.find(ch => ch.getRole() === this.state.patch2StackRole);

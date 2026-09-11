@@ -1,38 +1,12 @@
 import type { PartyRoleName } from '@/party/partyRole.ts';
 import type { DamageEvent } from './damage.ts';
+import { faultManager, FaultBase } from '@/faults/faultManager.ts';
 
+const I18N_NS = 'beckonMoonlight';
+const I18N_KEY_PREFIX = 'faults';
 const EXPECTED_STACK_SHARE = 4;
 
-let faultId = 0;
-
-export type CleaveFault = {
-  id: number;
-  type: 'cleave';
-  wave: number;
-};
-
-export type MurdererFault = {
-  id: number;
-  type: 'murderer';
-  wave: number;
-  targets: PartyRoleName[];
-};
-
-export type VictimFault = {
-  id: number;
-  type: 'victim';
-  wave: number;
-  sources: PartyRoleName[];
-};
-
-export type StackFault = {
-  id: number;
-  type: 'stack';
-  wave: number;
-  shareCount: number;
-};
-
-export type Fault = CleaveFault | MurdererFault | VictimFault | StackFault;
+const getPrefix = (key: string) => `${I18N_NS}:${I18N_KEY_PREFIX}.${key}`;
 
 export type DamageResolvedPayload = {
   patch: 1 | 2 | 'cleave';
@@ -41,6 +15,60 @@ export type DamageResolvedPayload = {
   stackInRange?: string[];
 };
 
+class CleaveFault extends FaultBase {
+  public readonly wave: number;
+  constructor(wave: number) {
+    super('cleave');
+    this.wave = wave;
+  }
+}
+
+class MurdererFault extends FaultBase {
+  public readonly wave: number;
+  public readonly targets: PartyRoleName[];
+  constructor(wave: number, targets: PartyRoleName[]) {
+    super('murderer');
+    this.wave = wave;
+    this.targets = targets;
+  }
+}
+
+class VictimFault extends FaultBase {
+  public readonly wave: number;
+  public readonly sources: PartyRoleName[];
+  constructor(wave: number, sources: PartyRoleName[]) {
+    super('victim');
+    this.wave = wave;
+    this.sources = sources;
+  }
+}
+
+class StackFault extends FaultBase {
+  public readonly wave: number;
+  public readonly shareCount: number;
+  constructor(wave: number, shareCount: number) {
+    super('stack');
+    this.wave = wave;
+    this.shareCount = shareCount;
+  }
+}
+
+faultManager.registerFaultParser((t, fault) => {
+  if (fault instanceof CleaveFault) {
+    return t(getPrefix('cleave'), { wave: fault.wave });
+  }
+  if (fault instanceof MurdererFault) {
+    return t(getPrefix('murderer'), { wave: fault.wave, targets: fault.targets.join(', ') });
+  }
+  if (fault instanceof VictimFault) {
+    return t(getPrefix('victim'), { wave: fault.wave, sources: fault.sources.join(', ') });
+  }
+  if (fault instanceof StackFault) {
+    return t(getPrefix('stack'), { wave: fault.wave, shareCount: fault.shareCount });
+  }
+  return null;
+});
+
 /** Classify player faults for one damageResolved step. Returns messages and whether recording should stop. */
 export function classifyPlayerFaults(
   payload: DamageResolvedPayload,
@@ -48,20 +76,18 @@ export function classifyPlayerFaults(
   pinkRoles: PartyRoleName[],
   playerDownBefore: boolean,
   playerDownAfter: boolean,
-): { fault: Fault | null; closeRecording: boolean } {
+): boolean {
   if (playerDownBefore) {
-    return { fault: null, closeRecording: true };
+    return true;
   }
-
-  let fault: Fault | null = null;
 
   if (payload.patch === 'cleave') {
     const hit = payload.events.some(e => e.role === playerRole && e.source === 'cleave');
     if (hit) {
       const wave = (payload.index ?? 0) + 1;
-      fault = { id: faultId++, type: 'cleave', wave };
+      faultManager.addFault(new CleaveFault(wave));
     }
-    return { fault, closeRecording: playerDownAfter };
+    return playerDownAfter;
   }
 
   const inPinkGroup = pinkRoles.includes(playerRole);
@@ -76,22 +102,14 @@ export function classifyPlayerFaults(
       e => e.source === 'pink' && e.fromRole === playerRole && e.role !== playerRole,
     );
     if (clipped.length > 0) {
-      fault = {
-        id: faultId++,
-        type: 'murderer',
-        wave: payload.patch,
-        targets: clipped.map(e => e.role) as PartyRoleName[],
-      };
+      faultManager.addFault(
+        new MurdererFault(payload.patch, clipped.map(e => e.role) as PartyRoleName[]),
+      );
     }
   } else {
     for (const e of pinkHitsOnPlayer) {
       if (e.fromRole) {
-        fault = {
-          id: faultId++,
-          type: 'victim',
-          wave: payload.patch,
-          sources: [e.fromRole as PartyRoleName],
-        };
+        faultManager.addFault(new VictimFault(payload.patch, [e.fromRole as PartyRoleName]));
       }
     }
 
@@ -103,10 +121,10 @@ export function classifyPlayerFaults(
       const shareCount = inRange.length;
       const playerInStack = inRange.includes(playerRole);
       if (!playerInStack || shareCount < EXPECTED_STACK_SHARE) {
-        fault = { id: faultId++, type: 'stack', wave: payload.patch, shareCount };
+        faultManager.addFault(new StackFault(payload.patch, shareCount));
       }
     }
   }
 
-  return { fault, closeRecording: playerDownAfter };
+  return playerDownAfter;
 }

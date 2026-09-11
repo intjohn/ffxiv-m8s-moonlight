@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Object3dPool } from "@/utils/object3dPool";
+import { Object3dPool } from '@/utils/object3dPool';
 import { disposeObject } from '@/utils/disposeObject';
 import { EffectCarrier } from '@/types/effectCarrier';
 import { materialManager } from '@/utils/materialManager';
@@ -47,7 +47,7 @@ function createCoreCircle(radius: number, color: number): THREE.Mesh {
       depthTest: false,
       depthWrite: false,
       side: THREE.DoubleSide,
-    })
+    }),
   );
   core.rotation.x = -Math.PI / 2; // turn the front side up
   core.position.y = CORE_Y;
@@ -65,7 +65,7 @@ function createSmallWave(radius: number, color: number): THREE.Mesh {
       depthTest: false,
       depthWrite: false,
       side: THREE.DoubleSide,
-    })
+    }),
   );
   wave.rotation.x = -Math.PI / 2; // turn the front side up
   wave.scale.setScalar(WAVE_SCALE);
@@ -83,7 +83,7 @@ function createLargeWave(radius: number, color: number): THREE.Mesh {
       depthTest: false,
       depthWrite: false,
       side: THREE.DoubleSide,
-    })
+    }),
   );
   wave.rotation.x = -Math.PI / 2; // turn the front side up
   wave.scale.setScalar(WAVE_SCALE);
@@ -94,7 +94,12 @@ function createLargeWave(radius: number, color: number): THREE.Mesh {
 function createPillar(radius: number, color: number): THREE.Mesh {
   const height = radius * PILLAR_HEIGHT_RATIO;
   const pillar = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius * PILLAR_RATIO, radius * PILLAR_RATIO, height, PILLAR_SEGMENTS),
+    new THREE.CylinderGeometry(
+      radius * PILLAR_RATIO,
+      radius * PILLAR_RATIO,
+      height,
+      PILLAR_SEGMENTS,
+    ),
     materialManager.getSharedMaterial(THREE.MeshBasicMaterial, {
       color,
       opacity: PILLAR_OPACITY,
@@ -102,7 +107,7 @@ function createPillar(radius: number, color: number): THREE.Mesh {
       depthTest: false,
       depthWrite: false,
       side: THREE.DoubleSide,
-    })
+    }),
   );
   pillar.position.y = height / 2;
   pillar.scale.set(1, PILLAR_SCALE_Y, 1);
@@ -127,7 +132,7 @@ type StackAoeExplosionEffects = {
   elapsed: number;
   t: number;
   target: EffectCarrier | null;
-}
+};
 
 export class StackAoeExplosion extends Object3dPool<StackAoeExplosionEffects> {
   private static id = 0;
@@ -144,7 +149,7 @@ export class StackAoeExplosion extends Object3dPool<StackAoeExplosionEffects> {
     this.smallWaveColor = props.smallWaveColor;
     this.largeWaveColor = props.largeWaveColor;
     this.initPool();
-    this.cleanupAnimation = canvasTicker.add(data => this.animation(data))
+    this.cleanupAnimation = canvasTicker.add(data => this.animation(data));
   }
 
   public explodeOn(target: EffectCarrier): void {
@@ -188,30 +193,52 @@ export class StackAoeExplosion extends Object3dPool<StackAoeExplosionEffects> {
       target: null,
     };
 
-    core.onBeforeRender = (_renderer, _scene, _camera, _geometry, material: THREE.MeshBasicMaterial) => {
+    core.onBeforeRender = (
+      _renderer,
+      _scene,
+      _camera,
+      _geometry,
+      material: THREE.MeshBasicMaterial,
+    ) => {
       material.opacity = CORE_OPACITY * (1 - effects.t);
     };
 
-    smallWave.onBeforeRender = (_renderer, _scene, _camera, _geometry, material: THREE.MeshBasicMaterial) => {
+    smallWave.onBeforeRender = (
+      _renderer,
+      _scene,
+      _camera,
+      _geometry,
+      material: THREE.MeshBasicMaterial,
+    ) => {
       material.opacity = SMALL_WAVE_OPACITY * (1 - effects.t);
     };
 
-    largeWave.onBeforeRender = (_renderer, _scene, _camera, _geometry, material: THREE.MeshBasicMaterial) => {
+    largeWave.onBeforeRender = (
+      _renderer,
+      _scene,
+      _camera,
+      _geometry,
+      material: THREE.MeshBasicMaterial,
+    ) => {
       material.opacity = LARGE_WAVE_OPACITY * (1 - effects.t);
     };
-    
-    pillar.onBeforeRender = (_renderer, _scene, _camera, _geometry, material: THREE.MeshBasicMaterial) => {
+
+    pillar.onBeforeRender = (
+      _renderer,
+      _scene,
+      _camera,
+      _geometry,
+      material: THREE.MeshBasicMaterial,
+    ) => {
       material.opacity = PILLAR_OPACITY * (1 - effects.t);
     };
 
     return effects;
   }
 
-  protected updateObject() {
-  }
+  protected updateObject() {}
 
-  protected updateObjectRender() {
-  }
+  protected updateObjectRender() {}
 
   protected disposeObject(object: StackAoeExplosionEffects) {
     disposeObject(object.group, false);
@@ -240,8 +267,13 @@ export class StackAoeExplosion extends Object3dPool<StackAoeExplosionEffects> {
       effects.core.scale.setScalar(coreScale);
       effects.smallWave.scale.setScalar(WAVE_SCALE + SMALL_WAVE_SCALE_SPEED * easeOut);
       effects.largeWave.scale.setScalar(WAVE_SCALE + LARGE_WAVE_SCALE_SPEED * easeOut);
-      effects.pillar.scale.set(1 + easeOut * PILLAR_SCALE_SPEED_XZ, PILLAR_SCALE_Y + easeOut * PILLAR_SCALE_SPEED_Y, 1 + easeOut * PILLAR_SCALE_SPEED_XZ);
-      effects.pillar.position.y = this.radius * PILLAR_HEIGHT_RATIO / 2 + easeOut * PILLAR_FLOW_SPEED;
+      effects.pillar.scale.set(
+        1 + easeOut * PILLAR_SCALE_SPEED_XZ,
+        PILLAR_SCALE_Y + easeOut * PILLAR_SCALE_SPEED_Y,
+        1 + easeOut * PILLAR_SCALE_SPEED_XZ,
+      );
+      effects.pillar.position.y =
+        (this.radius * PILLAR_HEIGHT_RATIO) / 2 + easeOut * PILLAR_FLOW_SPEED;
     });
   }
 }

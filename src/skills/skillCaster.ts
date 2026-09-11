@@ -22,16 +22,20 @@ export class SkillCaster {
       player.playSkillSwing();
 
       const { points, isBonus } = event;
-      this.thunderBolts.shootbolt(player.getPosition(), getBossHitImpactPoint(boss, player.getPosition()), () => {
-        if (points > 0) {
-          this.gameContext.arena?.vibrateBoss();
-          this.gameContext.floatingCombatTextManager?.playFloatingCombatText(
-            boss,
-            points,
-            isBonus ? 'bonus' : 'score',
-          );
-        }
-      });
+      this.thunderBolts.shootbolt(
+        player.getPosition(),
+        getBossHitImpactPoint(boss, player.getPosition()),
+        () => {
+          if (points > 0) {
+            this.gameContext.arena?.vibrateBoss();
+            this.gameContext.floatingCombatTextManager?.playFloatingCombatText(
+              boss,
+              points,
+              isBonus ? 'bonus' : 'score',
+            );
+          }
+        },
+      );
     });
   }
 

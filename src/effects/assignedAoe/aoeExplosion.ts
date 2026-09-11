@@ -1,8 +1,8 @@
-import * as THREE from "three";
-import { Object3dPool } from "@/utils/object3dPool";
-import { disposeObject } from "@/utils/disposeObject";
-import type { EffectCarrier } from "@/types/effectCarrier";
-import { materialManager } from "@/utils/materialManager";
+import * as THREE from 'three';
+import { Object3dPool } from '@/utils/object3dPool';
+import { disposeObject } from '@/utils/disposeObject';
+import type { EffectCarrier } from '@/types/effectCarrier';
+import { materialManager } from '@/utils/materialManager';
 
 const DEFAULT_POOL_SIZE = 4;
 
@@ -18,7 +18,7 @@ const EXPLOSION_DURATION = 0.35;
 export type AoeExplosionProps = {
   radius: number;
   color: number;
-}
+};
 
 type Explosion = {
   id: number;
@@ -27,7 +27,7 @@ type Explosion = {
   elapsed: number;
   prevElapsed: number;
   target: EffectCarrier | null;
-}
+};
 
 export class AoeExplosion extends Object3dPool<Explosion> {
   private static id = 0;
@@ -57,19 +57,19 @@ export class AoeExplosion extends Object3dPool<Explosion> {
 
   protected createObject(): Explosion {
     if (!this.explosionMaterial) {
-      this.explosionMaterial = materialManager.getSharedMaterial(
-        THREE.MeshBasicMaterial,
-        {
-          opacity: EXPLOSION_OPACITY_BASIS,
-          color: this.color,
-          transparent: true,
-          depthTest: false,
-          depthWrite: false,
-          side: THREE.DoubleSide,
-        }
-      );
+      this.explosionMaterial = materialManager.getSharedMaterial(THREE.MeshBasicMaterial, {
+        opacity: EXPLOSION_OPACITY_BASIS,
+        color: this.color,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
     }
-    const mesh = new THREE.Mesh(new THREE.CircleGeometry(this.radius, EXPLOSION_SEGMENTS), this.explosionMaterial);
+    const mesh = new THREE.Mesh(
+      new THREE.CircleGeometry(this.radius, EXPLOSION_SEGMENTS),
+      this.explosionMaterial,
+    );
     mesh.userData.elapsed = 0;
     mesh.onBeforeRender = (
       _renderer: THREE.WebGLRenderer,
@@ -101,7 +101,7 @@ export class AoeExplosion extends Object3dPool<Explosion> {
     }
     explosion.elapsed += delta;
   }
-  
+
   protected updateObjectRender(explosion: Explosion, alpha: number) {
     const elapsed = explosion.elapsed * alpha + explosion.prevElapsed * (1 - alpha);
     const t = Math.min(elapsed / EXPLOSION_DURATION, 1);

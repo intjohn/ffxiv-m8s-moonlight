@@ -1,38 +1,10 @@
 import styles from './Scoreboard.module.css';
 import { useScoreStore } from '@/store/scoreStore';
 import { useGameStore } from '@/store/gameStore';
-import type { Fault } from '@/mechanisms/beckonMoonlight/faults';
+import { faultManager } from '@/faults/faultManager';
 import Button from '../button/Button';
-import { useCallback } from 'react';
-
-function getFaultRow(fault: Fault) {
-  switch (fault.type) {
-    case 'cleave':
-      return (
-        <div className={styles.faultItem} key={fault.id}>
-          被第{fault.wave}發半場攻擊擊中.
-        </div>
-      );
-    case 'murderer':
-      return (
-        <div className={styles.faultItem} key={fault.id}>
-          在第{fault.wave}波點名範圍攻擊中，波及到隊友{fault.targets.join('、')}.
-        </div>
-      );
-    case 'victim':
-      return (
-        <div className={styles.faultItem} key={fault.id}>
-          在第{fault.wave}波點名範圍攻擊中，捲入隊友{fault.sources.join('、')}的範圍攻擊中.
-        </div>
-      );
-    case 'stack':
-      return (
-        <div className={styles.faultItem} key={fault.id}>
-          在第{fault.wave}波分攤攻擊中，未確實分攤傷害.
-        </div>
-      );
-  }
-}
+import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 function getPerfectRow() {
   return (
@@ -60,14 +32,16 @@ function getNoFaultRow(comboBreak: number, score: number) {
 }
 
 const Scoreboard = () => {
+  const { t } = useTranslation();
   const score = useScoreStore(state => state.score);
   const comboBreak = useScoreStore(state => state.comboBreak);
   const survived = useGameStore(state => !state.playerDown);
-  const faults = useScoreStore(state => state.faults);
 
   const restartGame = useCallback(() => {
     useGameStore.getState().setGameState('menu');
   }, []);
+
+  const parsedFaults = useMemo(() => faultManager.getParsedFaults(t), [t]);
 
   return (
     <div className={styles.scoreboard}>
@@ -86,8 +60,12 @@ const Scoreboard = () => {
       </div>
       <div className={styles.resultFaults}>
         <div className={styles.resultFaultsTitle}>表現點評</div>
-        {faults.length > 0
-          ? faults.map(fault => getFaultRow(fault))
+        {parsedFaults.length > 0
+          ? parsedFaults.map(({ text, ts }) => (
+              <div className={styles.faultItem} key={ts}>
+                {text}
+              </div>
+            ))
           : getNoFaultRow(comboBreak, score)}
       </div>
       <div className={styles.restartButtonRow}>

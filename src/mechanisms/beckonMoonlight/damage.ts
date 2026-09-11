@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import type { Character } from '../../character/character.ts';
 import {
   CLEAVE_DAMAGE,
-  DANGER_ZONE_RADIUS,
   PINK_AOE_DAMAGE,
   PINK_CIRCLE_RADIUS,
   POST_PATCH_HEAL,
@@ -28,19 +27,6 @@ export interface StackResolveResult {
 
 function horizontalDistance(a: THREE.Vector3, b: THREE.Vector3): number {
   return Math.hypot(a.x - b.x, a.z - b.z);
-}
-
-export function applyDeadZone(characters: Character[]): DamageEvent[] {
-  const events: DamageEvent[] = [];
-  for (const c of characters) {
-    if (!c.getIsDown() && c.isInDangerZone(DANGER_ZONE_RADIUS)) {
-      c.knockDown();
-      c.showDamageNumber(Number.MAX_VALUE);
-      gameEventSystem.emit('updatePartyHp', c.getRole(), c.getHp());
-      events.push({ role: c.getRole(), amount: Infinity, source: 'deadZone' });
-    }
-  }
-  return events;
 }
 
 export function resolvePinkAoE(characters: Character[], markedRoles: string[]): DamageEvent[] {

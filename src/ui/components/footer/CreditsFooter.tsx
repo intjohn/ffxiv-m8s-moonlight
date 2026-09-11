@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import styles from './CreditsFooter.module.css';
 
 const CreditsFooter = () => {
-  const { t } = useTranslation('credits');
+  const { t } = useTranslation('common', { keyPrefix: 'credits' });
   const [isExpanded, setIsExpanded] = useState(false);
 
   const handleEscKeyDown = useCallback((event: KeyboardEvent) => {
@@ -69,13 +69,13 @@ const CreditsFooter = () => {
           <ul className={styles.creditsInnerText}>
             <li>{t('nature')}</li>
             <li>
-              <Trans i18nKey="copyright" ns="credits" components={{ owner: <b /> }} />
+              <Trans t={t} i18nKey="copyright" components={{ owner: <b /> }} />
             </li>
             <li>{t('assets')}</li>
             <li>
               <Trans
                 i18nKey="takedown"
-                ns="credits"
+                t={t}
                 components={{ email: <a href="mailto:radiocat2728@gmail.com" /> }}
               />
             </li>
@@ -87,7 +87,7 @@ const CreditsFooter = () => {
             <li>
               <Trans
                 i18nKey="bgm"
-                ns="credits"
+                t={t}
                 components={{
                   site: (
                     <a
@@ -102,7 +102,7 @@ const CreditsFooter = () => {
             <li>
               <Trans
                 i18nKey="sfx"
-                ns="credits"
+                t={t}
                 components={{
                   site: (
                     <a
@@ -117,7 +117,7 @@ const CreditsFooter = () => {
             <li>
               <Trans
                 i18nKey="icons"
-                ns="credits"
+                t={t}
                 components={{
                   site: (
                     <a href="https://game-icons.net/" target="_blank" rel="noopener noreferrer" />
@@ -128,7 +128,7 @@ const CreditsFooter = () => {
             <li>
               <Trans
                 i18nKey="strategies"
-                ns="credits"
+                t={t}
                 components={{
                   siteGame8: (
                     <a href="https://game8.jp/" target="_blank" rel="noopener noreferrer" />

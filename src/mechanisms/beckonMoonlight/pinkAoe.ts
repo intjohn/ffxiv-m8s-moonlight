@@ -1,5 +1,5 @@
-import { AssignedAoe } from "@/effects/assignedAoe/assignedAoe";
-import { EffectCarrier } from "@/types/effectCarrier";
+import { AssignedAoe } from '@/effects/assignedAoe/assignedAoe';
+import { EffectCarrier } from '@/types/effectCarrier';
 
 const PINK_AOE_RADIUS = 6.4;
 const PINK_AOE_COLOR = 0xbb4488;
@@ -17,10 +17,7 @@ export class PinkAoe {
     });
   }
 
-  assignTo(
-    targets: EffectCarrier[],
-    postResolvedCb?: () => void,
-  ): () => void {
+  assignTo(targets: EffectCarrier[], postResolvedCb?: () => void): () => void {
     const triggers: (() => void)[] = [];
     for (const target of targets) {
       triggers.push(this.aoePool.assignTo(target, postResolvedCb));

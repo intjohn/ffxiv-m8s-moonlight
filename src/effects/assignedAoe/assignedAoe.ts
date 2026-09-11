@@ -30,7 +30,11 @@ function createFlowDiamond(material: THREE.MeshBasicMaterial): THREE.Mesh {
 }
 
 function createGroundCircle(radius: number, material: THREE.MeshBasicMaterial): THREE.Mesh {
-  const geometry = new THREE.RingGeometry(radius - GROUND_CIRCLE_THICKNESS, radius, GROUND_CIRCLE_SEGMENTS);
+  const geometry = new THREE.RingGeometry(
+    radius - GROUND_CIRCLE_THICKNESS,
+    radius,
+    GROUND_CIRCLE_SEGMENTS,
+  );
   const mesh = new THREE.Mesh(geometry, material);
   mesh.rotation.x = -Math.PI / 2; // turn the front side up
   return mesh;
@@ -52,7 +56,7 @@ export type AssignedAoeProps = {
   radius: number;
   color: number;
   hasFlowMark?: boolean;
-}
+};
 
 export class AssignedAoe extends Object3dPool<AoeEffects> {
   private radius: number;
@@ -71,7 +75,9 @@ export class AssignedAoe extends Object3dPool<AoeEffects> {
     this.hasFlowMark = props.hasFlowMark ?? false;
     this.initPool();
     this.explosionPool = new AoeExplosion({ radius: props.radius, color: props.color });
-    this.cleanupAnimation = canvasTicker.add(({ elapsed }) => this.updateGroundCircleMaterial(elapsed));
+    this.cleanupAnimation = canvasTicker.add(({ elapsed }) =>
+      this.updateGroundCircleMaterial(elapsed),
+    );
   }
 
   public assignTo(
@@ -92,7 +98,7 @@ export class AssignedAoe extends Object3dPool<AoeEffects> {
       const found = this.findActive(id, generation);
       if (!found || found.resolved) return;
       found.resolved = true;
-    }
+    };
   }
 
   public update(delta: number) {
@@ -159,7 +165,7 @@ export class AssignedAoe extends Object3dPool<AoeEffects> {
           effects.resolver({
             isInArea: (pos: THREE.Vector3) => {
               return pos.distanceTo(targetPos) <= this.radius;
-            }
+            },
           });
         } else {
           effects.resolver();
@@ -202,6 +208,8 @@ export class AssignedAoe extends Object3dPool<AoeEffects> {
 
   private updateGroundCircleMaterial(elapsed: number) {
     if (!this.groundCircleMaterial) return;
-    this.groundCircleMaterial.opacity = GROUND_CIRCLE_OPACITY_BASIS + Math.cos(elapsed * BLINK_RATE) * GROUND_CIRCLE_OPACITY_AMPLITUDE;
+    this.groundCircleMaterial.opacity =
+      GROUND_CIRCLE_OPACITY_BASIS +
+      Math.cos(elapsed * BLINK_RATE) * GROUND_CIRCLE_OPACITY_AMPLITUDE;
   }
 }

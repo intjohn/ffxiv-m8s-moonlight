@@ -24,7 +24,6 @@ import { Environment } from './scene/environment.ts';
 import { FloatingCombatTextManager } from './combat/floatingCombatText.ts';
 import { BeckonMoonlightMechanic } from './mechanisms/beckonMoonlight/beckonMoonlight.ts';
 import { playBgm, playSfx, preloadAudio, stopBgm } from './audio/audioManager.ts';
-import { applyDeadZone } from './mechanisms/beckonMoonlight/damage.ts';
 import {
   classifyPlayerFaults,
   type DamageResolvedPayload,
@@ -39,12 +38,12 @@ import { gTimer } from './gTimer.ts';
 import { cameraContext } from './camera/cameraContext.ts';
 import type { GameContext } from './gameContext.ts';
 import { useGameStore } from './store/gameStore.ts';
-import { useScoreStore } from './store/scoreStore.ts';
 import { resetGameSession } from './store/resetGameSession.ts';
 import { StateManager } from './combat/stateManager.ts';
 import { disposeObject } from './utils/disposeObject.ts';
 import { logicTicker, canvasTicker } from './ticker/ticker.ts';
 import { materialManager } from './utils/materialManager.ts';
+import { faultManager } from './faults/faultManager.ts';
 
 const DEFAULT_ROLE_POSITIONS: Record<PartyRoleName, { x: number; z: number; rotation: number }> = {
   MT: { x: -1.5, z: 0, rotation: Math.PI / 2 },
@@ -194,6 +193,7 @@ export class Game {
     resetGameSession();
     this.skills.reset();
     eventTimer.reset();
+    faultManager.reset();
     this.playerRole = useGameStore.getState().playerRole;
     this.faultsClosed = false;
     this.skills.setAdvancedMode(useGameStore.getState().gameMode === 'advanced');
@@ -347,7 +347,7 @@ export class Game {
     }
     this.player.update();
 
-    applyDeadZone([this.player]);
+    this.arena.applyDeadZone([this.player]);
     if (this.player.getIsDown()) {
       this.skills.stop();
       this.faultsClosed = true;
@@ -427,16 +427,13 @@ export class Game {
           ? state.patch2PinkRoles
           : [];
 
-    const { fault, closeRecording } = classifyPlayerFaults(
+    const closeRecording = classifyPlayerFaults(
       payload,
       playerRole,
       pinkRoles,
       playerDownBefore,
       playerDownAfter,
     );
-    if (fault) {
-      useScoreStore.setState({ faults: [...useScoreStore.getState().faults, fault] });
-    }
     if (closeRecording) this.faultsClosed = true;
   }
 
@@ -475,7 +472,7 @@ export class Game {
       this.npcAI?.update();
       this.skillCaster.update(dt);
 
-      applyDeadZone(this.npcs);
+      this.arena.applyDeadZone(this.npcs);
     } else {
       this.inputManager.update(dt);
       this.skills.update(dt);

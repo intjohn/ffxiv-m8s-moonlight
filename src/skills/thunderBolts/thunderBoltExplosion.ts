@@ -18,8 +18,22 @@ const BURST_OPACITY = 0.65;
 const EXPLOSION_DURATION = 0.35;
 
 const RING_SPECS = [
-  { color: COLOR_RING_INNER, startOpacity: 0.9, endScale: 2.4, radius: 0.55, rotationX: Math.PI * 0.2, rotationY: 0 },
-  { color: COLOR_RING_OUTER, startOpacity: 0.7, endScale: 3.2, radius: 0.7, rotationX: Math.PI * 0.55, rotationY: Math.PI * 0.35 },
+  {
+    color: COLOR_RING_INNER,
+    startOpacity: 0.9,
+    endScale: 2.4,
+    radius: 0.55,
+    rotationX: Math.PI * 0.2,
+    rotationY: 0,
+  },
+  {
+    color: COLOR_RING_OUTER,
+    startOpacity: 0.7,
+    endScale: 3.2,
+    radius: 0.7,
+    rotationX: Math.PI * 0.55,
+    rotationY: Math.PI * 0.35,
+  },
 ] as const;
 
 export type ThunderBoltExplosionProps = {
@@ -33,11 +47,16 @@ type BoltExplosion = {
   group: THREE.Group;
   elapsed: number;
   core: THREE.Mesh;
-  rings: { mesh: THREE.Mesh; material: THREE.MeshBasicMaterial; startOpacity: number; endScale: number }[];
+  rings: {
+    mesh: THREE.Mesh;
+    material: THREE.MeshBasicMaterial;
+    startOpacity: number;
+    endScale: number;
+  }[];
   burst: THREE.Mesh;
   t: number;
   ringT: number;
-}
+};
 
 export class ThunderBoltExplosion extends Object3dPool<BoltExplosion> {
   private addToScene: (obj: THREE.Object3D) => void;
@@ -82,7 +101,7 @@ export class ThunderBoltExplosion extends Object3dPool<BoltExplosion> {
         depthTest: false,
         depthWrite: false,
         side: THREE.FrontSide,
-      })
+      }),
     );
     core.scale.setScalar(0.35);
     group.add(core);
@@ -116,7 +135,7 @@ export class ThunderBoltExplosion extends Object3dPool<BoltExplosion> {
         depthTest: false,
         depthWrite: false,
         side: THREE.FrontSide,
-      })
+      }),
     );
     burst.scale.setScalar(0.25);
     group.add(burst);
@@ -133,16 +152,34 @@ export class ThunderBoltExplosion extends Object3dPool<BoltExplosion> {
       ringT: 0,
     };
 
-    core.onBeforeRender = (_renderer, _scene, _camera, _geometry, material: THREE.MeshBasicMaterial) => {
+    core.onBeforeRender = (
+      _renderer,
+      _scene,
+      _camera,
+      _geometry,
+      material: THREE.MeshBasicMaterial,
+    ) => {
       material.opacity = CORE_OPACITY * (1 - effects.t);
     };
 
-    burst.onBeforeRender = (_renderer, _scene, _camera, _geometry, material: THREE.MeshBasicMaterial) => {
+    burst.onBeforeRender = (
+      _renderer,
+      _scene,
+      _camera,
+      _geometry,
+      material: THREE.MeshBasicMaterial,
+    ) => {
       material.opacity = BURST_OPACITY * (1 - effects.t);
     };
 
     rings.forEach(ring => {
-      ring.mesh.onBeforeRender = (_renderer, _scene, _camera, _geometry, material: THREE.MeshBasicMaterial) => {
+      ring.mesh.onBeforeRender = (
+        _renderer,
+        _scene,
+        _camera,
+        _geometry,
+        material: THREE.MeshBasicMaterial,
+      ) => {
         material.opacity = ring.startOpacity * (1 - effects.ringT);
       };
     });
@@ -150,11 +187,9 @@ export class ThunderBoltExplosion extends Object3dPool<BoltExplosion> {
     return effects;
   }
 
-  protected updateObject(): void {
-  }
+  protected updateObject(): void {}
 
-  protected updateObjectRender(): void {
-  }
+  protected updateObjectRender(): void {}
 
   protected disposeObject(explosion: BoltExplosion): void {
     disposeObject(explosion.group);

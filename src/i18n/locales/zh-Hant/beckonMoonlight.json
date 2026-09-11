@@ -1,0 +1,8 @@
+{
+  "faults": {
+    "cleave": "被第{{wave}}發半場攻擊擊中.",
+    "murderer": "在第{{wave}}波點名範圍攻擊中，波及到隊友{{targets}}.",
+    "victim": "在第{{wave}}波點名範圍攻擊中，捲入隊友{{sources}}的範圍攻擊中.",
+    "stack": "在第{{wave}}波分攤攻擊中，未確實分攤傷害."
+  }
+}

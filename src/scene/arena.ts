@@ -12,6 +12,10 @@ import {
 } from '../mechanisms/beckonMoonlight/bossCloneMesh.ts';
 import { createArenaFloorTexture } from './arenaTexture.ts';
 import type { GameContext } from '../gameContext.ts';
+import { Character } from '@/character/character.ts';
+import { gameEventSystem } from '@/events/gameEventSystem.ts';
+import { FaultBase, faultManager } from '@/faults/faultManager.ts';
+import { TFunction } from 'i18next';
 
 const WAYMARK_DEFS = [
   { label: 'A', color: '#cc2222', x: 0, z: -1, angle: -Math.PI / 2 },
@@ -26,6 +30,14 @@ const WAYMARK_DEFS = [
 
 const BOSS_VIBRATE_DURATION = 0.28;
 const BOSS_VIBRATE_AMPLITUDE = 0.15;
+
+const getPrefix = (key: string) => `summary:faults.${key}`;
+
+class DeadZoneFault extends FaultBase {
+  constructor() {
+    super('deadZone');
+  }
+}
 
 export class Arena {
   readonly fieldRadius = FIELD_RADIUS;
@@ -42,6 +54,7 @@ export class Arena {
     this.createEdgeGlow();
     this.createWaymarks();
     this.createCenterBoss();
+    faultManager.registerFaultParser(this.parseDeadZoneFaults.bind(this));
   }
 
   getCenterBoss(): THREE.Group {
@@ -212,6 +225,26 @@ export class Arena {
       this.centerBoss.userData.vibratingElapsedTime = 0;
       this.centerBoss.position.copy(this.centerBoss.userData.vibratingBase);
     }
+  }
+
+  applyDeadZone(characters: Character[]): void {
+    for (const c of characters) {
+      if (!c.getIsDown() && c.isInDangerZone(DANGER_ZONE_RADIUS)) {
+        c.knockDown();
+        c.showDamageNumber(Number.MAX_VALUE);
+        gameEventSystem.emit('updatePartyHp', c.getRole(), c.getHp());
+        if (c.getIsPlayer()) {
+          faultManager.addFault(new DeadZoneFault());
+        }
+      }
+    }
+  }
+
+  parseDeadZoneFaults(t: TFunction, f: FaultBase): string | null {
+    if (f instanceof DeadZoneFault) {
+      return t(getPrefix('deadzone'));
+    }
+    return null;
   }
 }
 

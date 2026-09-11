@@ -42,7 +42,7 @@ type ThunderBolt = {
   core: THREE.Mesh;
   shell: THREE.Mesh;
   trail: THREE.Mesh;
-}
+};
 
 export class ThunderBolts extends Object3dPool<ThunderBolt> {
   private addToScene: (obj: THREE.Object3D) => void;
@@ -100,7 +100,7 @@ export class ThunderBolts extends Object3dPool<ThunderBolt> {
         depthTest: false,
         depthWrite: false,
         side: THREE.FrontSide,
-      })
+      }),
     );
     orbGroup.add(core);
 
@@ -113,7 +113,7 @@ export class ThunderBolts extends Object3dPool<ThunderBolt> {
         depthTest: false,
         depthWrite: false,
         side: THREE.FrontSide,
-      })
+      }),
     );
     orbGroup.add(shell);
 
@@ -126,7 +126,7 @@ export class ThunderBolts extends Object3dPool<ThunderBolt> {
         depthTest: false,
         depthWrite: false,
         side: THREE.FrontSide,
-      })
+      }),
     );
     trail.position.set(0, 0, 0);
     orbGroup.add(trail);
@@ -180,8 +180,7 @@ export class ThunderBolts extends Object3dPool<ThunderBolt> {
     bolt.group.position.lerpVectors(bolt.prevPos, bolt.currPos, alpha);
     trail.position.copy(bolt.trailOffset);
 
-    const elapsedTime =
-      bolt.elapsed * alpha + bolt.prevElapsed * (1 - alpha);
+    const elapsedTime = bolt.elapsed * alpha + bolt.prevElapsed * (1 - alpha);
     const pulse = 1 + PULSE_AMPLITUDE * Math.sin(elapsedTime * PULSE_FREQUENCY);
     shell.scale.setScalar(pulse);
     core.scale.setScalar(pulse);

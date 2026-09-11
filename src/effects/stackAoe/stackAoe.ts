@@ -39,10 +39,7 @@ function createArrow(height: number, width: number, material: THREE.MeshBasicMat
   shape.lineTo(-width / 2, 0);
   shape.lineTo(width / 2, 0);
   shape.lineTo(0, -height);
-  return new THREE.Mesh(
-    new THREE.ShapeGeometry(shape),
-    material,
-  );
+  return new THREE.Mesh(new THREE.ShapeGeometry(shape), material);
 }
 
 function createArrowWithTails(
@@ -61,7 +58,7 @@ function createArrowWithTails(
     const arrow = createArrow(height, width, material);
     arrow.scale.set(scale, scale, scale);
     arrow.position.y = offset;
-    group.add(arrow); 
+    group.add(arrow);
     meshes.push(arrow);
     scale *= 0.85;
     offset += scale * height * 0.7;
@@ -82,7 +79,13 @@ function createGroundMark(
   group.add(ring);
   meshes.push(ring);
   for (let angle = Math.PI / 4; angle < Math.PI * 2; angle += Math.PI / 2) {
-    const arrowSet = createArrowWithTails(radius, arrowMaterial1, arrowMaterial2, arrowMaterial3, meshes);
+    const arrowSet = createArrowWithTails(
+      radius,
+      arrowMaterial1,
+      arrowMaterial2,
+      arrowMaterial3,
+      meshes,
+    );
     arrowSet.rotation.x = -Math.PI / 2; // turn the front side up
     arrowSet.position.set(radius * Math.sin(angle), 0, radius * Math.cos(angle));
     arrowSet.rotation.z = angle + Math.PI;
@@ -115,7 +118,7 @@ type StackAoeEffects = {
   materials: THREE.MeshBasicMaterial[];
   baseOpacities: number[];
   baseScales: THREE.Vector3[];
-}
+};
 
 export interface StackAoeProps {
   radius: number;
@@ -169,7 +172,7 @@ export class StackAoe extends Object3dPool<StackAoeEffects> {
     return () => {
       if (!this.isActive(effects) || effects.generation !== generation || effects.resolved) return;
       effects.resolved = true;
-    }
+    };
   }
 
   public update(delta: number): void {
@@ -198,30 +201,63 @@ export class StackAoe extends Object3dPool<StackAoeEffects> {
   protected createObject(): StackAoeEffects {
     if (!this.groundCircleMaterial) {
       this.groundCircleMaterial = new THREE.MeshBasicMaterial({
-        color: this.circleColor, opacity: 0, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
-      })
+        color: this.circleColor,
+        opacity: 0,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
     }
     if (!this.arrow1Material) {
       this.arrow1Material = new THREE.MeshBasicMaterial({
-        color: this.arrowColor1, opacity: 0, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
-      })
+        color: this.arrowColor1,
+        opacity: 0,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
     }
     if (!this.arrow2Material) {
       this.arrow2Material = new THREE.MeshBasicMaterial({
-        color: this.arrowColor2, opacity: 0, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
-      })
+        color: this.arrowColor2,
+        opacity: 0,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
     }
     if (!this.arrow3Material) {
       this.arrow3Material = new THREE.MeshBasicMaterial({
-        color: this.arrowColor3, opacity: 0, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
-      })
+        color: this.arrowColor3,
+        opacity: 0,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
     }
     const meshes: THREE.Mesh[] = [];
     return {
       id: StackAoe.id++,
       generation: 0,
-      groundMark: createGroundMark(this.radius, this.groundCircleMaterial, this.arrow1Material, this.arrow2Material, this.arrow3Material, meshes),
-      flowMark: createFlowMark(this.radius, this.arrow1Material, this.arrow2Material, this.arrow3Material, meshes),
+      groundMark: createGroundMark(
+        this.radius,
+        this.groundCircleMaterial,
+        this.arrow1Material,
+        this.arrow2Material,
+        this.arrow3Material,
+        meshes,
+      ),
+      flowMark: createFlowMark(
+        this.radius,
+        this.arrow1Material,
+        this.arrow2Material,
+        this.arrow3Material,
+        meshes,
+      ),
       resolved: false,
       elapsed: 0,
       prevElapsed: 0,
@@ -245,7 +281,7 @@ export class StackAoe extends Object3dPool<StackAoeEffects> {
           effects.resolver({
             isInArea: (pos: THREE.Vector3) => {
               return pos.distanceTo(targetPos) <= this.radius;
-            }
+            },
           });
         } else {
           effects.resolver();
@@ -259,8 +295,7 @@ export class StackAoe extends Object3dPool<StackAoeEffects> {
     effects.elapsed += delta;
   }
 
-  protected updateObjectRender() {
-  }
+  protected updateObjectRender() {}
 
   protected disposeObject(effects: StackAoeEffects): void {
     effects.animatedMeshes = [];
@@ -285,16 +320,23 @@ export class StackAoe extends Object3dPool<StackAoeEffects> {
 
   private animation(tickerData: TickerData): void {
     if (this.groundCircleMaterial) {
-      this.groundCircleMaterial.opacity = RING_OPACITY_BASIS + Math.cos(tickerData.elapsed * Math.PI * 2) * RING_OPACITY_AMPLITUDE;
+      this.groundCircleMaterial.opacity =
+        RING_OPACITY_BASIS + Math.cos(tickerData.elapsed * Math.PI * 2) * RING_OPACITY_AMPLITUDE;
     }
     if (this.arrow1Material) {
-      this.arrow1Material.opacity = ARROW_1_OPACITY_BASIS + Math.cos(tickerData.elapsed * Math.PI * 2) * ARROW_1_OPACITY_AMPLITUDE;
+      this.arrow1Material.opacity =
+        ARROW_1_OPACITY_BASIS +
+        Math.cos(tickerData.elapsed * Math.PI * 2) * ARROW_1_OPACITY_AMPLITUDE;
     }
     if (this.arrow2Material) {
-      this.arrow2Material.opacity = ARROW_2_OPACITY_BASIS + Math.cos(tickerData.elapsed * Math.PI * 2) * ARROW_2_OPACITY_AMPLITUDE;
+      this.arrow2Material.opacity =
+        ARROW_2_OPACITY_BASIS +
+        Math.cos(tickerData.elapsed * Math.PI * 2) * ARROW_2_OPACITY_AMPLITUDE;
     }
     if (this.arrow3Material) {
-      this.arrow3Material.opacity = ARROW_3_OPACITY_BASIS + Math.cos(tickerData.elapsed * Math.PI * 2) * ARROW_3_OPACITY_AMPLITUDE;
+      this.arrow3Material.opacity =
+        ARROW_3_OPACITY_BASIS +
+        Math.cos(tickerData.elapsed * Math.PI * 2) * ARROW_3_OPACITY_AMPLITUDE;
     }
     this.iterateActive(effects => {
       const pulse = 0.5 + 0.5 * Math.cos(tickerData.elapsed * Math.PI * 2);
@@ -310,5 +352,5 @@ export class StackAoe extends Object3dPool<StackAoeEffects> {
       effects.groundMark.rotation.y = cameraContext.horizontalAngle;
       effects.flowMark.rotation.y = cameraContext.horizontalAngle;
     });
-  } 
+  }
 }

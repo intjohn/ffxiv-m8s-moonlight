@@ -17,10 +17,7 @@ export abstract class Object3dPool<T extends Object3dPoolEntry> {
 
   protected abstract createObject(): T;
 
-  protected abstract updateObject(
-    obj: T,
-    delta: number,
-  ): void;
+  protected abstract updateObject(obj: T, delta: number): void;
 
   protected abstract updateObjectRender(obj: T, alpha: number): void;
 

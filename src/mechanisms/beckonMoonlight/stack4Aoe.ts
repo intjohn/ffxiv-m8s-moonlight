@@ -1,6 +1,6 @@
-import { StackAoe } from "@/effects/stackAoe/stackAoe";
-import { canvasTicker, logicTicker } from "@/ticker/ticker";
-import { EffectCarrier } from "@/types/effectCarrier";
+import { StackAoe } from '@/effects/stackAoe/stackAoe';
+import { canvasTicker, logicTicker } from '@/ticker/ticker';
+import { EffectCarrier } from '@/types/effectCarrier';
 
 const AOE_RADIUS = 6.4;
 const AOE_CIRCLE_COLOR = 0xffffcc;

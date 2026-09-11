@@ -1,8 +1,12 @@
 import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
-import enCredits from './locales/en/credits.json';
-import zhHantCredits from './locales/zh-Hant/credits.json';
+import enCommon from './locales/en/common.json';
+import zhHantCommon from './locales/zh-Hant/common.json';
+import enSummary from './locales/en/summary.json';
+import zhHantSummary from './locales/zh-Hant/summary.json';
+import enBeckonMoonlight from './locales/en/beckonMoonlight.json';
+import zhHantBeckonMoonlight from './locales/zh-Hant/beckonMoonlight.json';
 
 const TRADITIONAL_CHINESE_PREFIXES = ['zh-hant', 'zh-tw', 'zh-hk', 'zh-mo'] as const;
 
@@ -24,13 +28,17 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { credits: enCredits },
-      'zh-Hant': { credits: zhHantCredits },
+      en: { common: enCommon, summary: enSummary, beckonMoonlight: enBeckonMoonlight },
+      'zh-Hant': {
+        common: zhHantCommon,
+        summary: zhHantSummary,
+        beckonMoonlight: zhHantBeckonMoonlight,
+      },
     },
     supportedLngs: ['en', 'zh-Hant'],
     fallbackLng: 'en',
-    ns: ['credits'],
-    defaultNS: 'credits',
+    ns: ['common', 'summary', 'beckonMoonlight'],
+    defaultNS: 'common',
     interpolation: { escapeValue: false },
     react: { useSuspense: false },
     detection: {

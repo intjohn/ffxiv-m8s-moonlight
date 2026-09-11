@@ -1,0 +1,8 @@
+{
+  "faults": {
+    "cleave": "Hit by the {{wave}}th half-cleave.",
+    "murderer": "In the {{wave}}th wave of named range attacks, affected teammates {{targets}}.",
+    "victim": "In the {{wave}}th wave of named range attacks, affected teammates {{sources}}.",
+    "stack": "In the {{wave}}th wave of shared damage, failed to share damage correctly."
+  }
+}

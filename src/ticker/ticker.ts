@@ -1,7 +1,7 @@
 export enum TickerPriority {
   LOGIC = 1,
   CANVAS = 0,
-};
+}
 
 export interface TickerData {
   delta: number; // delta seconds
@@ -24,7 +24,7 @@ export class Ticker {
   }
 
   public remove(listener: (data: TickerData) => void): void {
-    this.listeners = this.listeners.filter((l) => l.listener !== listener);
+    this.listeners = this.listeners.filter(l => l.listener !== listener);
   }
 
   public update(delta: number, elapsed: number, alpha: number): void {
