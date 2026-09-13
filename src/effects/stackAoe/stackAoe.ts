@@ -204,7 +204,6 @@ export class StackAoe extends Object3dPool<StackAoeEffects> {
         color: this.circleColor,
         opacity: 0,
         transparent: true,
-        depthTest: false,
         depthWrite: false,
         side: THREE.DoubleSide,
       });
@@ -214,7 +213,6 @@ export class StackAoe extends Object3dPool<StackAoeEffects> {
         color: this.arrowColor1,
         opacity: 0,
         transparent: true,
-        depthTest: false,
         depthWrite: false,
         side: THREE.DoubleSide,
       });
@@ -224,7 +222,6 @@ export class StackAoe extends Object3dPool<StackAoeEffects> {
         color: this.arrowColor2,
         opacity: 0,
         transparent: true,
-        depthTest: false,
         depthWrite: false,
         side: THREE.DoubleSide,
       });
@@ -234,7 +231,6 @@ export class StackAoe extends Object3dPool<StackAoeEffects> {
         color: this.arrowColor3,
         opacity: 0,
         transparent: true,
-        depthTest: false,
         depthWrite: false,
         side: THREE.DoubleSide,
       });

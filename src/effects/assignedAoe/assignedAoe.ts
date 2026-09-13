@@ -127,7 +127,6 @@ export class AssignedAoe extends Object3dPool<AoeEffects> {
         opacity: GROUND_CIRCLE_OPACITY_BASIS + GROUND_CIRCLE_OPACITY_AMPLITUDE,
         transparent: true,
         depthWrite: false,
-        depthTest: false,
         side: THREE.DoubleSide,
       });
     }
@@ -137,7 +136,6 @@ export class AssignedAoe extends Object3dPool<AoeEffects> {
         opacity: FLOW_MARK_OPACITY,
         transparent: true,
         depthWrite: false,
-        depthTest: false,
         side: THREE.DoubleSide,
       });
     }
