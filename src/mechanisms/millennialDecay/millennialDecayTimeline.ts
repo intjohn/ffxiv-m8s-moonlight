@@ -14,11 +14,14 @@ import { PizzaTowers } from './pizzaTowers';
 import { eventTimer } from '@/events/eventTimer';
 import { NpcStrategy } from './npcStrategy';
 import { MillennialDecayEventSystem } from './millennialDecayEvents';
+import { MillennialDecayStrategy } from './strategies';
 
 const LINE_WOLF_ATTACK_ANIMATION_DELAY =
   LINE_WOLF_TELEGRAPH_DURATION + LINE_WOLF_TELEGRAPH_HIDE_DURATION;
 
 const HEAL_AMOUNT = 6000;
+
+type MillennialDecayStage = 'patch1Aoe' | 'patch2Aoe';
 
 export class MillennialDecayTimeline implements Timeline {
   private patch1AoeTargets: Character[] = [];
@@ -26,6 +29,7 @@ export class MillennialDecayTimeline implements Timeline {
   private completeResolver: (() => void) | null = null;
   private timeoutIds: number[] = [];
   private destroyed = false;
+  private stage: MillennialDecayStage = 'patch1Aoe';
 
   private knockBack: KnockBackFromBoss;
   private pick4Aoe: Pick4Aoe;
@@ -39,9 +43,9 @@ export class MillennialDecayTimeline implements Timeline {
     private scene: THREE.Scene,
     private characters: Character[],
     private arena: Arena,
+    private strategy: MillennialDecayStrategy,
   ) {
-    // const dpsFirst = Math.random() < 0.5;
-    const dpsFirst = true;
+    const dpsFirst = Math.random() < 0.5;
     const npcCharacters: Character[] = [];
 
     for (const character of characters) {
@@ -54,7 +58,7 @@ export class MillennialDecayTimeline implements Timeline {
     }
 
     this.timelineEvents = new MillennialDecayEventSystem();
-    this.npcStrategy = new NpcStrategy(npcCharacters, this.timelineEvents);
+    this.npcStrategy = new NpcStrategy(npcCharacters, this.timelineEvents, this.strategy);
 
     this.knockBack = new KnockBackFromBoss({
       scene: this.scene,
@@ -62,14 +66,24 @@ export class MillennialDecayTimeline implements Timeline {
       arena: this.arena,
     });
 
-    this.pick4Aoe = new Pick4Aoe(this.characters);
+    this.pick4Aoe = new Pick4Aoe(this.characters, {
+      onDamage: (source, targets) => {
+        this.timelineEvents.emit(
+          this.stage === 'patch1Aoe' ? 'patch1AoeDamaged' : 'patch2AoeDamaged',
+          {
+            source,
+            targets,
+          },
+        );
+      },
+    });
 
     this.lineWolfAttack = new LineWolfHeads({
       characters: this.characters,
       arena: this.arena,
       scene: this.scene,
-      onLineAoeResolved: index => {
-        this.timelineEvents.emit('lineAoeResolved', { index });
+      onLineAoeResolved: (index, targets) => {
+        this.timelineEvents.emit('lineAoeResolved', { index, targets });
       },
     });
 
@@ -102,6 +116,7 @@ export class MillennialDecayTimeline implements Timeline {
     const pizzaTowersFireDelay = wave2KockbackFireDelay + 1.3;
     const completeDelay = pizzaTowersFireDelay + 3.5;
 
+    this.stage = 'patch1Aoe';
     this.npcStrategy.start();
 
     // Start the line wolf attack

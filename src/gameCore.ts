@@ -201,7 +201,12 @@ export class Game {
     this.npcAI = new NpcStrategyAI(this.npcs, useGameStore.getState().spreadStrategy);
 
     // this.timeline = new BeckonMoonlightMechanic(this.scene, this.allCharacters, this.npcAI);
-    this.timeline = new MillennialDecayTimeline(this.scene, this.allCharacters, this.arena);
+    this.timeline = new MillennialDecayTimeline(
+      this.scene,
+      this.allCharacters,
+      this.arena,
+      'game8',
+    );
 
     useGameStore.getState().setGameState('playing');
     this.runCountdown();

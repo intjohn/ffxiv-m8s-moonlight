@@ -26,7 +26,7 @@ export interface LineWolfHeadsProps {
   characters: Character[];
   arena: Arena;
   scene: THREE.Scene;
-  onLineAoeResolved?: (index: number) => void;
+  onLineAoeResolved?: (index: number, targets: Character[]) => void;
 }
 
 type WolfHeadData = {
@@ -88,7 +88,7 @@ export class LineWolfHeads {
           fadeOutDelay: HEAD_FADE_OUT_DELAY,
           onTelegraphEnd: () => {
             targetsHit.push(...this.characters.filter(c => aoe.isInArea(c.getPosition())));
-            props.onLineAoeResolved?.(i);
+            props.onLineAoeResolved?.(i, targetsHit);
           },
           onBurst: () => {
             targetsHit.forEach(c => c.takeDamage(DAMAGE_AMOUNT));

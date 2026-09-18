@@ -8,11 +8,21 @@ import * as THREE from 'three';
 import { NPC_MOVE_SPEED } from '@/constants';
 import { logicTicker } from '@/ticker/ticker';
 import { AOE_RADIUS as CIRCLE_AOE_RADIUS } from './pick4Aoe';
+import {
+  GAME8_ROLE_STRATEGY,
+  GAME8_DPS_TOWER_ORDER,
+  GAME8_TH_TOWER_ORDER,
+  MMW_ROLE_STRATEGY,
+  MMW_DPS_TOWER_ORDER,
+  MMW_TH_TOWER_ORDER,
+  type MillennialDecayStrategy,
+  type RoleStrategy,
+} from './strategies';
 
-type RoleStrategy = {
-  startsInWest: boolean;
-  spreadsToNorth: boolean;
-  leadsTheWay: boolean;
+type StrategyData = {
+  roleStrategy: Record<PartyRoleName, RoleStrategy>;
+  dpsTowerOrder: PartyRoleName[];
+  thTowerOrder: PartyRoleName[];
 };
 
 type NpcState = {
@@ -21,52 +31,18 @@ type NpcState = {
   towerPosition: THREE.Vector3 | null;
 };
 
-const GAME8_ROLE_STRATEGY = {
-  MT: {
-    startsInWest: true,
-    spreadsToNorth: true,
-    leadsTheWay: true,
+const STRATEGY_MAP = {
+  game8: {
+    roleStrategy: GAME8_ROLE_STRATEGY,
+    dpsTowerOrder: GAME8_DPS_TOWER_ORDER,
+    thTowerOrder: GAME8_TH_TOWER_ORDER,
   },
-  ST: {
-    startsInWest: false,
-    spreadsToNorth: false,
-    leadsTheWay: true,
+  mmw: {
+    roleStrategy: MMW_ROLE_STRATEGY,
+    dpsTowerOrder: MMW_DPS_TOWER_ORDER,
+    thTowerOrder: MMW_TH_TOWER_ORDER,
   },
-  H1: {
-    startsInWest: true,
-    spreadsToNorth: false,
-    leadsTheWay: false,
-  },
-  H2: {
-    startsInWest: false,
-    spreadsToNorth: true,
-    leadsTheWay: false,
-  },
-  D1: {
-    startsInWest: true,
-    spreadsToNorth: false,
-    leadsTheWay: true,
-  },
-  D2: {
-    startsInWest: false,
-    spreadsToNorth: false,
-    leadsTheWay: true,
-  },
-  D3: {
-    startsInWest: true,
-    spreadsToNorth: true,
-    leadsTheWay: false,
-  },
-  D4: {
-    startsInWest: false,
-    spreadsToNorth: true,
-    leadsTheWay: false,
-  },
-} as const satisfies Record<PartyRoleName, RoleStrategy>;
-
-// From the south in counter-clockwise order
-const GAME8_TH_TOWER_ORDER: PartyRoleName[] = ['ST', 'H2', 'MT', 'H1'];
-const GAME8_DPS_TOWER_ORDER: PartyRoleName[] = ['D2', 'D4', 'D3', 'D1'];
+} as const satisfies Record<MillennialDecayStrategy, StrategyData>;
 
 const AOE_OFFSET = Math.PI / 2 - Math.PI / 6; // 30 degrees from the Z axis
 const NON_AOE_OFFSET = Math.PI / 60; // 3 degrees from the X axis
@@ -74,8 +50,13 @@ const KNOCKBACK_STANDBY_DISTANCE = (ARENA_RADIUS - KNOCKBACK_RADIUS) * 0.5;
 const LEADING_WAY_ANGLE_OFFSET = Math.PI / 4; // 45 degrees from the line AOE safe angle
 const COUNT_LINES_BEFORE_AOE_BURST = 3;
 
-function getKnockbackTarget(role: PartyRoleName, isAssignedAoe: boolean): THREE.Vector3 {
-  const { startsInWest, spreadsToNorth } = GAME8_ROLE_STRATEGY[role];
+function getKnockbackTarget(
+  role: PartyRoleName,
+  isAssignedAoe: boolean,
+  strategy: MillennialDecayStrategy,
+): THREE.Vector3 {
+  const { roleStrategy } = STRATEGY_MAP[strategy];
+  const { startsInWest, spreadsToNorth } = roleStrategy[role];
   let angle = startsInWest ? -Math.PI / 2 : Math.PI / 2;
   const offset = isAssignedAoe ? AOE_OFFSET : NON_AOE_OFFSET;
   angle += startsInWest === spreadsToNorth ? -offset : offset;
@@ -93,8 +74,10 @@ function getRoundingTarget(
   lineAoeWestSafeAngle: number,
   lineAoeEastSafeAngle: number,
   lineAoeIndex: number,
+  strategy: MillennialDecayStrategy,
 ): THREE.Vector3 {
-  const { startsInWest, leadsTheWay } = GAME8_ROLE_STRATEGY[role];
+  const { roleStrategy } = STRATEGY_MAP[strategy];
+  const { startsInWest, leadsTheWay } = roleStrategy[role];
   let angle = startsInWest === isLineAttackClockwise ? Math.PI : 0;
   let distance = ARENA_DEADZONE_RADIUS - 0.1;
   if (isAssignedAoe) {
@@ -133,10 +116,10 @@ function getTetheredKnockbackTarget(wolfHeadX: number, wolfHeadZ: number): THREE
 function getTowerPosition(
   role: PartyRoleName,
   towerPositions: { x: number; z: number }[],
+  strategy: MillennialDecayStrategy,
 ): THREE.Vector3 | null {
-  const towerIndex = (role.startsWith('D') ? GAME8_DPS_TOWER_ORDER : GAME8_TH_TOWER_ORDER).indexOf(
-    role,
-  );
+  const { dpsTowerOrder, thTowerOrder } = STRATEGY_MAP[strategy];
+  const towerIndex = (role.startsWith('D') ? dpsTowerOrder : thTowerOrder).indexOf(role);
   return towerPositions[towerIndex]
     ? new THREE.Vector3(towerPositions[towerIndex].x, 0, towerPositions[towerIndex].z)
     : null;
@@ -148,6 +131,7 @@ function getTowerKockbackTarget(towerPosition: THREE.Vector3): THREE.Vector3 {
 
 export class NpcStrategy {
   private npcs: NpcState[] = [];
+
   // Default counter-clockwise
   private lineAoeAngleStep: number = Math.PI / 5;
   private patch1AoeTargets: Character[] = [];
@@ -161,6 +145,7 @@ export class NpcStrategy {
   constructor(
     npcs: Character[],
     private timelineEvents: MillennialDecayEventSystem,
+    private strategy: MillennialDecayStrategy,
   ) {
     this.npcs = npcs.map(npc => ({ character: npc, target: null, towerPosition: null }));
   }
@@ -203,7 +188,11 @@ export class NpcStrategy {
       this.timelineEvents.on('patch1AoeAssigned', ({ targets }) => {
         this.patch1AoeTargets = targets;
         for (const npc of this.npcs) {
-          npc.target = getKnockbackTarget(npc.character.getRole(), targets.includes(npc.character));
+          npc.target = getKnockbackTarget(
+            npc.character.getRole(),
+            targets.includes(npc.character),
+            this.strategy,
+          );
         }
       }),
     );
@@ -220,6 +209,7 @@ export class NpcStrategy {
             this.lineAoeWestSafeAngle,
             this.lineAoeEastSafeAngle,
             this.lineAoeIndex,
+            this.strategy,
           );
         }
         this.lineAoeIndex++;
@@ -233,7 +223,11 @@ export class NpcStrategy {
           if (tethering) {
             npc.target = getTetheredKnockbackTarget(tethering.wolfHeadX, tethering.wolfHeadZ);
           } else {
-            const towerPosition = getTowerPosition(npc.character.getRole(), towerPositions);
+            const towerPosition = getTowerPosition(
+              npc.character.getRole(),
+              towerPositions,
+              this.strategy,
+            );
             if (towerPosition) {
               npc.target = getTowerKockbackTarget(towerPosition);
               npc.towerPosition = towerPosition;

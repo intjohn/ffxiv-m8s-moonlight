@@ -10,7 +10,6 @@ import {
 } from '../../constants.ts';
 import { isInDamagedHalf } from './positions.ts';
 import type { SafeHalfInfo } from './positions.ts';
-import { gameEventSystem } from '@/events/gameEventSystem.ts';
 
 export interface DamageEvent {
   role: string;

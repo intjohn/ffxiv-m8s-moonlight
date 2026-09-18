@@ -11,6 +11,7 @@ export interface AoeAssignedData {
 
 export interface LineAoeResolvedData {
   index: number;
+  targets: Character[];
 }
 
 export interface PizzaTowerStartedData {
@@ -19,10 +20,17 @@ export interface PizzaTowerStartedData {
   isTowerDiagonal: boolean;
 }
 
+export interface AssignedAoeDamageData {
+  source: Character;
+  targets: Character[];
+}
+
 export interface MillennialDecayEventMap {
   lineWolfHeadStarted: LineWolfHeadStartedData;
   patch1AoeAssigned: AoeAssignedData;
   patch1AoeResolved: [];
+  patch1AoeDamaged: AssignedAoeDamageData;
+  patch2AoeDamaged: AssignedAoeDamageData;
   lineAoeResolved: LineAoeResolvedData;
   patch2AoeAssigned: AoeAssignedData;
   pizzaTowerStarted: PizzaTowerStartedData;
