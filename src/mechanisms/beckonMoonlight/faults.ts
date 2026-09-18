@@ -1,6 +1,8 @@
 import type { PartyRoleName } from '@/party/partyRole.ts';
 import type { DamageEvent } from './damage.ts';
 import { faultManager, FaultBase } from '@/faults/faultManager.ts';
+import { Character } from '@/character/character.ts';
+import { BeckonMoonlightEventSystem } from './beckonMoonlightEvents.ts';
 
 const I18N_NS = 'beckonMoonlight';
 const I18N_KEY_PREFIX = 'faults';
@@ -127,4 +129,108 @@ export function classifyPlayerFaults(
   }
 
   return playerDownAfter;
+}
+
+export class FaultMonitor {
+  private spreadRoles: PartyRoleName[] = [];
+  private timelineEventListenerCleaners: (() => void)[] = [];
+
+  constructor(
+    private readonly player: Character,
+    private readonly timelineEvents: BeckonMoonlightEventSystem,
+  ) {}
+
+  private classifyCleaveDamage(index: number, events: DamageEvent[]) {
+    for (const e of events) {
+      if (e.role === this.player.getRole()) {
+        faultManager.addFault(new CleaveFault(index + 1));
+      }
+    }
+    if (this.player.getIsDown()) {
+      this.closeMonitoring();
+    }
+  }
+
+  start() {
+    this.startMonitoring();
+  }
+
+  stop() {
+    this.closeMonitoring();
+  }
+
+  private classifyPatchDamage(patch: 1 | 2, events: DamageEvent[], stackInRange: string[]) {
+    const shouldPlayerSpread = this.spreadRoles.includes(this.player.getRole());
+    const isPlayerHitByStack = events.some(
+      e => e.role === this.player.getRole() && e.source === 'stack',
+    );
+
+    if (shouldPlayerSpread) {
+      const clipped = events.filter(
+        e =>
+          e.source === 'pink' &&
+          e.fromRole === this.player.getRole() &&
+          e.role !== this.player.getRole(),
+      );
+      if (clipped.length > 0) {
+        faultManager.addFault(
+          new MurdererFault(patch, clipped.map(e => e.role) as PartyRoleName[]),
+        );
+      }
+    } else {
+      for (const e of events) {
+        if (e.role === this.player.getRole() && e.source === 'pink' && e.fromRole) {
+          faultManager.addFault(new VictimFault(patch, [e.fromRole as PartyRoleName]));
+        }
+      }
+      const isPlayerEscapedFromStack = !this.player.getIsDown() && !isPlayerHitByStack;
+      const isPlayerHitAlone = isPlayerHitByStack && stackInRange.length < EXPECTED_STACK_SHARE;
+      if (isPlayerEscapedFromStack || isPlayerHitAlone) {
+        faultManager.addFault(new StackFault(patch, stackInRange.length));
+      }
+    }
+
+    if (this.player.getIsDown()) {
+      this.closeMonitoring();
+    }
+  }
+
+  private startMonitoring() {
+    for (const cleaner of this.timelineEventListenerCleaners) {
+      cleaner();
+    }
+    this.timelineEventListenerCleaners = [];
+    this.timelineEventListenerCleaners.push(
+      this.timelineEvents.on('patch1Assigned', ({ spreadRoles }) => {
+        this.spreadRoles = spreadRoles;
+      }),
+    );
+    this.timelineEventListenerCleaners.push(
+      this.timelineEvents.on('patch2Assigned', ({ spreadRoles }) => {
+        this.spreadRoles = spreadRoles;
+      }),
+    );
+    this.timelineEventListenerCleaners.push(
+      this.timelineEvents.on('patch1DamageResolved', ({ events, stackInRange }) => {
+        this.classifyPatchDamage(1, events, stackInRange ?? []);
+      }),
+    );
+    this.timelineEventListenerCleaners.push(
+      this.timelineEvents.on('patch2DamageResolved', ({ events, stackInRange }) => {
+        this.classifyPatchDamage(2, events, stackInRange ?? []);
+      }),
+    );
+    this.timelineEventListenerCleaners.push(
+      this.timelineEvents.on('cleaveDamageResolved', ({ index, events }) => {
+        this.classifyCleaveDamage(index, events);
+      }),
+    );
+  }
+
+  private closeMonitoring() {
+    for (const cleaner of this.timelineEventListenerCleaners) {
+      cleaner();
+    }
+    this.timelineEventListenerCleaners = [];
+  }
 }

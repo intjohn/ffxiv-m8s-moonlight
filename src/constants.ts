@@ -35,10 +35,10 @@ export const GROUND_MARK_HEIGHT = 0.1;
 export const FLOW_MARK_HEIGHT = 4.5;
 
 // Movement
-export const PC_MOVE_SPEED = 4.5;
+export const PC_MOVE_SPEED = 5.4;
 export const PC_BACKOFF_SPEED = PC_MOVE_SPEED * 0.6;
 export const PC_ROTATE_SPEED = 2.25;
-export const NPC_MOVE_SPEED = 0.1;
+export const NPC_MOVE_SPEED = 0.09;
 /** Per-frame upward impulse on jump takeoff (~1.35 peak, ~0.5s airtime at 60fps). */
 export const PC_JUMP_SPEED = 0.18;
 export const PC_JUMP_GRAVITY = 0.012;

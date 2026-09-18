@@ -34,6 +34,11 @@ import { BossCleaveClone } from './bossCleaveClone.ts';
 import { useGameStore } from '@/store/gameStore.ts';
 import { PinkAoe } from './pinkAoe.ts';
 import { Stack4Aoe } from './stack4Aoe.ts';
+import { Timeline } from '@/types/timeline.ts';
+import { BeckonMoonlightEventSystem } from './beckonMoonlightEvents.ts';
+import type { NpcStrategyAI } from './npcStrategy.ts';
+import { FaultMonitor } from './faults.ts';
+import { canvasTicker, logicTicker } from '@/ticker/ticker.ts';
 
 export type MechanicPhase =
   | 'countdown'
@@ -76,7 +81,7 @@ function getAnotherPatchGroup(group: PatchGroup): PatchGroup {
   return group === 'dps' ? 'tankHealer' : 'dps';
 }
 
-export class BeckonMoonlightMechanic {
+export class BeckonMoonlightMechanic implements Timeline {
   private state: MechanicState;
   private characters: Character[] = [];
   private scene: THREE.Scene;
@@ -86,12 +91,35 @@ export class BeckonMoonlightMechanic {
   private spawnStartCardinal = 0;
   private pinkAoe: PinkAoe;
   private stackAoe: Stack4Aoe;
+  private completeResolver: (() => void) | null = null;
+  private timelineEvents: BeckonMoonlightEventSystem;
+  private faultMonitor: FaultMonitor | null = null;
+  private cleanupLogicUpdate: (() => void) | null = null;
+  private cleanupAnimation: (() => void) | null = null;
 
-  constructor(scene: THREE.Scene) {
+  constructor(
+    scene: THREE.Scene,
+    characters: Character[],
+    private readonly npcStrategy: NpcStrategyAI,
+  ) {
     this.scene = scene;
     this.state = this.createInitialState();
     this.pinkAoe = new PinkAoe();
     this.stackAoe = new Stack4Aoe();
+    this.timelineEvents = new BeckonMoonlightEventSystem();
+    this.npcStrategy.mountToEvents(this.timelineEvents);
+    this.characters = characters;
+    const player = characters.find(c => c.getRole() === useGameStore.getState().playerRole);
+    if (player) {
+      this.faultMonitor = new FaultMonitor(player, this.timelineEvents);
+    }
+  }
+
+  play(): Promise<void> {
+    return new Promise(resolve => {
+      this.completeResolver = resolve;
+      this.start();
+    });
   }
 
   private createInitialState(): MechanicState {
@@ -141,6 +169,11 @@ export class BeckonMoonlightMechanic {
     this.state.phase = 'cloneSpawn';
     this.spawnDirection = Math.random() < 0.5 ? 1 : -1;
     this.spawnStartCardinal = Math.floor(Math.random() * 4);
+    this.faultMonitor?.start();
+
+    this.cleanupLogicUpdate = logicTicker.add(({ delta }) => this.updateLogic(delta));
+    this.cleanupAnimation = canvasTicker.add(({ alpha }) => this.animation(alpha));
+
     this.emit('phaseChange', 'cloneSpawn');
     this.scheduleCloneSpawns();
   }
@@ -168,6 +201,16 @@ export class BeckonMoonlightMechanic {
     this.state = this.createInitialState();
     this.spawnDirection = 1;
     this.spawnStartCardinal = 0;
+    this.faultMonitor?.stop();
+
+    if (this.cleanupLogicUpdate) {
+      this.cleanupLogicUpdate();
+      this.cleanupLogicUpdate = null;
+    }
+    if (this.cleanupAnimation) {
+      this.cleanupAnimation();
+      this.cleanupAnimation = null;
+    }
   }
 
   private scheduleCloneSpawns() {
@@ -193,6 +236,12 @@ export class BeckonMoonlightMechanic {
     } else {
       clone.spawn();
     }
+
+    const safeNormal = getSafeHalfFromCleave(cloneData).safeNormal;
+    this.timelineEvents.emit('cloneSpawned', {
+      index,
+      safeNormal: { x: safeNormal.x, z: safeNormal.z },
+    });
 
     this.emit('cloneSpawned', { index, cardinal, swordSide });
   }
@@ -232,6 +281,11 @@ export class BeckonMoonlightMechanic {
       }
     }
 
+    this.timelineEvents.emit('patch1Assigned', {
+      spreadRoles: [...this.state.patch1PinkRoles],
+      stackRole: this.state.patch1StackRole,
+    });
+
     this.emit('marksAssigned', {
       patch: 1,
       pink: this.state.patch1PinkRoles,
@@ -256,6 +310,8 @@ export class BeckonMoonlightMechanic {
     this.stackAoe.triggerAll();
     playSfx('stackAOE');
     this.emit('damageResolved', { patch: 1, events, stackInRange: stack.inRangeRoles });
+
+    this.timelineEvents.emit('patch1DamageResolved', { events, stackInRange: stack.inRangeRoles });
 
     eventTimer.setTimeout(() => {
       applyHeal(this.characters);
@@ -289,6 +345,8 @@ export class BeckonMoonlightMechanic {
     clone.rush(() => {
       const events = resolveCleave(this.characters, damagedNormal);
       this.emit('damageResolved', { patch: 'cleave', index, events });
+
+      this.timelineEvents.emit('cleaveDamageResolved', { index, events });
 
       eventTimer.setTimeout(() => {
         this.scene.remove(overlay);
@@ -332,6 +390,11 @@ export class BeckonMoonlightMechanic {
       }
     }
 
+    this.timelineEvents.emit('patch2Assigned', {
+      spreadRoles: [...this.state.patch2PinkRoles],
+      stackRole: this.state.patch2StackRole,
+    });
+
     this.emit('marksAssigned', {
       patch: 2,
       pink: this.state.patch2PinkRoles,
@@ -339,14 +402,14 @@ export class BeckonMoonlightMechanic {
     });
   }
 
-  update(dt: number) {
+  private updateLogic(dt: number) {
     for (const clone of this.state.bossCleaveClones) {
       clone.update(dt);
     }
     this.pinkAoe.update(dt);
   }
 
-  updateRender(_now: number, alpha: number) {
+  private animation(alpha: number) {
     for (const clone of this.state.bossCleaveClones) {
       clone.updateRender(alpha);
     }
@@ -366,10 +429,13 @@ export class BeckonMoonlightMechanic {
     playSfx('stackAOE');
     this.emit('damageResolved', { patch: 2, events, stackInRange: stack.inRangeRoles });
 
+    this.timelineEvents.emit('patch2DamageResolved', { events, stackInRange: stack.inRangeRoles });
+
     this.state.phase = 'ending';
     eventTimer.setTimeout(() => {
       this.state.phase = 'complete';
       this.emit('phaseChange', 'complete');
+      this.completeResolver?.();
     }, END_DELAY);
   }
 

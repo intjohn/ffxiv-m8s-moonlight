@@ -3,7 +3,6 @@ import {
   CARDINAL_POSITIONS,
   DANGER_ZONE_RADIUS,
   PINK_CIRCLE_RADIUS,
-  FIELD_RADIUS,
   type Cardinal,
   type SwordSide,
 } from '../../constants.ts';
@@ -56,42 +55,28 @@ export function getSafeHalfFromCleave(clone: CloneData): SafeHalfInfo {
   };
 }
 
-export function getSafeQuarterFromCleave(clone1: CloneData, clone2: CloneData): THREE.Vector3 {
-  const safeHalf1 = getDamagedHalfNormal(clone1).clone().negate();
-  const safeHalf2 = getDamagedHalfNormal(clone2).clone().negate();
-  return new THREE.Vector3().addVectors(safeHalf1, safeHalf2).normalize();
-}
-
 export function isInDamagedHalf(position: THREE.Vector3, damagedNormal: THREE.Vector3): boolean {
   return position.dot(damagedNormal) > 0;
 }
 
-export function getSpreadOrder(roles: PartyRoleName[]): PartyRoleName[] {
-  const isDps = roles.every(r => r.startsWith('D'));
+export function getSpreadOrder(role: PartyRoleName): PartyRoleName[] {
+  const isDps = role.startsWith('D');
   return isDps ? [...DPS_SPREAD_ORDER] : [...TH_SPREAD_ORDER];
 }
 
-export function computeSpreadPosition(
+export function computeHalfSpreadPosition(
   role: PartyRoleName,
-  spreadRoles: PartyRoleName[],
   safeNormal: THREE.Vector3,
 ): THREE.Vector3 {
-  const order = getSpreadOrder(spreadRoles);
+  const order = getSpreadOrder(role);
   const index = order.indexOf(role);
-  const count = spreadRoles.length;
 
-  const safeAngle = Math.atan2(safeNormal.x, safeNormal.z);
   const arcSpan = Math.PI * 0.85;
-  const startAngle = safeAngle - arcSpan / 2;
-  const angle = count === 1 ? safeAngle : startAngle + (arcSpan / (count - 1)) * index;
+  const startAngle = Math.atan2(safeNormal.x, safeNormal.z) - arcSpan / 2;
+  const angle = startAngle + (arcSpan / (order.length - 1)) * index;
 
   const radius = DANGER_ZONE_RADIUS - 1.5;
   return new THREE.Vector3(Math.sin(angle) * radius, 0, Math.cos(angle) * radius);
-}
-
-export function computeStackPosition(safeNormal: THREE.Vector3): THREE.Vector3 {
-  const offset = safeNormal.clone().multiplyScalar(FIELD_RADIUS * 0.25);
-  return new THREE.Vector3(offset.x, 0, offset.z);
 }
 
 function getQuarterPositions(safeQuarter: THREE.Vector3): QuarterPositions {

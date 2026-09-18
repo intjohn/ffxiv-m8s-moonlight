@@ -17,6 +17,9 @@ import { gameEventSystem } from '@/events/gameEventSystem.ts';
 import { FaultBase, faultManager } from '@/faults/faultManager.ts';
 import { TFunction } from 'i18next';
 
+export const ARENA_RADIUS = FIELD_RADIUS;
+export const ARENA_DEADZONE_RADIUS = DANGER_ZONE_RADIUS;
+
 const WAYMARK_DEFS = [
   { label: 'A', color: '#cc2222', x: 0, z: -1, angle: -Math.PI / 2 },
   { label: 'B', color: '#cccc22', x: 1, z: 0, angle: 0 },
@@ -245,6 +248,14 @@ export class Arena {
       return t(getPrefix('deadzone'));
     }
     return null;
+  }
+
+  getFieldRadius(): number {
+    return this.fieldRadius;
+  }
+
+  getDangerZoneRadius(): number {
+    return this.dangerZoneRadius;
   }
 }
 

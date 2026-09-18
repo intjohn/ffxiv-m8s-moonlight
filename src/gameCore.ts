@@ -24,10 +24,6 @@ import { Environment } from './scene/environment.ts';
 import { FloatingCombatTextManager } from './combat/floatingCombatText.ts';
 import { BeckonMoonlightMechanic } from './mechanisms/beckonMoonlight/beckonMoonlight.ts';
 import { playBgm, playSfx, preloadAudio, stopBgm } from './audio/audioManager.ts';
-import {
-  classifyPlayerFaults,
-  type DamageResolvedPayload,
-} from './mechanisms/beckonMoonlight/faults.ts';
 import { COUNTDOWN_DURATION } from './mechanisms/beckonMoonlight/timing.ts';
 import { NpcStrategyAI } from './mechanisms/beckonMoonlight/npcStrategy.ts';
 import { getSkillSystem, SkillSystem } from './skills/skillSystem.ts';
@@ -44,6 +40,8 @@ import { disposeObject } from './utils/disposeObject.ts';
 import { logicTicker, canvasTicker } from './ticker/ticker.ts';
 import { materialManager } from './utils/materialManager.ts';
 import { faultManager } from './faults/faultManager.ts';
+import { Timeline } from './types/timeline.ts';
+import { MillennialDecayTimeline } from './mechanisms/millennialDecay/millennialDecayTimeline.ts';
 
 const DEFAULT_ROLE_POSITIONS: Record<PartyRoleName, { x: number; z: number; rotation: number }> = {
   MT: { x: -1.5, z: 0, rotation: Math.PI / 2 },
@@ -70,7 +68,7 @@ export class Game {
   private npcs: Character[] = [];
   private allCharacters: Character[] = [];
   private inputManager!: InputManager;
-  private mechanic!: BeckonMoonlightMechanic;
+  private timeline!: Timeline;
   private npcAI!: NpcStrategyAI;
   private skills!: SkillSystem;
   private gameContext: GameContext;
@@ -98,7 +96,6 @@ export class Game {
   private playerRole: PartyRoleName = 'MT';
   private accumulatedTime = 0;
 
-  private faultsClosed = false;
   private eventTimer = eventTimer;
 
   private cleanUpCountdownListener = () => {};
@@ -167,18 +164,7 @@ export class Game {
     this.environment = new Environment(this.scene);
     this.arena = new Arena(this.scene, this.gameContext);
     this.gameContext.arena = this.arena;
-    this.mechanic = new BeckonMoonlightMechanic(this.scene);
     this.skills = getSkillSystem();
-
-    this.mechanic.onEvent((event, data) => {
-      if (event === 'phaseChange') {
-        if (data === 'complete') this.endGame();
-      }
-      if (event === 'damageResolved') {
-        this.recordPlayerFaults(data as DamageResolvedPayload);
-      }
-      this.npcAI?.onMechanicEvent(event, data);
-    });
 
     window.addEventListener('resize', this.onResize);
   }
@@ -195,7 +181,6 @@ export class Game {
     eventTimer.reset();
     faultManager.reset();
     this.playerRole = useGameStore.getState().playerRole;
-    this.faultsClosed = false;
     this.skills.setAdvancedMode(useGameStore.getState().gameMode === 'advanced');
 
     this.inputManager = new InputManager({
@@ -212,6 +197,12 @@ export class Game {
     this.gameContext.gameState.isPlaying = true;
     this.controlEnabled = true;
     this.inputManager.enable();
+
+    this.npcAI = new NpcStrategyAI(this.npcs, useGameStore.getState().spreadStrategy);
+
+    // this.timeline = new BeckonMoonlightMechanic(this.scene, this.allCharacters, this.npcAI);
+    this.timeline = new MillennialDecayTimeline(this.scene, this.allCharacters, this.arena);
+
     useGameStore.getState().setGameState('playing');
     this.runCountdown();
   }
@@ -238,12 +229,7 @@ export class Game {
       this.allCharacters.push(char);
     }
 
-    this.mechanic.setCharacters(this.allCharacters);
-    this.npcAI = new NpcStrategyAI(
-      this.npcs,
-      this.mechanic,
-      useGameStore.getState().spreadStrategy,
-    );
+    // this.mechanic.setCharacters(this.allCharacters);
   }
 
   private addPlayerArrow(char: Character) {
@@ -282,7 +268,9 @@ export class Game {
         playBgm();
         this.movementEnabled = true;
         this.skills.start();
-        this.mechanic.start();
+        void this.timeline.play().then(() => {
+          this.endGame();
+        });
       }
     };
     const timeout = eventTimer.setTimeout(() => countdown(), 1);
@@ -293,6 +281,15 @@ export class Game {
 
   private updatePlayer(dt: number, movement: Movement | null) {
     if (!this.controlEnabled || this.player.getIsDown() || !movement) return;
+
+    if (this.player.isKnockingBack()) {
+      this.player.update(dt);
+      this.arena.applyDeadZone([this.player]);
+      if (this.player.getIsDown()) {
+        this.skills.stop();
+      }
+      return;
+    }
 
     const camYaw = this.cameraAngle.horizontal - Math.PI;
     let faceYaw = this.player.getRotation();
@@ -345,12 +342,11 @@ export class Game {
     if (!this.player.isJumping() && movement.moving) {
       this.player.moveGlobal(airVx, airVz);
     }
-    this.player.update();
+    this.player.update(dt);
 
     this.arena.applyDeadZone([this.player]);
     if (this.player.getIsDown()) {
       this.skills.stop();
-      this.faultsClosed = true;
     }
   }
 
@@ -411,32 +407,6 @@ export class Game {
     cameraContext.horizontalAngle = this.cameraAngle.horizontal;
   }
 
-  private recordPlayerFaults(payload: DamageResolvedPayload) {
-    if (this.faultsClosed) return;
-
-    const playerRole = this.playerRole;
-    const playerEvents = payload.events.filter(e => e.role === playerRole);
-    const playerDownAfter = this.player.getIsDown();
-    const playerDownBefore = playerDownAfter && playerEvents.length === 0;
-
-    const state = this.mechanic.getState();
-    const pinkRoles =
-      payload.patch === 1
-        ? state.patch1PinkRoles
-        : payload.patch === 2
-          ? state.patch2PinkRoles
-          : [];
-
-    const closeRecording = classifyPlayerFaults(
-      payload,
-      playerRole,
-      pinkRoles,
-      playerDownBefore,
-      playerDownAfter,
-    );
-    if (closeRecording) this.faultsClosed = true;
-  }
-
   private endGame() {
     this.controlEnabled = false;
     this.movementEnabled = false;
@@ -444,8 +414,6 @@ export class Game {
     this.gameContext.gameState.isPlaying = false;
     this.arena.hideSafeHalfHighlight();
     this.skills.stop();
-
-    if (this.player.getIsDown()) this.faultsClosed = true;
 
     useGameStore.getState().setGameState('gameover');
   }
@@ -469,7 +437,7 @@ export class Game {
       this.updatePlayer(dt, movement);
       this.updateCamera(movement);
 
-      this.npcAI?.update();
+      this.npcAI?.update(dt);
       this.skillCaster.update(dt);
 
       this.arena.applyDeadZone(this.npcs);
@@ -478,10 +446,9 @@ export class Game {
       this.skills.update(dt);
     }
     this.stateManager.update(dt);
-    this.mechanic.update(dt);
   }
 
-  private updateCanvas(now: number, dt: number, alpha: number) {
+  private updateCanvas(_now: number, dt: number, alpha: number) {
     const realNow = performance.now();
     this.renderFrameCount += 1;
     if (realNow - this.lastRenderFpsUpdateTime >= 1000) {
@@ -503,7 +470,6 @@ export class Game {
       this.skillCaster?.updateRender(alpha);
       this.arena.update(dt);
       this.environment.update(dt);
-      this.mechanic.updateRender(now, alpha);
     }
     this.gameContext.floatingCombatTextManager?.update(dt);
 
@@ -549,7 +515,7 @@ export class Game {
     gTimer.reset();
     gTimer.disconnect();
 
-    this.mechanic.destroy();
+    this.timeline.destroy();
     this.gameContext.floatingCombatTextManager?.destroy();
     this.skillCaster.destroy();
     for (const char of this.allCharacters) {

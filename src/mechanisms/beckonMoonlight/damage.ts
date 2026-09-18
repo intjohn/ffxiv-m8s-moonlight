@@ -40,7 +40,6 @@ export function resolvePinkAoE(characters: Character[], markedRoles: string[]): 
       const dist = horizontalDistance(c.getPosition(), center);
       if (dist <= PINK_CIRCLE_RADIUS) {
         c.takeDamage(PINK_AOE_DAMAGE);
-        gameEventSystem.emit('updatePartyHp', c.getRole(), c.getHp());
         events.push({
           role: c.getRole(),
           amount: PINK_AOE_DAMAGE,
@@ -73,7 +72,6 @@ export function resolveStack(
   const perChar = Math.floor(STACK_TOTAL_DAMAGE / inRange.length);
   for (const c of inRange) {
     c.takeDamage(perChar);
-    gameEventSystem.emit('updatePartyHp', c.getRole(), c.getHp());
     events.push({
       role: c.getRole(),
       amount: perChar,
@@ -93,7 +91,6 @@ export function resolveCleave(
     if (c.getIsDown()) continue;
     if (isInDamagedHalf(c.getPosition(), damagedNormal)) {
       c.takeDamage(CLEAVE_DAMAGE);
-      gameEventSystem.emit('updatePartyHp', c.getRole(), c.getHp());
       events.push({ role: c.getRole(), amount: CLEAVE_DAMAGE, source: 'cleave' });
     }
   }
@@ -103,7 +100,6 @@ export function resolveCleave(
 export function applyHeal(characters: Character[]): void {
   for (const c of characters) {
     c.heal(POST_PATCH_HEAL);
-    gameEventSystem.emit('updatePartyHp', c.getRole(), c.getHp());
   }
 }
 

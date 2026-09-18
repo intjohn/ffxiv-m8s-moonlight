@@ -7,15 +7,13 @@ import {
   RANDOM_NPC_STACK_RADIUS,
 } from '../../constants.ts';
 import type { PartyRoleName } from '../../party/partyRole.ts';
-import type { BeckonMoonlightMechanic } from './beckonMoonlight.ts';
 import {
-  getSafeHalfFromCleave,
-  computeSpreadPosition,
-  getSafeQuarterFromCleave,
+  computeHalfSpreadPosition,
   computeQuarterSpreadPosition,
   computeQuarterStackPosition,
 } from './positions.ts';
 import { z } from 'zod';
+import { BeckonMoonlightEventSystem } from './beckonMoonlightEvents.ts';
 
 export type NpcState = 'wait' | 'spread' | 'stack' | 'hold' | 'reposition';
 
@@ -33,10 +31,11 @@ export class NpcStrategyAI {
   // private currentPatch: 1 | 2 = 1;
   private spreadRoles: PartyRoleName[] = [];
   private stackRole: PartyRoleName | null = null;
+  private eventListenerCleaners: (() => void)[] = [];
+  private cleaveSafeNormals: { x: number; z: number }[] = [];
 
   constructor(
     private npcs: Character[],
-    private mechanic: BeckonMoonlightMechanic,
     private strategy: SpreadStrategy,
   ) {
     for (const npc of npcs) {
@@ -44,12 +43,62 @@ export class NpcStrategyAI {
     }
   }
 
-  update() {
+  mountToEvents(timelineEvents: BeckonMoonlightEventSystem) {
+    for (const cleaner of this.eventListenerCleaners) {
+      cleaner();
+    }
+    this.eventListenerCleaners = [];
+    // Clone spawned, record safe angles.
+    this.cleaveSafeNormals = [];
+    this.eventListenerCleaners.push(
+      timelineEvents.on('cloneSpawned', ({ safeNormal }) => {
+        this.cleaveSafeNormals.push(safeNormal);
+      }),
+    );
+    // Patch 1 assigned, run to position immediately.
+    this.eventListenerCleaners.push(
+      timelineEvents.on('patch1Assigned', data => {
+        this.spreadRoles = data.spreadRoles;
+        this.stackRole = data.stackRole;
+        this.spreadAndStack(0);
+      }),
+    );
+    // Patch 2 assigned, record assigned roles while keeping avoiding cleaves.
+    this.eventListenerCleaners.push(
+      timelineEvents.on('patch2Assigned', data => {
+        this.spreadRoles = data.spreadRoles;
+        this.stackRole = data.stackRole;
+      }),
+    );
+    // Patch 1 damage resolved, begin to avoid cleaves.
+    this.eventListenerCleaners.push(
+      timelineEvents.on('patch1DamageResolved', () => {
+        this.avoidCleave(0);
+      }),
+    );
+    // Cleave damage resolved, move accordingly.
+    this.eventListenerCleaners.push(
+      timelineEvents.on('cleaveDamageResolved', ({ index }) => {
+        if (index === 0 || index === 1) {
+          this.avoidCleave(index + 1);
+        } else if (index === 2) {
+          this.spreadAndStack(3);
+        }
+      }),
+    );
+  }
+
+  update(dt: number) {
     // const phase = this.mechanic.getPhase();
     // this.updatePhase(phase);
 
     for (const npc of this.npcs) {
       if (npc.getIsDown()) continue;
+
+      if (npc.isKnockingBack()) {
+        npc.update(dt);
+        continue;
+      }
 
       const role = npc.getRole();
       const state = this.npcStates.get(role) ?? 'wait';
@@ -69,7 +118,7 @@ export class NpcStrategyAI {
         npc.moveToward(center, NPC_MOVE_SPEED * 1.5);
       }
 
-      npc.update();
+      npc.update(dt);
     }
   }
 
@@ -148,7 +197,7 @@ export class NpcStrategyAI {
     }
   }
 
-  private getSpreadTarget(role: PartyRoleName, cleaveIndex: number): THREE.Vector3 | null {
+  private getSpreadTarget(role: PartyRoleName, cleaveIndex: 0 | 3): THREE.Vector3 | null {
     if (this.strategy === 'Game8') {
       return this.getHalfSpreadTarget(role, cleaveIndex);
     } else {
@@ -165,58 +214,72 @@ export class NpcStrategyAI {
   }
 
   private getHalfSpreadTarget(role: PartyRoleName, cleaveIndex: number): THREE.Vector3 | null {
-    const { patch1PinkRoles, patch2PinkRoles, clones } = this.mechanic.getState();
-
-    const patch = cleaveIndex < 2 ? 1 : 2;
-    const pinkRoles = patch === 1 ? patch1PinkRoles : patch2PinkRoles;
-    if (!pinkRoles.includes(role) || !clones) return null;
-
-    const safeHalf = getSafeHalfFromCleave(clones[cleaveIndex]);
-    return computeSpreadPosition(role, pinkRoles, safeHalf.safeNormal);
+    const safeNormal = this.cleaveSafeNormals[cleaveIndex];
+    return safeNormal === undefined
+      ? null
+      : computeHalfSpreadPosition(role, new THREE.Vector3(safeNormal.x, 0, safeNormal.z));
   }
 
   private getHalfStackTarget(cleaveIndex: number): THREE.Vector3 | null {
-    const cleaveNormal = this.mechanic.getCleaveNormal(cleaveIndex);
-    if (!cleaveNormal) return null;
+    const currentCleaveSafeNormal = this.cleaveSafeNormals[cleaveIndex];
+    if (currentCleaveSafeNormal === undefined) return null;
 
-    const nextCleaveNormal = this.mechanic.getCleaveNormal(cleaveIndex + 1);
-    const safeNormal = cleaveNormal.clone().negate();
+    const distance = FIELD_RADIUS * 0.15;
+    const nextCleaveSafeNormal = this.cleaveSafeNormals[cleaveIndex + 1];
 
-    if (!nextCleaveNormal) {
-      return safeNormal.clone().multiplyScalar(FIELD_RADIUS * 0.15);
+    if (nextCleaveSafeNormal === undefined) {
+      return new THREE.Vector3(
+        currentCleaveSafeNormal.x * distance,
+        0,
+        currentCleaveSafeNormal.z * distance,
+      );
     }
 
-    const nextSafeNormal = nextCleaveNormal.clone().negate();
-    return new THREE.Vector3()
-      .addVectors(safeNormal, nextSafeNormal)
-      .normalize()
-      .multiplyScalar(FIELD_RADIUS * 0.15);
+    const x = currentCleaveSafeNormal.x + nextCleaveSafeNormal.x;
+    const z = currentCleaveSafeNormal.z + nextCleaveSafeNormal.z;
+    return new THREE.Vector3(x, 0, z).normalize().multiplyScalar(distance);
   }
 
-  private getQuarterSpreadTarget(role: PartyRoleName, cleaveIndex: number): THREE.Vector3 | null {
-    const { patch1PinkRoles, patch2PinkRoles, clones } = this.mechanic.getState();
+  private getQuarterSpreadTarget(role: PartyRoleName, cleaveIndex: 0 | 3): THREE.Vector3 | null {
+    const currentCleaveSafeNormal = this.cleaveSafeNormals[cleaveIndex];
+    if (currentCleaveSafeNormal === undefined) return null;
 
-    const patch = cleaveIndex < 2 ? 1 : 2;
-    const pinkRoles = patch === 1 ? patch1PinkRoles : patch2PinkRoles;
-    if (!pinkRoles.includes(role) || !clones) return null;
+    const siblingCleaveSafeNormal =
+      cleaveIndex === 0 ? this.cleaveSafeNormals[1] : this.cleaveSafeNormals[2];
+    if (siblingCleaveSafeNormal === undefined) return null;
 
-    const cloneIndex1 = (patch - 1) * 2;
-    const cloneIndex2 = cloneIndex1 + 1;
-    const safeQuarter = getSafeQuarterFromCleave(clones[cloneIndex1], clones[cloneIndex2]);
-    return computeQuarterSpreadPosition(role, safeQuarter);
+    const x = currentCleaveSafeNormal.x + siblingCleaveSafeNormal.x;
+    const z = currentCleaveSafeNormal.z + siblingCleaveSafeNormal.z;
+
+    return computeQuarterSpreadPosition(role, new THREE.Vector3(x, 0, z).normalize());
   }
 
   private getQuarterStackTarget(cleaveIndex: 0 | 3): THREE.Vector3 | null {
-    const { clones } = this.mechanic.getState();
-    const cloneIndex1 = cleaveIndex === 0 ? 0 : 2;
-    const safeQuarter = getSafeQuarterFromCleave(clones[cloneIndex1], clones[cloneIndex1 + 1]);
-    return computeQuarterStackPosition(safeQuarter);
+    const currentCleaveSafeNormal = this.cleaveSafeNormals[cleaveIndex];
+    if (currentCleaveSafeNormal === undefined) return null;
+
+    const siblingCleaveSafeNormal =
+      cleaveIndex === 0 ? this.cleaveSafeNormals[1] : this.cleaveSafeNormals[2];
+    if (siblingCleaveSafeNormal === undefined) return null;
+
+    const x = currentCleaveSafeNormal.x + siblingCleaveSafeNormal.x;
+    const z = currentCleaveSafeNormal.z + siblingCleaveSafeNormal.z;
+
+    return computeQuarterStackPosition(new THREE.Vector3(x, 0, z).normalize());
   }
 
   private getQuarterAvoidCleaveTarget(cleaveIndex: number): THREE.Vector3 | null {
-    const { clones } = this.mechanic.getState();
-    const cloneIndex1 = cleaveIndex === 3 ? 2 : cleaveIndex;
-    return getSafeQuarterFromCleave(clones[cloneIndex1], clones[cloneIndex1 + 1]);
+    const currentCleaveSafeNormal = this.cleaveSafeNormals[cleaveIndex];
+    if (currentCleaveSafeNormal === undefined) return null;
+
+    const siblingCleaveSafeNormal =
+      cleaveIndex === 0 ? this.cleaveSafeNormals[1] : this.cleaveSafeNormals[2];
+    if (siblingCleaveSafeNormal === undefined) return null;
+
+    const x = currentCleaveSafeNormal.x + siblingCleaveSafeNormal.x;
+    const z = currentCleaveSafeNormal.z + siblingCleaveSafeNormal.z;
+
+    return new THREE.Vector3(x, 0, z).normalize();
   }
 
   private getRandomStackTarget(

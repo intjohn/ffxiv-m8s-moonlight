@@ -13,6 +13,7 @@ import type { GameContext } from '@/gameContext';
 import { gameEventSystem } from '@/events/gameEventSystem';
 import { disposeObject } from '@/utils/disposeObject';
 import { EffectCarrier } from '@/types/effectCarrier';
+import { TetherTarget } from '@/types/tetherTarget';
 
 export interface CharacterPosition {
   x: number;
@@ -21,6 +22,8 @@ export interface CharacterPosition {
 }
 
 const BASE_MOVE_SPEED_FACTOR = 1;
+
+const BODY_HEIGHT = 1;
 
 const LEG_SWING_MAX_AMP = 0.45;
 const LEG_PHASE_PER_MOVE = 0.6;
@@ -45,9 +48,16 @@ function shortestAngleDelta(from: number, to: number): number {
   return d;
 }
 
-export class Character implements EffectCarrier {
+type KnockbackState = {
+  direction: THREE.Vector3;
+  distance: number;
+  speed: number;
+};
+
+export class Character implements EffectCarrier, TetherTarget {
   private group: THREE.Group;
   private bodyGroup: THREE.Group;
+  private bodyMesh!: THREE.Mesh;
   private bodyFacingGroup: THREE.Group;
   private groundGroup: THREE.Group;
   private leftLegPivot: THREE.Group;
@@ -73,12 +83,15 @@ export class Character implements EffectCarrier {
   private skillSwingStartedAt = 0;
   private skillSwingActive = false;
   private jumping = false;
+  private knockbackState: KnockbackState | null = null;
   private jumpVy = 0;
   private airVx = 0;
   private airVz = 0;
   private moveSpeedFactor = BASE_MOVE_SPEED_FACTOR;
   private groundEffects: THREE.Group;
   private headEffects: THREE.Group;
+
+  private movingTarget: THREE.Vector3 | null = null;
 
   private cleanUpSkillCastListener = () => {};
 
@@ -135,9 +148,10 @@ export class Character implements EffectCarrier {
     const bodyGeometry = new THREE.CylinderGeometry(0.5, 0.5, 1, 8);
     const bodyMaterial = new THREE.MeshLambertMaterial({ color });
     const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
-    body.position.y = 1;
+    body.position.y = BODY_HEIGHT;
     body.castShadow = true;
     body.receiveShadow = true;
+    this.bodyMesh = body;
     this.bodyGroup.add(body);
 
     const headGeometry = new THREE.SphereGeometry(0.5, 8, 6);
@@ -473,8 +487,10 @@ export class Character implements EffectCarrier {
   updateJump() {
     if (!this.jumping || this.isDown) return;
 
-    this.group.position.x += this.airVx;
-    this.group.position.z += this.airVz;
+    if (!this.knockbackState) {
+      this.group.position.x += this.airVx;
+      this.group.position.z += this.airVz;
+    }
     this.group.position.y += this.jumpVy;
     this.jumpVy -= PC_JUMP_GRAVITY;
 
@@ -484,11 +500,33 @@ export class Character implements EffectCarrier {
     }
   }
 
-  update() {
+  update(dt: number) {
     this.prevX = this.currentX;
     this.prevZ = this.currentZ;
 
     if (this.isDown) return;
+
+    if (this.knockbackState) {
+      const dist = this.knockbackState.speed * dt;
+      this.currentX += this.knockbackState.direction.x * dist;
+      this.currentZ += this.knockbackState.direction.z * dist;
+      this.knockbackState.distance -= dist;
+      if (this.knockbackState.distance <= 0) {
+        this.knockbackState = null;
+      }
+      return;
+    }
+
+    if (this.movingTarget) {
+      const dx = this.movingTarget.x - this.currentX;
+      const dz = this.movingTarget.z - this.currentZ;
+      const dist = Math.sqrt(dx * dx + dz * dz);
+      if (dist < 0.15) {
+        this.movingTarget = null;
+      }
+      this.currentX += dx * dt;
+      this.currentZ += dz * dt;
+    }
 
     this.currentX += this.airVx;
     this.currentZ += this.airVz;
@@ -538,6 +576,7 @@ export class Character implements EffectCarrier {
 
   moveToward(target: THREE.Vector3, speed: number): boolean {
     if (this.isDown) return true;
+    if (this.knockbackState) return false;
     const dx = target.x - this.currentX;
     const dz = target.z - this.currentZ;
     const dist = Math.sqrt(dx * dx + dz * dz);
@@ -576,6 +615,7 @@ export class Character implements EffectCarrier {
         'damage',
       );
     }
+    gameEventSystem.emit('updatePartyHp', this.role, this.hp);
     if (this.hp <= 0) {
       this.knockDown();
     }
@@ -590,6 +630,7 @@ export class Character implements EffectCarrier {
     if (delta > 0) {
       this.gameContext.floatingCombatTextManager?.playFloatingCombatText(this.group, delta, 'heal');
     }
+    gameEventSystem.emit('updatePartyHp', this.role, this.hp);
   }
 
   knockDown() {
@@ -640,5 +681,23 @@ export class Character implements EffectCarrier {
 
   getIsPlayer(): boolean {
     return this.isPlayer;
+  }
+
+  getTetherPosition(): THREE.Vector3 {
+    const pos = new THREE.Vector3();
+    this.bodyMesh.getWorldPosition(pos);
+    return pos;
+  }
+
+  knockBack(from: THREE.Vector3, distance: number, speed: number) {
+    this.knockbackState = {
+      direction: from.clone().sub(this.group.position).normalize().negate(),
+      distance,
+      speed,
+    };
+  }
+
+  isKnockingBack(): boolean {
+    return !!this.knockbackState;
   }
 }
