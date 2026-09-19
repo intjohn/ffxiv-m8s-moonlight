@@ -1,0 +1,92 @@
+.slideshow {
+  width: 100%;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.arrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  color: var(--ff-gold);
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.arrow svg {
+  fill: currentColor;
+}
+
+.arrow:hover:not(:disabled) {
+  background: transparent;
+  filter: brightness(1.25);
+}
+
+.arrow:focus {
+  outline: none;
+}
+
+.arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  transition: transform 0.35s ease-in-out;
+}
+
+.slide {
+  flex: 0 0 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 1px solid var(--ff-gold);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.dot:hover {
+  filter: brightness(1.25);
+}
+
+.dot:focus {
+  outline: none;
+}
+
+.dotActive {
+  background: var(--ff-gold);
+}

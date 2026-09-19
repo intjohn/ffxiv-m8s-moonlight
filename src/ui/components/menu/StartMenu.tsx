@@ -11,6 +11,9 @@ import { useGameStore } from '@/store/gameStore';
 import MechanismConfig from './MechanismConfig';
 import { prefetchGameChunks } from '@/gameChunks';
 import { getTimelineName, M8S_TIMELINES, type M8sTimeline } from '@/mechanisms/m8sTimeline';
+import MillennialDecayHint from '../hints/MillennialDecayHint';
+import { type SpreadStrategy } from '@/mechanisms/beckonMoonlight/npcStrategy';
+import { type MillennialDecayStrategy } from '@/mechanisms/millennialDecay/strategies';
 
 const KEYBOARD_HINT = (
   <>
@@ -48,6 +51,10 @@ const TRAINING_HINT = (
 
 function getSimulatorTitle(timeline: M8sTimeline) {
   return `M8S「${getTimelineName(timeline)}」模擬器`;
+}
+
+function toDecayStrategy(spreadStrategy: SpreadStrategy): MillennialDecayStrategy {
+  return spreadStrategy === 'Game8' ? 'game8' : 'mmw';
 }
 
 const StartMenu = () => {
@@ -91,6 +98,15 @@ const StartMenu = () => {
     isSlidingRef.current = false;
     setOutgoingTimeline(null);
   }, []);
+
+  const renderHint = (hintTimeline: M8sTimeline) => {
+    if (hintTimeline === 'Moonlight') {
+      return <SpreadHint spreadStrategy={spreadStrategy} playerRole={playerRole} />;
+    }
+    return (
+      <MillennialDecayHint playerRole={playerRole} strategy={toDecayStrategy(spreadStrategy)} />
+    );
+  };
 
   const startGame = useCallback(() => {
     setGameState('loading');
@@ -206,7 +222,28 @@ const StartMenu = () => {
           onChange={setPlayerRole}
         />
         <div className={styles.stratageHintWrapper}>
-          <SpreadHint spreadStrategy={spreadStrategy} playerRole={playerRole} />
+          <div className={styles.hintViewport}>
+            {outgoingTimeline && (
+              <div
+                className={clsx(
+                  styles.hintSlide,
+                  styles.hintOutgoing,
+                  slideDirection === 'left' ? styles.slideOutLeft : styles.slideOutRight,
+                )}
+              >
+                {renderHint(outgoingTimeline)}
+              </div>
+            )}
+            <div
+              className={clsx(
+                styles.hintSlide,
+                outgoingTimeline &&
+                  (slideDirection === 'left' ? styles.slideInRight : styles.slideInLeft),
+              )}
+            >
+              {renderHint(timeline)}
+            </div>
+          </div>
         </div>
         <hr className={styles.divider} />
         <div className={styles.startButtonRow}>

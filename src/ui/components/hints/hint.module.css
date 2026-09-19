@@ -1,0 +1,51 @@
+.wrapper {
+  width: 250px;
+  background: transparent;
+}
+
+.wide {
+  width: 420px;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.label {
+  fill: #fff;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+
+.active circle {
+  fill: var(--ff-text);
+}
+
+.active .label {
+  fill: var(--ff-bg-deep-bot);
+  font-weight: 700;
+}
+
+.pulseRing {
+  animation: pulse 2s infinite ease-out;
+  transform-origin: center;
+}
+
+@keyframes pulse {
+  0% {
+    r: 28px;
+    opacity: 0.5;
+  }
+  50% {
+    r: 72px;
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
