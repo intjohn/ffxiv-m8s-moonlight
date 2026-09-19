@@ -15,6 +15,8 @@ import { eventTimer } from '@/events/eventTimer';
 import { NpcStrategy } from './npcStrategy';
 import { MillennialDecayEventSystem } from './millennialDecayEvents';
 import { MillennialDecayStrategy } from './strategies';
+import { FaultManager } from '@/faults/faultManager';
+import { FaultMonitor } from './faultMonitor';
 
 const LINE_WOLF_ATTACK_ANIMATION_DELAY =
   LINE_WOLF_TELEGRAPH_DURATION + LINE_WOLF_TELEGRAPH_HIDE_DURATION;
@@ -38,15 +40,18 @@ export class MillennialDecayTimeline implements Timeline {
 
   private timelineEvents: MillennialDecayEventSystem;
   private npcStrategy: NpcStrategy;
+  private faultMonitor?: FaultMonitor;
 
   constructor(
     private scene: THREE.Scene,
     private characters: Character[],
     private arena: Arena,
     private strategy: MillennialDecayStrategy,
+    private faultManager?: FaultManager,
   ) {
     const dpsFirst = Math.random() < 0.5;
     const npcCharacters: Character[] = [];
+    let player: Character | null = null;
 
     for (const character of characters) {
       if (dpsFirst === character.getRole().startsWith('D')) {
@@ -55,10 +60,20 @@ export class MillennialDecayTimeline implements Timeline {
         this.patch2AoeTargets.push(character);
       }
       if (!character.getIsPlayer()) npcCharacters.push(character);
+      else player = character;
     }
 
     this.timelineEvents = new MillennialDecayEventSystem();
     this.npcStrategy = new NpcStrategy(npcCharacters, this.timelineEvents, this.strategy);
+
+    if (this.faultManager && player) {
+      this.faultMonitor = new FaultMonitor(
+        this.timelineEvents,
+        strategy,
+        player,
+        this.faultManager,
+      );
+    }
 
     this.knockBack = new KnockBackFromBoss({
       scene: this.scene,
@@ -92,6 +107,12 @@ export class MillennialDecayTimeline implements Timeline {
       arena: this.arena,
       scene: this.scene,
       tetherTargets: Math.random() < 0.5 ? this.patch1AoeTargets : this.patch2AoeTargets,
+      onTowerResolved: (index, stepped, towerPosition) => {
+        this.timelineEvents.emit('pizzaTowerResolved', { index, stepped, towerPosition });
+      },
+      onPizzaBurst: (tetheredTarget, damageTargets, isEnhanced) => {
+        this.timelineEvents.emit('pizzaDamaged', { tetheredTarget, damageTargets, isEnhanced });
+      },
     });
   }
 
@@ -118,6 +139,7 @@ export class MillennialDecayTimeline implements Timeline {
 
     this.stage = 'patch1Aoe';
     this.npcStrategy.start();
+    this.faultMonitor?.start();
 
     // Start the line wolf attack
     this.lineWolfAttack.spawn();
@@ -191,6 +213,7 @@ export class MillennialDecayTimeline implements Timeline {
 
   private stop() {
     this.npcStrategy.stop();
+    this.faultMonitor?.stop();
     this.completeResolver?.();
   }
 

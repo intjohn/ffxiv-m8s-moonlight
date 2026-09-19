@@ -7,26 +7,36 @@ export class FaultBase {
 type FaultEntry = {
   fault: FaultBase;
   ts: number;
+  index: number;
 };
 
-class FaultManager {
+export class FaultManager {
   private entries: FaultEntry[] = [];
   private faultParsers: ((t: TFunction, f: FaultBase) => string | null)[] = [];
+  private currentTs: number = 0;
+  private currentIndex: number = 0;
 
   public addFault(fault: FaultBase) {
-    this.entries.push({ fault, ts: Date.now() });
+    const ts = Date.now();
+    if (ts === this.currentTs) {
+      this.currentIndex++;
+    } else {
+      this.currentTs = ts;
+      this.currentIndex = 0;
+    }
+    this.entries.push({ fault, ts, index: this.currentIndex });
   }
 
   public registerFaultParser(parser: (t: TFunction, f: FaultBase) => string | null): void {
     this.faultParsers.push(parser);
   }
 
-  public getParsedFaults(t: TFunction): { text: string; ts: number }[] {
+  public getParsedFaults(t: TFunction): { text: string; ts: number; index: number }[] {
     return this.entries
-      .map(({ fault, ts }) => {
+      .map(({ fault, ts, index }) => {
         for (const parser of this.faultParsers) {
           const result = parser(t, fault);
-          if (result) return { text: result, ts };
+          if (result) return { text: result, ts, index };
         }
         return null;
       })

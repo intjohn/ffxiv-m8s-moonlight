@@ -20,9 +20,21 @@ export interface PizzaTowerStartedData {
   isTowerDiagonal: boolean;
 }
 
+export interface PizzaTowerResolvedData {
+  index: number;
+  stepped: Character[];
+  towerPosition: { x: number; z: number };
+}
+
 export interface AssignedAoeDamageData {
   source: Character;
   targets: Character[];
+}
+
+export interface PizzaDamageData {
+  tetheredTarget: Character | null;
+  damageTargets: Character[];
+  isEnhanced: boolean;
 }
 
 export interface MillennialDecayEventMap {
@@ -34,7 +46,9 @@ export interface MillennialDecayEventMap {
   lineAoeResolved: LineAoeResolvedData;
   patch2AoeAssigned: AoeAssignedData;
   pizzaTowerStarted: PizzaTowerStartedData;
+  pizzaTowerResolved: PizzaTowerResolvedData;
   wave2KockbackStarted: [];
+  pizzaDamaged: PizzaDamageData;
 }
 
 export class MillennialDecayEventSystem extends GenericEventSystem<MillennialDecayEventMap> {}

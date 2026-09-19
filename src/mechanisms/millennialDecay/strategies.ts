@@ -8,7 +8,7 @@ export type RoleStrategy = {
   leadsTheWay: boolean;
 };
 
-export const GAME8_ROLE_STRATEGY = {
+const GAME8_ROLE_STRATEGY = {
   MT: {
     startsInWest: true,
     spreadsToNorth: true,
@@ -51,7 +51,7 @@ export const GAME8_ROLE_STRATEGY = {
   },
 } as const satisfies Record<PartyRoleName, RoleStrategy>;
 
-export const MMW_ROLE_STRATEGY = {
+const MMW_ROLE_STRATEGY = {
   ...GAME8_ROLE_STRATEGY,
   ST: {
     startsInWest: false,
@@ -66,7 +66,44 @@ export const MMW_ROLE_STRATEGY = {
 } as const satisfies Record<PartyRoleName, RoleStrategy>;
 
 // From the south in counter-clockwise order
-export const GAME8_TH_TOWER_ORDER: PartyRoleName[] = ['ST', 'H2', 'MT', 'H1'] as const;
-export const GAME8_DPS_TOWER_ORDER: PartyRoleName[] = ['D2', 'D4', 'D3', 'D1'] as const;
-export const MMW_TH_TOWER_ORDER: PartyRoleName[] = ['H2', 'ST', 'MT', 'H1'] as const;
-export const MMW_DPS_TOWER_ORDER: PartyRoleName[] = GAME8_DPS_TOWER_ORDER;
+const GAME8_TH_TOWER_ORDER: PartyRoleName[] = ['ST', 'H2', 'MT', 'H1'] as const;
+const GAME8_DPS_TOWER_ORDER: PartyRoleName[] = ['D2', 'D4', 'D3', 'D1'] as const;
+const MMW_TH_TOWER_ORDER: PartyRoleName[] = ['H2', 'ST', 'MT', 'H1'] as const;
+const MMW_DPS_TOWER_ORDER: PartyRoleName[] = GAME8_DPS_TOWER_ORDER;
+
+type StrategyData = {
+  roleStrategy: Record<PartyRoleName, RoleStrategy>;
+  dpsTowerOrder: PartyRoleName[];
+  thTowerOrder: PartyRoleName[];
+};
+
+const STRATEGY_MAP = {
+  game8: {
+    roleStrategy: GAME8_ROLE_STRATEGY,
+    dpsTowerOrder: GAME8_DPS_TOWER_ORDER,
+    thTowerOrder: GAME8_TH_TOWER_ORDER,
+  },
+  mmw: {
+    roleStrategy: MMW_ROLE_STRATEGY,
+    dpsTowerOrder: MMW_DPS_TOWER_ORDER,
+    thTowerOrder: MMW_TH_TOWER_ORDER,
+  },
+} as const satisfies Record<MillennialDecayStrategy, StrategyData>;
+
+export function getRoleStrategy(
+  role: PartyRoleName,
+  strategy: MillennialDecayStrategy,
+): RoleStrategy {
+  return STRATEGY_MAP[strategy].roleStrategy[role];
+}
+
+export function getTowerInChargePosition(
+  role: PartyRoleName,
+  towerPositions: { x: number; z: number }[],
+  strategy: MillennialDecayStrategy,
+): { x: number; z: number } | null {
+  const dpsTowerOrder = STRATEGY_MAP[strategy].dpsTowerOrder;
+  const thTowerOrder = STRATEGY_MAP[strategy].thTowerOrder;
+  const towerIndex = (role.startsWith('D') ? dpsTowerOrder : thTowerOrder).indexOf(role);
+  return towerPositions[towerIndex] ?? null;
+}

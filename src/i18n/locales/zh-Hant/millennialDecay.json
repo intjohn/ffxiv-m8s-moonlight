@@ -1,0 +1,11 @@
+{
+  "faults": {
+    "missedTower": "沒有踩到負責的塔。",
+    "aoeMurderer": "在第{{wave}}波點名範圍攻擊中，波及到隊友{{targets}}.",
+    "aoeVictim": "在第{{wave}}波點名範圍攻擊中，捲入隊友{{sources}}的範圍攻擊中.",
+    "hitByLineAoe": "被第{{wave}}發直線範圍攻擊擊中.",
+    "pizzaMurderer": "引導扇形攻擊到隊友{{targets}}.",
+    "pizzaVictim": "被隊友{{sources}}的扇形攻擊擊中.",
+    "enhancedPizzaDamage": "引導扇形攻擊時沒有足夠遠離."
+  }
+}

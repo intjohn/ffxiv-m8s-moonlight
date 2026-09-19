@@ -9,40 +9,16 @@ import { NPC_MOVE_SPEED } from '@/constants';
 import { logicTicker } from '@/ticker/ticker';
 import { AOE_RADIUS as CIRCLE_AOE_RADIUS } from './pick4Aoe';
 import {
-  GAME8_ROLE_STRATEGY,
-  GAME8_DPS_TOWER_ORDER,
-  GAME8_TH_TOWER_ORDER,
-  MMW_ROLE_STRATEGY,
-  MMW_DPS_TOWER_ORDER,
-  MMW_TH_TOWER_ORDER,
+  getRoleStrategy,
+  getTowerInChargePosition,
   type MillennialDecayStrategy,
-  type RoleStrategy,
 } from './strategies';
-
-type StrategyData = {
-  roleStrategy: Record<PartyRoleName, RoleStrategy>;
-  dpsTowerOrder: PartyRoleName[];
-  thTowerOrder: PartyRoleName[];
-};
 
 type NpcState = {
   character: Character;
   target: THREE.Vector3 | null;
   towerPosition: THREE.Vector3 | null;
 };
-
-const STRATEGY_MAP = {
-  game8: {
-    roleStrategy: GAME8_ROLE_STRATEGY,
-    dpsTowerOrder: GAME8_DPS_TOWER_ORDER,
-    thTowerOrder: GAME8_TH_TOWER_ORDER,
-  },
-  mmw: {
-    roleStrategy: MMW_ROLE_STRATEGY,
-    dpsTowerOrder: MMW_DPS_TOWER_ORDER,
-    thTowerOrder: MMW_TH_TOWER_ORDER,
-  },
-} as const satisfies Record<MillennialDecayStrategy, StrategyData>;
 
 const AOE_OFFSET = Math.PI / 2 - Math.PI / 6; // 30 degrees from the Z axis
 const NON_AOE_OFFSET = Math.PI / 60; // 3 degrees from the X axis
@@ -55,8 +31,8 @@ function getKnockbackTarget(
   isAssignedAoe: boolean,
   strategy: MillennialDecayStrategy,
 ): THREE.Vector3 {
-  const { roleStrategy } = STRATEGY_MAP[strategy];
-  const { startsInWest, spreadsToNorth } = roleStrategy[role];
+  const roleStrategy = getRoleStrategy(role, strategy);
+  const { startsInWest, spreadsToNorth } = roleStrategy;
   let angle = startsInWest ? -Math.PI / 2 : Math.PI / 2;
   const offset = isAssignedAoe ? AOE_OFFSET : NON_AOE_OFFSET;
   angle += startsInWest === spreadsToNorth ? -offset : offset;
@@ -76,8 +52,8 @@ function getRoundingTarget(
   lineAoeIndex: number,
   strategy: MillennialDecayStrategy,
 ): THREE.Vector3 {
-  const { roleStrategy } = STRATEGY_MAP[strategy];
-  const { startsInWest, leadsTheWay } = roleStrategy[role];
+  const roleStrategy = getRoleStrategy(role, strategy);
+  const { startsInWest, leadsTheWay } = roleStrategy;
   let angle = startsInWest === isLineAttackClockwise ? Math.PI : 0;
   let distance = ARENA_DEADZONE_RADIUS - 0.1;
   if (isAssignedAoe) {
@@ -118,11 +94,8 @@ function getTowerPosition(
   towerPositions: { x: number; z: number }[],
   strategy: MillennialDecayStrategy,
 ): THREE.Vector3 | null {
-  const { dpsTowerOrder, thTowerOrder } = STRATEGY_MAP[strategy];
-  const towerIndex = (role.startsWith('D') ? dpsTowerOrder : thTowerOrder).indexOf(role);
-  return towerPositions[towerIndex]
-    ? new THREE.Vector3(towerPositions[towerIndex].x, 0, towerPositions[towerIndex].z)
-    : null;
+  const towerPosition = getTowerInChargePosition(role, towerPositions, strategy);
+  return towerPosition ? new THREE.Vector3(towerPosition.x, 0, towerPosition.z) : null;
 }
 
 function getTowerKockbackTarget(towerPosition: THREE.Vector3): THREE.Vector3 {

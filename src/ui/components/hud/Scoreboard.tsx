@@ -61,8 +61,8 @@ const Scoreboard = () => {
       <div className={styles.resultFaults}>
         <div className={styles.resultFaultsTitle}>表現點評</div>
         {parsedFaults.length > 0
-          ? parsedFaults.map(({ text, ts }) => (
-              <div className={styles.faultItem} key={ts}>
+          ? parsedFaults.map(({ text, ts, index }) => (
+              <div className={styles.faultItem} key={`${ts}-${index}`}>
                 {text}
               </div>
             ))

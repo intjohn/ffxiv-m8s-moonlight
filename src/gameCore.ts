@@ -206,6 +206,7 @@ export class Game {
       this.allCharacters,
       this.arena,
       'game8',
+      faultManager,
     );
 
     useGameStore.getState().setGameState('playing');

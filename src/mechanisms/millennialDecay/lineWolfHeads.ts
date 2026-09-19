@@ -87,7 +87,9 @@ export class LineWolfHeads {
           burstDelay: TELEGRAPH_HIDE_DURATION,
           fadeOutDelay: HEAD_FADE_OUT_DELAY,
           onTelegraphEnd: () => {
-            targetsHit.push(...this.characters.filter(c => aoe.isInArea(c.getPosition())));
+            targetsHit.push(
+              ...this.characters.filter(c => aoe.isInArea(c.getPosition()) && !c.getIsDown()),
+            );
             props.onLineAoeResolved?.(i, targetsHit);
           },
           onBurst: () => {

@@ -18,14 +18,117 @@
   overflow: hidden;
 }
 
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.titleArrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  color: var(--ff-gold);
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.titleArrow svg {
+  fill: currentColor;
+}
+
+.titleArrow:hover {
+  background: transparent;
+  filter: brightness(1.25);
+}
+
+.titleArrow:focus {
+  outline: none;
+}
+
+.titleViewport {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+}
+
 .title {
   font-size: 24px;
   font-weight: bold;
   text-align: center;
   margin: 0;
-  margin-bottom: 10px;
   padding: 0;
   color: var(--ff-gold);
+  line-height: 32px;
+  white-space: nowrap;
+}
+
+.titleSliding {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+
+.slideOutLeft {
+  animation: slideOutLeft 0.35s ease-in-out forwards;
+}
+
+.slideInRight {
+  animation: slideInRight 0.35s ease-in-out forwards;
+}
+
+.slideOutRight {
+  animation: slideOutRight 0.35s ease-in-out forwards;
+}
+
+.slideInLeft {
+  animation: slideInLeft 0.35s ease-in-out forwards;
+}
+
+@keyframes slideOutLeft {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 .subtitle {

@@ -1,0 +1,11 @@
+{
+  "faults": {
+    "missedTower": "Didn't step on the tower in charge.",
+    "aoeMurderer": "In the {{wave}}th wave of named range attacks, affected teammates {{targets}}.",
+    "aoeVictim": "In the {{wave}}th wave of named range attacks, affected teammates {{sources}}.",
+    "hitByLineAoe": "Hit by the {{wave}}th line AOE.",
+    "pizzaMurderer": "Baiting fan attack on teammates {{targets}}.",
+    "pizzaVictim": "Took fan attack damage from teammates {{sources}}.",
+    "enhancedPizzaDamage": "Didn't move far enought from the fan attack."
+  }
+}

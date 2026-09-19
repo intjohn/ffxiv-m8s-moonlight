@@ -7,6 +7,8 @@ import enSummary from './locales/en/summary.json';
 import zhHantSummary from './locales/zh-Hant/summary.json';
 import enBeckonMoonlight from './locales/en/beckonMoonlight.json';
 import zhHantBeckonMoonlight from './locales/zh-Hant/beckonMoonlight.json';
+import enMillennialDecay from './locales/en/millennialDecay.json';
+import zhHantMillennialDecay from './locales/zh-Hant/millennialDecay.json';
 
 const TRADITIONAL_CHINESE_PREFIXES = ['zh-hant', 'zh-tw', 'zh-hk', 'zh-mo'] as const;
 
@@ -28,11 +30,17 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { common: enCommon, summary: enSummary, beckonMoonlight: enBeckonMoonlight },
+      en: {
+        common: enCommon,
+        summary: enSummary,
+        beckonMoonlight: enBeckonMoonlight,
+        millennialDecay: enMillennialDecay,
+      },
       'zh-Hant': {
         common: zhHantCommon,
         summary: zhHantSummary,
         beckonMoonlight: zhHantBeckonMoonlight,
+        millennialDecay: zhHantMillennialDecay,
       },
     },
     supportedLngs: ['en', 'zh-Hant'],

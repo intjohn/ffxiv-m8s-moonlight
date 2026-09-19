@@ -45,6 +45,16 @@ export interface PizzaTowersProps {
   arena: Arena;
   scene: THREE.Scene;
   tetherTargets: Character[];
+  onTowerResolved?: (
+    towerIndex: number,
+    stepped: Character[],
+    towerPosition: { x: number; z: number },
+  ) => void;
+  onPizzaBurst?: (
+    tetheredTarget: Character | null,
+    damageTargets: Character[],
+    isEnhanced: boolean,
+  ) => void;
 }
 
 type WolfHeadData = {
@@ -82,9 +92,17 @@ export class PizzaTowers {
   private wolfHeads: WolfHeadData[] = [];
   private towers: TowerData[] = [];
   private cleanupLogicUpdate: (() => void) | null = null;
+  private onTowerResolved:
+    | ((towerIndex: number, stepped: Character[], towerPosition: { x: number; z: number }) => void)
+    | null = null;
+  private onPizzaBurst:
+    | ((tetheredTarget: Character | null, damageTargets: Character[], isEnhanced: boolean) => void)
+    | null = null;
 
   constructor(props: PizzaTowersProps) {
     const { characters, arena, scene } = props;
+    this.onTowerResolved = props.onTowerResolved || null;
+    this.onPizzaBurst = props.onPizzaBurst || null;
     this.characters = characters;
     this.scene = scene;
 
@@ -204,13 +222,14 @@ export class PizzaTowers {
   private handleBurst(): void {
     if (this.destroyed || this.burst) return;
     this.burst = true;
-    for (const { tower, position, explosion } of this.towers) {
+    for (const [index, { tower, position, explosion }] of this.towers.entries()) {
       const stepped = this.characters.filter(
         c => tower.isInArea(c.getPosition()) && !c.getIsDown(),
       );
       for (const c of stepped) {
         c.takeDamage(TOWER_STEP_DAMAGE_AMOUNT);
       }
+      this.onTowerResolved?.(index, stepped, { x: position.x, z: position.z });
       if (!stepped.length) {
         explosion.setPosition(position);
         explosion.attach(this.scene);
@@ -220,11 +239,14 @@ export class PizzaTowers {
       }
       tower.detach();
     }
-    for (const { aoe, tether } of this.wolfHeads) {
-      const targetsHit = this.characters.filter(c => aoe.isInArea(c.getPosition()));
+    for (const { aoe, tether, tetherTarget } of this.wolfHeads) {
+      const targetsHit = this.characters.filter(
+        c => aoe.isInArea(c.getPosition()) && !c.getIsDown(),
+      );
       for (const c of targetsHit) {
         c.takeDamage(tether.isEnhanced() ? ENHANCED_PIZZA_DAMAGE_AMOUNT : PIZZA_DAMAGE_AMOUNT);
       }
+      this.onPizzaBurst?.(tetherTarget, targetsHit, tether.isEnhanced());
     }
   }
 

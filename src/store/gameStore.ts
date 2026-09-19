@@ -12,6 +12,7 @@ import {
 } from '@/mechanisms/beckonMoonlight/npcStrategy';
 import { type BuffStateName } from '@/skills/buffState';
 import { loadAudioVolume, saveAudioVolume } from '@/audio/audioVolume';
+import { type M8sTimeline } from '@/mechanisms/m8sTimeline';
 
 const GAME_MODE_STORAGE_KEY = 'gameMode';
 const PLAYER_ROLE_STORAGE_KEY = 'playerRole';
@@ -114,6 +115,7 @@ type GameStoreState = {
   playerDown: boolean;
   playerRole: PartyRoleName;
   playerStates: PlayerState[];
+  timeline: M8sTimeline;
 };
 
 type GameStoreActions = {
@@ -134,6 +136,7 @@ type GameStoreActions = {
   setPlayerRole: (role: PartyRoleName) => void;
   updatePlayerStates: (playerStates: PlayerState[]) => void;
   resetSession: () => void;
+  setTimeline: (timeline: M8sTimeline) => void;
 };
 
 type GameStore = GameStoreState & GameStoreActions;
@@ -156,6 +159,7 @@ export const useGameStore = create(
     playerDown: false,
     playerRole: loadPlayerRole(),
     playerStates: [],
+    timeline: 'Moonlight',
     setGameMode: (gameMode: GameMode) => {
       saveGameMode(gameMode);
       set({ gameMode });
@@ -203,6 +207,7 @@ export const useGameStore = create(
       set({ playerRole: role });
     },
     updatePlayerStates: (playerStates: PlayerState[]) => set({ playerStates }),
+    setTimeline: (timeline: M8sTimeline) => set({ timeline }),
     resetSession: () =>
       set({
         logicFps: 0,

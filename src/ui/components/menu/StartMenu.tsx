@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
+import clsx from 'clsx';
 import SpreadHint from './SpreadHint';
 import SwitchButton from '../switchButton/SwitchButton';
 import styles from './StartMenu.module.css';
@@ -9,6 +10,7 @@ import DetailConfig from './DetailConfig';
 import { useGameStore } from '@/store/gameStore';
 import MechanismConfig from './MechanismConfig';
 import { prefetchGameChunks } from '@/gameChunks';
+import { getTimelineName, M8S_TIMELINES, type M8sTimeline } from '@/mechanisms/m8sTimeline';
 
 const KEYBOARD_HINT = (
   <>
@@ -44,6 +46,10 @@ const TRAINING_HINT = (
   </>
 );
 
+function getSimulatorTitle(timeline: M8sTimeline) {
+  return `M8S「${getTimelineName(timeline)}」模擬器`;
+}
+
 const StartMenu = () => {
   const inputDevice = useGameStore(state => state.inputDevice);
   const setInputDevice = useGameStore(state => state.setInputDevice);
@@ -55,6 +61,37 @@ const StartMenu = () => {
   const [showDetailConfig, setShowDetailConfig] = useState(false);
   const [showMechanismConfig, setShowMechanismConfig] = useState(false);
   const setGameState = useGameStore(state => state.setGameState);
+  const timeline = useGameStore(state => state.timeline);
+  const setTimeline = useGameStore(state => state.setTimeline);
+  const [outgoingTimeline, setOutgoingTimeline] = useState<M8sTimeline | null>(null);
+  const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('left');
+  const isSlidingRef = useRef(false);
+
+  const switchTimeline = useCallback(
+    (direction: 'left' | 'right') => {
+      if (isSlidingRef.current) {
+        return;
+      }
+      const current = useGameStore.getState().timeline;
+      const index = M8S_TIMELINES.indexOf(current);
+      const delta = direction === 'left' ? -1 : 1;
+      const next = M8S_TIMELINES[(index + delta + M8S_TIMELINES.length) % M8S_TIMELINES.length];
+      if (next === current) {
+        return;
+      }
+      isSlidingRef.current = true;
+      setOutgoingTimeline(current);
+      setSlideDirection(direction);
+      setTimeline(next);
+    },
+    [setTimeline],
+  );
+
+  const handleSlideEnd = useCallback(() => {
+    isSlidingRef.current = false;
+    setOutgoingTimeline(null);
+  }, []);
+
   const startGame = useCallback(() => {
     setGameState('loading');
   }, [setGameState]);
@@ -76,7 +113,52 @@ const StartMenu = () => {
       />
       <MechanismConfig isOpen={showMechanismConfig} onClose={flipShowMechanismConfig} />
       <div className={styles.startMenuContent}>
-        <h1 className={styles.title}>M8S「幻狼招來」模擬器</h1>
+        <div className={styles.titleRow}>
+          <button
+            type="button"
+            className={styles.titleArrow}
+            aria-label="上一個機制"
+            onClick={() => switchTimeline('left')}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+            </svg>
+          </button>
+          <div className={styles.titleViewport}>
+            {outgoingTimeline && (
+              <h1
+                className={clsx(
+                  styles.title,
+                  styles.titleSliding,
+                  slideDirection === 'left' ? styles.slideOutLeft : styles.slideOutRight,
+                )}
+              >
+                {getSimulatorTitle(outgoingTimeline)}
+              </h1>
+            )}
+            <h1
+              className={clsx(
+                styles.title,
+                outgoingTimeline && styles.titleSliding,
+                outgoingTimeline &&
+                  (slideDirection === 'left' ? styles.slideInRight : styles.slideInLeft),
+              )}
+              onAnimationEnd={outgoingTimeline ? handleSlideEnd : undefined}
+            >
+              {getSimulatorTitle(timeline)}
+            </h1>
+          </div>
+          <button
+            type="button"
+            className={styles.titleArrow}
+            aria-label="下一個機制"
+            onClick={() => switchTimeline('right')}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+            </svg>
+          </button>
+        </div>
         <h4 className={styles.subtitle}>— 閃躲的同時打出技能連段 —</h4>
         <div className={styles.inputDeviceRow}>
           <SwitchButton
