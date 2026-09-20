@@ -1,6 +1,7 @@
 .wrapper {
   width: 250px;
   background: transparent;
+  position: relative;
 }
 
 .wide {
@@ -9,8 +10,30 @@
 
 .svg {
   display: block;
-  width: 100%;
-  height: auto;
+  width: auto;
+  height: 120px;
+  margin: 0 auto;
+}
+
+.svgLabel {
+  position: absolute;
+  text-wrap: nowrap;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.svgLabel.center {
+  top: 50%;
+  left: 50%;
+  transform: translateY(-50%) translateX(-50%);
+}
+
+.svgLabel.top {
+  top: 0;
+}
+
+.svgLabel.bottom {
+  bottom: 0;
 }
 
 .label {

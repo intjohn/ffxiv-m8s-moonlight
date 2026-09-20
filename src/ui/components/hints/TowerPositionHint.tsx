@@ -5,18 +5,20 @@ import styles from './hint.module.css';
 import { type PositionHintProps } from './types';
 import { getSameGroupRoles, PositionCondition } from './getSameGroupRoles';
 
-const OUTER_R = 160;
+const OUTER_R = 110;
 const GAP = 64;
 const PAD = 48;
 const CARDINAL_SLOT_R = OUTER_R - SMALL_R - 4;
-const CORNER_OFFSET = 72;
+const CORNER_OFFSET = 55;
 
 const LEFT_CX = PAD + OUTER_R;
 const RIGHT_CX = LEFT_CX + OUTER_R + GAP + OUTER_R;
 const CY = PAD + OUTER_R;
 
 const VIEW_W = RIGHT_CX + OUTER_R + PAD;
-const VIEW_H = CY + OUTER_R + PAD;
+const FULL_H = CY + OUTER_R + PAD;
+const VIEW_H = 240;
+
 
 const CARDINAL_SLOTS = [
   { x: LEFT_CX, y: CY - CARDINAL_SLOT_R },
@@ -55,9 +57,10 @@ const TowerPositionHint = ({ playerRole, strategy, className }: PositionHintProp
   const roleOrder = getSameGroupRoles(playerRole, { positionConditions, strategy });
   return (
     <div className={clsx(styles.wrapper, styles.wide, className)}>
+      <label className={styles.svgLabel}>踩塔</label>
       <svg
         className={styles.svg}
-        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+        viewBox={`0 ${FULL_H/2 - VIEW_H/2} ${VIEW_W} ${VIEW_H}`}
         xmlns="http://www.w3.org/2000/svg"
         role="img"
       >
