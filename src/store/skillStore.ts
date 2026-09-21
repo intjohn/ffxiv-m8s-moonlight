@@ -34,6 +34,7 @@ const DEFAULT_ACTION_STATES: Record<AllAction, ActionState> = {
   ability1: { isReady: false, isHighlighted: false },
   ability2: { isReady: false, isHighlighted: false },
   sprint: { isReady: true, isHighlighted: false },
+  armLength: { isReady: true, isHighlighted: false },
 };
 
 type SkillStore = SkillStoreState & SkillStoreActions;
@@ -52,6 +53,7 @@ export const useSkillStore = create<SkillStore>(set => ({
     ability1: { ...DEFAULT_ACTION_STATES.ability1 },
     ability2: { ...DEFAULT_ACTION_STATES.ability2 },
     sprint: { ...DEFAULT_ACTION_STATES.sprint },
+    armLength: { ...DEFAULT_ACTION_STATES.armLength },
   },
   setPrevCombo: value => set({ prevCombo: value }),
   setPrevAbility: value => set({ prevAbility: value }),
@@ -94,6 +96,7 @@ export const useSkillStore = create<SkillStore>(set => ({
         ability1: { ...DEFAULT_ACTION_STATES.ability1 },
         ability2: { ...DEFAULT_ACTION_STATES.ability2 },
         sprint: { ...DEFAULT_ACTION_STATES.sprint },
+        armLength: { ...DEFAULT_ACTION_STATES.armLength },
       },
     }),
 }));

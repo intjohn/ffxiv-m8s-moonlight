@@ -95,6 +95,16 @@ export class StateManager {
           'gainState',
         );
       }
+    } else if (state.type === 'refuseMove') {
+      this.gameContext.player?.setKnockbackDisabled(true);
+      const playerGroup = this.gameContext.player?.getGroup();
+      if (playerGroup) {
+        this.gameContext.floatingCombatTextManager?.playFloatingCombatText(
+          playerGroup,
+          state.label,
+          'gainState',
+        );
+      }
     }
   }
 
@@ -105,6 +115,16 @@ export class StateManager {
       this.gameContext.player?.setMoveSpeedFactor(
         this.gameContext.player?.getMoveSpeedFactor() / state.value,
       );
+      const playerGroup = this.gameContext.player?.getGroup();
+      if (playerGroup) {
+        this.gameContext.floatingCombatTextManager?.playFloatingCombatText(
+          playerGroup,
+          state.label,
+          'removeState',
+        );
+      }
+    } else if (state.type === 'refuseMove') {
+      this.gameContext.player?.setKnockbackDisabled(false);
       const playerGroup = this.gameContext.player?.getGroup();
       if (playerGroup) {
         this.gameContext.floatingCombatTextManager?.playFloatingCombatText(

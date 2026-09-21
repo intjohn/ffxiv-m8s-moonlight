@@ -39,6 +39,8 @@ export class ControllerBase {
   private btnJumpReleasedSubscribers: BtnSubscriber[] = [];
   private btnSprintPressedSubscribers: BtnSubscriber[] = [];
   private btnSprintReleasedSubscribers: BtnSubscriber[] = [];
+  private btnArmLengthPressedSubscribers: BtnSubscriber[] = [];
+  private btnArmLengthReleasedSubscribers: BtnSubscriber[] = [];
   private btnMainRotatePressedSubscribers: BtnSubscriber[] = [];
   private btnMainRotateReleasedSubscribers: BtnSubscriber[] = [];
   private btnSubRotatePressedSubscribers: BtnSubscriber[] = [];
@@ -78,6 +80,8 @@ export class ControllerBase {
     this._onBtnJumpReleased = this._onBtnJumpReleased.bind(this);
     this._onBtnSprintPressed = this._onBtnSprintPressed.bind(this);
     this._onBtnSprintReleased = this._onBtnSprintReleased.bind(this);
+    this._onBtnArmLengthPressed = this._onBtnArmLengthPressed.bind(this);
+    this._onBtnArmLengthReleased = this._onBtnArmLengthReleased.bind(this);
     this._onBtnMainRotatePressed = this._onBtnMainRotatePressed.bind(this);
     this._onBtnMainRotateReleased = this._onBtnMainRotateReleased.bind(this);
     this._onBtnSubRotatePressed = this._onBtnSubRotatePressed.bind(this);
@@ -176,6 +180,12 @@ export class ControllerBase {
   }
   subscribeBtnSprintReleased(s: BtnSubscriber) {
     this.btnSprintReleasedSubscribers.push(s);
+  }
+  subscribeBtnArmLengthPressed(s: BtnSubscriber) {
+    this.btnArmLengthPressedSubscribers.push(s);
+  }
+  subscribeBtnArmLengthReleased(s: BtnSubscriber) {
+    this.btnArmLengthReleasedSubscribers.push(s);
   }
   subscribeBtnMainRotatePressed(s: BtnSubscriber) {
     this.btnMainRotatePressedSubscribers.push(s);
@@ -288,6 +298,12 @@ export class ControllerBase {
   }
   _onBtnSprintReleased() {
     this.btnSprintReleasedSubscribers.forEach(s => s());
+  }
+  _onBtnArmLengthPressed() {
+    this.btnArmLengthPressedSubscribers.forEach(s => s());
+  }
+  _onBtnArmLengthReleased() {
+    this.btnArmLengthReleasedSubscribers.forEach(s => s());
   }
   _onBtnMainRotatePressed() {
     this.btnMainRotatePressedSubscribers.forEach(s => s());

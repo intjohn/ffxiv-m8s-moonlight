@@ -66,6 +66,14 @@ const HotBar = ({ disabled }: HotBarProps) => {
           disabled={disabled}
           ready={false}
         />
+        <BarButton
+          isSmall
+          actionId="armLength"
+          {...getHotBarLabel('armLength', keyboardBindCodeMap.armLength)}
+          onMouseDown={onButtonMouseDown}
+          disabled={disabled}
+          ready={false}
+        />
       </div>
       <div className={styles.skillRow}>
         <BarButton

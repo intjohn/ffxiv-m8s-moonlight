@@ -91,6 +91,8 @@ export class Character implements EffectCarrier, TetherTarget {
   private groundEffects: THREE.Group;
   private headEffects: THREE.Group;
 
+  private knockbackDisabled = false;
+
   private movingTarget: THREE.Vector3 | null = null;
 
   private cleanUpSkillCastListener = () => {};
@@ -663,6 +665,10 @@ export class Character implements EffectCarrier, TetherTarget {
     this.moveSpeedFactor = factor;
   }
 
+  setKnockbackDisabled(disabled: boolean) {
+    this.knockbackDisabled = disabled;
+  }
+
   addGroundEffect(effect: THREE.Object3D) {
     this.groundEffects.add(effect);
   }
@@ -690,6 +696,7 @@ export class Character implements EffectCarrier, TetherTarget {
   }
 
   knockBack(from: THREE.Vector3, distance: number, speed: number) {
+    if (this.knockbackDisabled) return;
     this.knockbackState = {
       direction: from.clone().sub(this.group.position).normalize().negate(),
       distance,

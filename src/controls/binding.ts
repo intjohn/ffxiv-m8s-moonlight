@@ -31,8 +31,12 @@ const gamepadButtonBindSlotSchemaV1 = z.enum([
   'ability2',
 ]);
 
-const keyboardBindSlotSchema = z.enum([...keyboardBindSlotSchemaV1.options, 'sprint']);
-const gamepadButtonBindSlotSchema = z.enum([...gamepadButtonBindSlotSchemaV1.options, 'sprint']);
+const keyboardBindSlotSchema = z.enum([...keyboardBindSlotSchemaV1.options, 'sprint', 'armLength']);
+const gamepadButtonBindSlotSchema = z.enum([
+  ...gamepadButtonBindSlotSchemaV1.options,
+  'sprint',
+  'armLength',
+]);
 const gamepadToggleBindSlotSchema = z.enum(['southPawSticks']);
 
 export type KeyboardBindSlot = z.infer<typeof keyboardBindSlotSchema>;
@@ -201,6 +205,7 @@ const DEFAULT_KEYBOARD_BIND = {
   ability1: { modifier: '', key: 'Digit5' },
   ability2: { modifier: '', key: 'Digit6' },
   sprint: { modifier: '', key: 'Digit7' },
+  armLength: { modifier: '', key: 'Digit8' },
 } as const satisfies z.infer<typeof keyboardBindPrototypeSchema>;
 
 const DEFAULT_GAMEPAD_BUTTON_BIND = {
@@ -212,6 +217,7 @@ const DEFAULT_GAMEPAD_BUTTON_BIND = {
   ability2: { key: 'DLeft', trigger: '' },
   jump: { key: 'A', trigger: '' },
   sprint: { key: 'DRight', trigger: '' },
+  armLength: { key: 'A', trigger: 'LT' },
 } as const satisfies z.infer<typeof gamepadButtonBindPrototypeSchema>;
 
 const DEFAULT_GAMEPAD_TOGGLE_BIND = {

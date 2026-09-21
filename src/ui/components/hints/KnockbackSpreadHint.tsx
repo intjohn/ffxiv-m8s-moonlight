@@ -79,7 +79,7 @@ const KnockbackSpreadHint = ({ playerRole, strategy, className }: PositionHintPr
       <label className={clsx(styles.svgLabel, styles.center)}>擊退</label>
       <svg
         className={styles.svg}
-        viewBox={`0 ${FULL_H/2 - VIEW_H/2} ${VIEW_W} ${VIEW_H}`}
+        viewBox={`0 ${FULL_H / 2 - VIEW_H / 2} ${VIEW_W} ${VIEW_H}`}
         xmlns="http://www.w3.org/2000/svg"
         role="img"
       >

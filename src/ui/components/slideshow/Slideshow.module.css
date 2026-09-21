@@ -72,7 +72,7 @@
   width: 8px;
   height: 8px;
   padding: 0;
-  border: 1px solid var(--ff-gold);
+  border: 1px solid var(--ff-text);
   border-radius: 50%;
   background: transparent;
   box-shadow: none;
@@ -88,5 +88,5 @@
 }
 
 .dotActive {
-  background: var(--ff-gold);
+  background: var(--ff-text);
 }

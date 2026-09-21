@@ -54,6 +54,12 @@ export class SkillSystem {
       fullCycle: ABILITY_CD_SEC,
       renderDone: true as boolean,
     },
+    armLength: {
+      remainingCd: 0,
+      prevRemainingCd: 0,
+      fullCycle: ABILITY_CD_SEC,
+      renderDone: true as boolean,
+    },
   } satisfies Record<AllAction, ActionCdState>;
   private cdRadarHandlers: Record<AllAction, CdRadarHandler[]> = {
     skill1: [],
@@ -63,6 +69,7 @@ export class SkillSystem {
     ability1: [],
     ability2: [],
     sprint: [],
+    armLength: [],
   };
   private windowReadyActions: AllAction[] = [];
   private windowHighlightedActions: AllAction[] = [];

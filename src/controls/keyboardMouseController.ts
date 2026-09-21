@@ -77,6 +77,7 @@ export class KeyboardMouseController extends ControllerBase {
       ability2: [this._onBtnAbility2Pressed, this._onBtnAbility2Released],
       jump: [this._onBtnJumpPressed, this._onBtnJumpReleased],
       sprint: [this._onBtnSprintPressed, this._onBtnSprintReleased],
+      armLength: [this._onBtnArmLengthPressed, this._onBtnArmLengthReleased],
     };
 
     this.configure();

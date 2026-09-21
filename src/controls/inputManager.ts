@@ -113,6 +113,7 @@ export class InputManager {
     controller.subscribeBtnAbility2Pressed(() => this.onAction('ability2'));
     controller.subscribeBtnJumpPressed(() => this.onJump());
     controller.subscribeBtnSprintPressed(() => this.onAction('sprint'));
+    controller.subscribeBtnArmLengthPressed(() => this.onAction('armLength'));
   }
 
   destroy(): void {

@@ -2,7 +2,7 @@ import type { KeyboardBindSlot, GamepadButtonBindSlot } from '@/controls/binding
 import { type BuffStateName } from './buffState';
 
 export type AttackAction = 'skill1' | 'skill2' | 'skill3' | 'skill4' | 'ability1' | 'ability2';
-export type AllAction = AttackAction | 'sprint';
+export type AllAction = AttackAction | 'sprint' | 'armLength';
 
 export const KEYBOARD_BIND_SLOT_TO_ACTION = {
   skill1: 'skill1',
@@ -13,6 +13,7 @@ export const KEYBOARD_BIND_SLOT_TO_ACTION = {
   ability2: 'ability2',
   jump: undefined,
   sprint: 'sprint',
+  armLength: 'armLength',
   up: undefined,
   down: undefined,
   left: undefined,
@@ -32,6 +33,7 @@ export const GAMEPAD_BUTTON_BIND_SLOT_TO_ACTION = {
   ability2: 'ability2',
   jump: 'jump',
   sprint: 'sprint',
+  armLength: 'armLength',
 } as const satisfies Partial<Record<GamepadButtonBindSlot, GamepadButtonAction>>;
 
 type SkillMetadata = {
@@ -143,6 +145,13 @@ export const ACTION_METADATA = {
     bonuses: [] as AbilityBonus[],
     cdSec: 60,
     buffState: ['sprint'] as BuffStateName[],
+  },
+  armLength: {
+    type: 'ability',
+    baseScore: 0,
+    bonuses: [] as AbilityBonus[],
+    cdSec: 120,
+    buffState: ['armLength'] as BuffStateName[],
   },
 } as const satisfies Partial<Record<AllAction, SkillMetadata | AbilityMetadata>>;
 

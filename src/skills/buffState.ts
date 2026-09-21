@@ -1,4 +1,4 @@
-type BuffType = 'moveSpeed';
+type BuffType = 'moveSpeed' | 'refuseMove';
 
 export type BuffState = {
   type: BuffType;
@@ -15,6 +15,13 @@ export const BUFF_STATE_METADATA = {
     value: 1.5,
     label: '疾跑',
     svgFilename: 'run.svg',
+  },
+  armLength: {
+    type: 'refuseMove',
+    durationSec: 6,
+    value: 0,
+    label: '不動',
+    svgFilename: 'hand.svg',
   },
 } as const satisfies Record<string, BuffState>;
 

@@ -108,7 +108,9 @@ const RoundingPositionHint = ({ playerRole, strategy, className }: PositionHintP
   const viewBoxY = showBottomHalf ? 240 : 0;
   return (
     <div className={clsx(styles.wrapper, className)}>
-      <label className={clsx(styles.svgLabel, showBottomHalf ? styles.bottom : styles.top)}>迴避直線攻擊</label>
+      <label className={clsx(styles.svgLabel, showBottomHalf ? styles.bottom : styles.top)}>
+        迴避直線攻擊
+      </label>
       <svg
         className={styles.svg}
         viewBox={`0 ${viewBoxY} 500 240`}

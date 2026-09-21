@@ -140,6 +140,10 @@ export class GamepadController extends ControllerBase {
         press: () => this._onBtnSprintPressed(),
         release: () => this._onBtnSprintReleased(),
       },
+      armLength: {
+        press: () => this._onBtnArmLengthPressed(),
+        release: () => this._onBtnArmLengthReleased(),
+      },
     };
 
     // Build bind code to handler map

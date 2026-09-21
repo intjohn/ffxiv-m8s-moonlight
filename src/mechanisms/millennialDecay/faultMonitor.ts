@@ -164,7 +164,7 @@ export class FaultMonitor {
     this.eventListenerCleaners.push(
       this.timelineEvents.on('lineAoeResolved', ({ index, targets }) => {
         if (targets.includes(this.player)) {
-          this.faultManager.addFault(new HitByLineAoeFault(index));
+          this.faultManager.addFault(new HitByLineAoeFault(index + 1));
           if (this.player.getIsDown()) this.stop();
         }
       }),
