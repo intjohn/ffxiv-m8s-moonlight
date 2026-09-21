@@ -10,8 +10,8 @@ export type MechanismConfigProps = {
 };
 
 const MechanismConfig = ({ isOpen, onClose }: MechanismConfigProps) => {
-  const spreadStrategy = useGameStore(state => state.spreadStrategy);
-  const setSpreadStrategy = useGameStore(state => state.setSpreadStrategy);
+  const spreadStrategy = useGameStore(state => state.strategyId);
+  const setSpreadStrategy = useGameStore(state => state.setStrategyId);
   const forceSecondPatch = useGameStore(state => state.forceSecondPatch);
   const setForceSecondPatch = useGameStore(state => state.setForceSecondPatch);
 

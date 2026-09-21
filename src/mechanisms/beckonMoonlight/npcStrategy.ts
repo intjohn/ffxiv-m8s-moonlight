@@ -14,6 +14,8 @@ import {
 } from './positions.ts';
 import { z } from 'zod';
 import { BeckonMoonlightEventSystem } from './beckonMoonlightEvents.ts';
+import { StrategyId } from '../strategyCollection.ts';
+import { logicTicker } from '@/ticker/ticker.ts';
 
 export type NpcState = 'wait' | 'spread' | 'stack' | 'hold' | 'reposition';
 
@@ -33,10 +35,11 @@ export class NpcStrategyAI {
   private stackRole: PartyRoleName | null = null;
   private eventListenerCleaners: (() => void)[] = [];
   private cleaveSafeNormals: { x: number; z: number }[] = [];
+  private cleanupLogicUpdate: (() => void) | null = null;
 
   constructor(
     private npcs: Character[],
-    private strategy: SpreadStrategy,
+    private strategy: StrategyId,
   ) {
     for (const npc of npcs) {
       this.npcStates.set(npc.getRole(), 'wait');
@@ -48,6 +51,12 @@ export class NpcStrategyAI {
       cleaner();
     }
     this.eventListenerCleaners = [];
+
+    if (this.cleanupLogicUpdate) {
+      this.cleanupLogicUpdate();
+    }
+    this.cleanupLogicUpdate = logicTicker.add(({ delta }) => this.update(delta));
+
     // Clone spawned, record safe angles.
     this.cleaveSafeNormals = [];
     this.eventListenerCleaners.push(

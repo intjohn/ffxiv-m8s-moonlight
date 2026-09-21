@@ -22,10 +22,8 @@ import { ALL_ROLES, type PartyRoleName } from '@/party/partyRole';
 import { Arena } from './scene/arena.ts';
 import { Environment } from './scene/environment.ts';
 import { FloatingCombatTextManager } from './combat/floatingCombatText.ts';
-import { BeckonMoonlightMechanic } from './mechanisms/beckonMoonlight/beckonMoonlight.ts';
 import { playBgm, playSfx, preloadAudio, stopBgm } from './audio/audioManager.ts';
 import { COUNTDOWN_DURATION } from './mechanisms/beckonMoonlight/timing.ts';
-import { NpcStrategyAI } from './mechanisms/beckonMoonlight/npcStrategy.ts';
 import { getSkillSystem, SkillSystem } from './skills/skillSystem.ts';
 import { SkillCaster } from './skills/skillCaster.ts';
 import { InputManager, Movement } from './controls/inputManager.ts';
@@ -41,7 +39,7 @@ import { logicTicker, canvasTicker } from './ticker/ticker.ts';
 import { materialManager } from './utils/materialManager.ts';
 import { faultManager } from './faults/faultManager.ts';
 import { Timeline } from './types/timeline.ts';
-import { MillennialDecayTimeline } from './mechanisms/millennialDecay/millennialDecayTimeline.ts';
+import { createTimeline } from './mechanisms/timelineFactory.ts';
 
 const DEFAULT_ROLE_POSITIONS: Record<PartyRoleName, { x: number; z: number; rotation: number }> = {
   MT: { x: -1.5, z: 0, rotation: Math.PI / 2 },
@@ -69,7 +67,6 @@ export class Game {
   private allCharacters: Character[] = [];
   private inputManager!: InputManager;
   private timeline!: Timeline;
-  private npcAI!: NpcStrategyAI;
   private skills!: SkillSystem;
   private gameContext: GameContext;
   private stateManager!: StateManager;
@@ -198,15 +195,15 @@ export class Game {
     this.controlEnabled = true;
     this.inputManager.enable();
 
-    this.npcAI = new NpcStrategyAI(this.npcs, useGameStore.getState().spreadStrategy);
-
-    // this.timeline = new BeckonMoonlightMechanic(this.scene, this.allCharacters, this.npcAI);
-    this.timeline = new MillennialDecayTimeline(
+    this.timeline = createTimeline(
       this.scene,
       this.allCharacters,
       this.arena,
-      'game8',
-      faultManager,
+      useGameStore.getState().timeline,
+      {
+        strategyId: useGameStore.getState().strategyId,
+        faultManager: faultManager,
+      },
     );
 
     useGameStore.getState().setGameState('playing');
@@ -443,7 +440,6 @@ export class Game {
       this.updatePlayer(dt, movement);
       this.updateCamera(movement);
 
-      this.npcAI?.update(dt);
       this.skillCaster.update(dt);
 
       this.arena.applyDeadZone(this.npcs);

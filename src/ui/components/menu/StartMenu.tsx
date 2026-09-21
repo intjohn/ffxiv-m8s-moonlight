@@ -12,8 +12,6 @@ import MechanismConfig from './MechanismConfig';
 import { prefetchGameChunks } from '@/gameChunks';
 import { getTimelineName, M8S_TIMELINES, type M8sTimeline } from '@/mechanisms/m8sTimeline';
 import MillennialDecayHint from '../hints/MillennialDecayHint';
-import { type SpreadStrategy } from '@/mechanisms/beckonMoonlight/npcStrategy';
-import { type MillennialDecayStrategy } from '@/mechanisms/millennialDecay/strategies';
 
 const KEYBOARD_HINT = (
   <>
@@ -53,16 +51,12 @@ function getSimulatorTitle(timeline: M8sTimeline) {
   return `M8S「${getTimelineName(timeline)}」模擬器`;
 }
 
-function toDecayStrategy(spreadStrategy: SpreadStrategy): MillennialDecayStrategy {
-  return spreadStrategy === 'Game8' ? 'game8' : 'mmw';
-}
-
 const StartMenu = () => {
   const inputDevice = useGameStore(state => state.inputDevice);
   const setInputDevice = useGameStore(state => state.setInputDevice);
   const gameMode = useGameStore(state => state.gameMode);
   const setGameMode = useGameStore(state => state.setGameMode);
-  const spreadStrategy = useGameStore(state => state.spreadStrategy);
+  const strategyId = useGameStore(state => state.strategyId);
   const playerRole = useGameStore(state => state.playerRole);
   const setPlayerRole = useGameStore(state => state.setPlayerRole);
   const [showDetailConfig, setShowDetailConfig] = useState(false);
@@ -101,11 +95,9 @@ const StartMenu = () => {
 
   const renderHint = (hintTimeline: M8sTimeline) => {
     if (hintTimeline === 'Moonlight') {
-      return <SpreadHint spreadStrategy={spreadStrategy} playerRole={playerRole} />;
+      return <SpreadHint spreadStrategy={strategyId} playerRole={playerRole} />;
     }
-    return (
-      <MillennialDecayHint playerRole={playerRole} strategy={toDecayStrategy(spreadStrategy)} />
-    );
+    return <MillennialDecayHint playerRole={playerRole} strategy={strategyId} />;
   };
 
   const startGame = useCallback(() => {
@@ -202,7 +194,7 @@ const StartMenu = () => {
           {gameMode === 'normal' ? NORMAL_HINT : TRAINING_HINT}
         </div>
         <div className={styles.roleSelectTitle}>
-          選擇團隊角色 ({spreadStrategy})
+          選擇團隊角色 ({strategyId})
           <GearButton onClick={flipShowMechanismConfig} className={styles.gearButton} />
         </div>
         <SwitchButton

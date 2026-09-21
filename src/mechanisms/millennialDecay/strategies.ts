@@ -1,6 +1,7 @@
 import { PartyRoleName } from '@/party/partyRole';
+import { TIMELINES } from '../timelineCollection';
 
-export type MillennialDecayStrategy = 'game8' | 'mmw';
+export type MillennialDecayStrategy = (typeof TIMELINES.MDecay.strategies)[number];
 
 export type RoleStrategy = {
   startsInWest: boolean;
@@ -78,12 +79,12 @@ type StrategyData = {
 };
 
 const STRATEGY_MAP = {
-  game8: {
+  Game8: {
     roleStrategy: GAME8_ROLE_STRATEGY,
     dpsTowerOrder: GAME8_DPS_TOWER_ORDER,
     thTowerOrder: GAME8_TH_TOWER_ORDER,
   },
-  mmw: {
+  MMW: {
     roleStrategy: MMW_ROLE_STRATEGY,
     dpsTowerOrder: MMW_DPS_TOWER_ORDER,
     thTowerOrder: MMW_TH_TOWER_ORDER,

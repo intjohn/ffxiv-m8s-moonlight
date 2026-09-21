@@ -1,7 +1,6 @@
 import type { Character } from '@/character/character';
 import { AssignedAoe } from '@/effects/assignedAoe/assignedAoe';
 import { canvasTicker, logicTicker } from '@/ticker/ticker';
-import { type PartyRoleName } from '@/party/partyRole';
 
 export const AOE_RADIUS = 6.4;
 

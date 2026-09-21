@@ -15,7 +15,7 @@ const HEAD_FADE_OUT_DELAY = 0.8;
 
 const WOLF_HEADS_COUNT = 5;
 const WOLF_HEAD_COLOR = 0xbcf5aa;
-const WOLF_HEAD_SIZE = 3.5;
+const WOLF_HEAD_SIZE = 3;
 const WOLF_HEAD_ALTITUDE = 2;
 const AOE_TELEGRAPH_COLOR = 0xfcac56;
 const AOE_BURST_COLOR = 0xdeffaa;
@@ -62,7 +62,7 @@ export class LineWolfHeads {
 
     this.startAngle = Math.random() < 0.5 ? Math.PI : 0;
     this.stepAngle = Math.random() < 0.5 ? Math.PI / WOLF_HEADS_COUNT : -Math.PI / WOLF_HEADS_COUNT;
-    this.wolfHeadsRadius = arena.getFieldRadius() * 1.15;
+    this.wolfHeadsRadius = arena.getFieldRadius() * 0.95;
     this.aoeLength = arena.getFieldRadius() * 2.5;
     this.aoeWidth = AOE_WIDTH;
 
