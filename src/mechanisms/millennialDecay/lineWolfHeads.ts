@@ -6,6 +6,7 @@ import { Character } from '@/character/character';
 import { eventTimer } from '@/events/eventTimer';
 import { WolfHead } from './wolfHead';
 import { MillennialDecayOptions } from '@/mechanisms/timelineOptions';
+import { playSfx } from '@/audio/audioManager';
 
 export const ATTACK_INTERVAL = 1.8;
 export const TELEGRAPH_DURATION = 1;
@@ -103,6 +104,7 @@ export class LineWolfHeads {
           },
           onBurst: () => {
             targetsHit.forEach(c => c.takeDamage(DAMAGE_AMOUNT));
+            playSfx('windAttack');
           },
         }),
         position,

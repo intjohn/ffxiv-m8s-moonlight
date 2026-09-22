@@ -141,7 +141,7 @@ export class MillennialDecayTimeline implements Timeline {
       wave1KnockbackFireDelay + LINE_WOLF_ATTACK_INTERVAL * 4 + LINE_WOLF_ATTACK_ANIMATION_DELAY;
     const healDelay = pizzaTowersShowDelay + 0.8;
     const wave2KockbackFireDelay = pizzaTowersShowDelay + 3.5;
-    const pizzaTowersFireDelay = wave2KockbackFireDelay + 2.3;
+    const pizzaTowersFireDelay = wave2KockbackFireDelay + 2.0;
     const completeDelay = pizzaTowersFireDelay + 3.5;
 
     this.stage = 'patch1Aoe';

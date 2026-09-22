@@ -1,3 +1,4 @@
+import { playSfx } from '@/audio/audioManager';
 import type { Character } from '@/character/character';
 import { CircleMark } from '@/effects/circleMark/circleMark';
 import { PillarExplosion } from '@/effects/pillarExplosion/pillarExplosion';
@@ -66,6 +67,7 @@ export class Pick4Aoe {
       for (const c of targetsHit) {
         c.takeDamage(DAMAGE_AMOUNT);
       }
+      playSfx('windBurst', target.getGroup());
       this.onDamage?.(target, targetsHit);
     }
     this.assignedTargets = [];

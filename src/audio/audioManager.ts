@@ -9,7 +9,10 @@ export type SfxName =
   | 'playerAttackHit'
   | 'jump'
   | 'countdown'
-  | 'countdownEnd';
+  | 'countdownEnd'
+  | 'contiWarning'
+  | 'windAttack'
+  | 'windBurst';
 
 const SFX_MAP: Record<SfxName, string> = {
   cloneCleave: 'ビーム砲1.mp3',
@@ -19,6 +22,9 @@ const SFX_MAP: Record<SfxName, string> = {
   jump: 'ペタッ.mp3',
   countdown: 'キャンセル1.mp3',
   countdownEnd: '決定ボタンを押す17.mp3',
+  contiWarning: 'メニューを開く2.mp3',
+  windAttack: 'パンチの風切り音（スローモーション）2.mp3',
+  windBurst: '大パンチ.mp3',
 };
 
 const BGM_URL = '/retropark.mp3';

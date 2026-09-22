@@ -9,6 +9,7 @@ import { WaveTether } from '@/effects/waveTether/waveTether';
 import { PillarExplosion } from '@/effects/pillarExplosion/pillarExplosion';
 import { logicTicker } from '@/ticker/ticker';
 import { MillennialDecayOptions } from '@/mechanisms/timelineOptions';
+import { playSfx } from '@/audio/audioManager';
 
 const WOLF_HEAD_COLOR = 0xbcf5aa;
 const WOLF_HEAD_SIZE = 2.5;
@@ -240,6 +241,7 @@ export class PizzaTowers {
         for (const c of this.characters) {
           c.takeDamage(TOWER_BURST_DAMAGE_AMOUNT);
         }
+        playSfx('windBurst', tower.object);
       }
       tower.detach();
     }
@@ -251,6 +253,7 @@ export class PizzaTowers {
         c.takeDamage(tether.isEnhanced() ? ENHANCED_PIZZA_DAMAGE_AMOUNT : PIZZA_DAMAGE_AMOUNT);
       }
       this.onPizzaBurst?.(tetherTarget, targetsHit, tether.isEnhanced());
+      playSfx('windAttack');
     }
   }
 

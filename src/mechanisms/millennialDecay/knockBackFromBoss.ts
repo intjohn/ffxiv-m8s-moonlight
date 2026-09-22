@@ -5,6 +5,7 @@ import { KnockbackTelegraph } from '@/effects/knockbackTelegraph/knockbackTelegr
 import { eventTimer } from '@/events/eventTimer';
 import { FIELD_RADIUS, DANGER_ZONE_RADIUS, GROUND_MARK_HEIGHT } from '@/constants';
 import { PillarExplosion } from '@/effects/pillarExplosion/pillarExplosion';
+import { playSfx } from '@/audio/audioManager';
 
 const TELEGRAPH_RADIUS = FIELD_RADIUS * 1.5;
 export const KNOCKBACK_RADIUS = DANGER_ZONE_RADIUS * 0.72;
@@ -30,6 +31,7 @@ export class KnockBackFromBoss {
   private telegraphing = false;
   private pillarExplosion: PillarExplosion;
   private destroyed = false;
+  private clearSfxTimer: (() => void) | null = null;
 
   constructor(props: KnockBackFromBossProps) {
     const { characters, arena, scene } = props;
@@ -55,6 +57,7 @@ export class KnockBackFromBoss {
       const timeoutId = eventTimer.setTimeout(() => this.fire(), countdown);
       this.clearTimer = () => eventTimer.clearTimeout(timeoutId);
     }
+    this.playContiWarning();
   }
 
   cancel() {
@@ -62,6 +65,7 @@ export class KnockBackFromBoss {
       this.clearTimer();
       this.clearTimer = null;
     }
+    this.stopContiWarning();
     this.telegraphing = false;
     this.knockbackTelegraph.detach();
   }
@@ -70,6 +74,8 @@ export class KnockBackFromBoss {
     if (!this.telegraphing || this.destroyed) return;
     this.telegraphing = false;
     this.knockbackTelegraph.detach();
+    this.stopContiWarning();
+
     this.characters.forEach(c =>
       c.knockBack(this.getBossPosition(), KNOCKBACK_RADIUS, KNOCKBACK_SPEED),
     );
@@ -78,6 +84,7 @@ export class KnockBackFromBoss {
     this.pillarExplosion.setPosition(
       new THREE.Vector3(bossPosition.x, GROUND_MARK_HEIGHT, bossPosition.z),
     );
+    playSfx('windBurst');
   }
 
   setCharacters(characters: Character[]) {
@@ -87,6 +94,7 @@ export class KnockBackFromBoss {
   destroy() {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.stopContiWarning();
     if (this.clearTimer) {
       this.clearTimer();
       this.clearTimer = null;
@@ -99,5 +107,18 @@ export class KnockBackFromBoss {
     const bossPosition = new THREE.Vector3();
     this.arena.getCenterBoss().getWorldPosition(bossPosition);
     return bossPosition;
+  }
+
+  private playContiWarning() {
+    playSfx('contiWarning');
+    const timeoutId = eventTimer.setTimeout(() => this.playContiWarning(), 1);
+    this.clearSfxTimer = () => eventTimer.clearTimeout(timeoutId);
+  }
+
+  private stopContiWarning() {
+    if (this.clearSfxTimer) {
+      this.clearSfxTimer();
+      this.clearSfxTimer = null;
+    }
   }
 }
