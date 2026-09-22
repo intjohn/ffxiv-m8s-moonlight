@@ -8,6 +8,7 @@ import { ShuttleOctahedron } from '@/effects/shuttleOctahedron/shuttleOctahedron
 import { WaveTether } from '@/effects/waveTether/waveTether';
 import { PillarExplosion } from '@/effects/pillarExplosion/pillarExplosion';
 import { logicTicker } from '@/ticker/ticker';
+import { MillennialDecayOptions } from '@/mechanisms/timelineOptions';
 
 const WOLF_HEAD_COLOR = 0xbcf5aa;
 const WOLF_HEAD_SIZE = 2.5;
@@ -55,6 +56,7 @@ export interface PizzaTowersProps {
     damageTargets: Character[],
     isEnhanced: boolean,
   ) => void;
+  forceTowerPosition?: MillennialDecayOptions['towerPositioningPattern'];
 }
 
 type WolfHeadData = {
@@ -100,13 +102,15 @@ export class PizzaTowers {
     | null = null;
 
   constructor(props: PizzaTowersProps) {
-    const { characters, arena, scene } = props;
+    const { characters, arena, scene, forceTowerPosition } = props;
     this.onTowerResolved = props.onTowerResolved || null;
     this.onPizzaBurst = props.onPizzaBurst || null;
     this.characters = characters;
     this.scene = scene;
 
-    this.wolfStartAngle = Math.random() < 0.5 ? 0 : -Math.PI / 4;
+    const wolfsInCross = forceTowerPosition ? forceTowerPosition === 'corner' : Math.random() < 0.5;
+    this.wolfStartAngle = wolfsInCross ? 0 : -Math.PI / 4;
+
     const towerstartAngle = this.wolfStartAngle + Math.PI / 4;
     const aoeLength = (arena.getFieldRadius() + WOLF_DISTANCE) * 1.2;
     const angleStep = Math.PI / 2;

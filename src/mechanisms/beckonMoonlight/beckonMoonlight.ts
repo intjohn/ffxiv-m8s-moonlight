@@ -39,6 +39,7 @@ import { BeckonMoonlightEventSystem } from './beckonMoonlightEvents.ts';
 import type { NpcStrategyAI } from './npcStrategy.ts';
 import { FaultMonitor } from './faults.ts';
 import { canvasTicker, logicTicker } from '@/ticker/ticker.ts';
+import { type BeckonMoonlightOptions } from '@/mechanisms/timelineOptions';
 
 export type MechanicPhase =
   | 'countdown'
@@ -72,13 +73,10 @@ function getRandomPatchGroup(): PatchGroup {
   return Math.random() < 0.5 ? 'dps' : 'tankHealer';
 }
 
-function getPlayerPatchGroup(): PatchGroup {
-  const playerRole = useGameStore.getState().playerRole;
-  return playerRole.startsWith('D') ? 'dps' : 'tankHealer';
-}
-
-function getAnotherPatchGroup(group: PatchGroup): PatchGroup {
-  return group === 'dps' ? 'tankHealer' : 'dps';
+function getPatchGroup(options?: BeckonMoonlightOptions): PatchGroup {
+  if (options?.aoeAssignmentPattern === 'dpsFirst') return 'dps';
+  if (options?.aoeAssignmentPattern === 'thFirst') return 'tankHealer';
+  return getRandomPatchGroup();
 }
 
 export class BeckonMoonlightMechanic implements Timeline {
@@ -101,6 +99,7 @@ export class BeckonMoonlightMechanic implements Timeline {
     scene: THREE.Scene,
     characters: Character[],
     private readonly npcStrategy: NpcStrategyAI,
+    private readonly timelineOptions?: BeckonMoonlightOptions,
   ) {
     this.scene = scene;
     this.state = this.createInitialState();
@@ -133,9 +132,7 @@ export class BeckonMoonlightMechanic implements Timeline {
       patch2StackRole: null,
       safeHalf: null,
       cleaveIndex: 0,
-      patch1Group: useGameStore.getState().forceSecondPatch
-        ? getAnotherPatchGroup(getPlayerPatchGroup())
-        : getRandomPatchGroup(),
+      patch1Group: getPatchGroup(this.timelineOptions),
     };
   }
 

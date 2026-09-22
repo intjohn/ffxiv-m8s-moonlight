@@ -8,15 +8,16 @@ import { clampTiltCamera, loadTiltCamera, saveTiltCamera } from '@/camera/tiltCa
 import { loadDisableCameraPivot, saveDisableCameraPivot } from '@/controls/cameraPivot';
 import { type BuffStateName } from '@/skills/buffState';
 import { loadAudioVolume, saveAudioVolume } from '@/audio/audioVolume';
-import { type M8sTimeline, m8sTimelineSchema } from '@/mechanisms/m8sTimeline';
+import { type TimelineId, timelineIdSchema } from '@/mechanisms/timelineCollection';
 import { type StrategyId, strategyIdSchema } from '@/mechanisms/strategyCollection';
+import { type TimelineOptions, timelineOptionsSchema } from '@/mechanisms/timelineOptions';
 
 const GAME_MODE_STORAGE_KEY = 'gameMode';
 const PLAYER_ROLE_STORAGE_KEY = 'playerRole';
 const GAMEPAD_TRIGGER_MODE_STORAGE_KEY = 'gamepadTriggerMode';
-const FORCE_SECOND_PATCH_STORAGE_KEY = 'forceSecondPatch';
 const STRATEGY_STORAGE_KEY = 'spreadStrategy';
 const TIMELINE_STORAGE_KEY = 'timeline';
+const TIMELINE_OPTIONS_STORAGE_KEY = 'timelineOptions';
 
 // Type of gamepad trigger mode
 const gamepadTriggerModeSchema = z.enum(['oneClick', 'hold', 'both']);
@@ -45,18 +46,20 @@ function saveStrategy(strategyId: StrategyId) {
   localStorage.setItem(STRATEGY_STORAGE_KEY, strategyId);
 }
 
-// Force second patch
+const DEFAULT_TIMELINE_OPTIONS: TimelineOptions = {};
 
-function loadForceSecondPatch(): boolean {
-  return z
-    .enum(['true', 'True', 'TRUE'])
-    .transform(value => value.toLowerCase() === 'true')
-    .catch(false)
-    .parse(localStorage.getItem(FORCE_SECOND_PATCH_STORAGE_KEY));
+function loadTimelineOptions(): TimelineOptions {
+  try {
+    const raw = localStorage.getItem(TIMELINE_OPTIONS_STORAGE_KEY);
+    if (!raw) return DEFAULT_TIMELINE_OPTIONS;
+    return timelineOptionsSchema.catch(DEFAULT_TIMELINE_OPTIONS).parse(JSON.parse(raw));
+  } catch {
+    return DEFAULT_TIMELINE_OPTIONS;
+  }
 }
 
-function saveForceSecondPatch(forceSecondPatch: boolean) {
-  localStorage.setItem(FORCE_SECOND_PATCH_STORAGE_KEY, forceSecondPatch.toString());
+function saveTimelineOptions(timelineOptions: TimelineOptions) {
+  localStorage.setItem(TIMELINE_OPTIONS_STORAGE_KEY, JSON.stringify(timelineOptions));
 }
 
 // Type of game mode
@@ -89,11 +92,11 @@ function savePlayerRole(role: PartyRoleName) {
   localStorage.setItem(PLAYER_ROLE_STORAGE_KEY, role);
 }
 
-function loadTimeline(): M8sTimeline {
-  return m8sTimelineSchema.catch('Moonlight').parse(localStorage.getItem(TIMELINE_STORAGE_KEY));
+function loadTimeline(): TimelineId {
+  return timelineIdSchema.catch('Moonlight').parse(localStorage.getItem(TIMELINE_STORAGE_KEY));
 }
 
-function saveTimeline(timeline: M8sTimeline) {
+function saveTimeline(timeline: TimelineId) {
   localStorage.setItem(TIMELINE_STORAGE_KEY, timeline);
 }
 
@@ -111,7 +114,7 @@ type GameStoreState = {
   gamepadTriggerMode: GamepadTriggerMode;
   audioVolume: number;
   strategyId: StrategyId;
-  forceSecondPatch: boolean;
+  timelineOptions: TimelineOptions;
   gameState: GameState;
   logicFps: number;
   renderFps: number;
@@ -119,7 +122,7 @@ type GameStoreState = {
   playerDown: boolean;
   playerRole: PartyRoleName;
   playerStates: PlayerState[];
-  timeline: M8sTimeline;
+  timeline: TimelineId;
 };
 
 type GameStoreActions = {
@@ -131,7 +134,7 @@ type GameStoreActions = {
   setGamepadTriggerMode: (gamepadTriggerMode: GamepadTriggerMode) => void;
   setAudioVolume: (audioVolume: number) => void;
   setStrategyId: (strategyId: StrategyId) => void;
-  setForceSecondPatch: (forceSecondPatch: boolean) => void;
+  setTimelineOption: (timelineId: TimelineId, key: string, value: string | undefined) => void;
   setGameState: (gameState: GameState) => void;
   setLogicFps: (logicFps: number) => void;
   setRenderFps: (renderFps: number) => void;
@@ -140,7 +143,7 @@ type GameStoreActions = {
   setPlayerRole: (role: PartyRoleName) => void;
   updatePlayerStates: (playerStates: PlayerState[]) => void;
   resetSession: () => void;
-  setTimeline: (timeline: M8sTimeline) => void;
+  setTimeline: (timeline: TimelineId) => void;
 };
 
 type GameStore = GameStoreState & GameStoreActions;
@@ -155,7 +158,7 @@ export const useGameStore = create(
     gamepadTriggerMode: loadGamepadTriggerMode(),
     audioVolume: loadAudioVolume(),
     strategyId: loadStrategy(),
-    forceSecondPatch: loadForceSecondPatch(),
+    timelineOptions: loadTimelineOptions(),
     gameState: 'menu',
     logicFps: 0,
     renderFps: 0,
@@ -197,9 +200,21 @@ export const useGameStore = create(
       saveStrategy(strategyId);
       set({ strategyId });
     },
-    setForceSecondPatch: (forceSecondPatch: boolean) => {
-      saveForceSecondPatch(forceSecondPatch);
-      set({ forceSecondPatch });
+    setTimelineOption: (timelineId: TimelineId, key: string, value: string | undefined) => {
+      set(state => {
+        const prevForTimeline = { ...(state.timelineOptions[timelineId] ?? {}) };
+        if (value === undefined) {
+          delete prevForTimeline[key as keyof typeof prevForTimeline];
+        } else {
+          (prevForTimeline as Record<string, string>)[key] = value;
+        }
+        const timelineOptions: TimelineOptions = {
+          ...state.timelineOptions,
+          [timelineId]: prevForTimeline,
+        };
+        saveTimelineOptions(timelineOptions);
+        return { timelineOptions };
+      });
     },
     setGameState: (gameState: GameState) => set({ gameState }),
     setLogicFps: (logicFps: number) => set({ logicFps }),
@@ -211,7 +226,7 @@ export const useGameStore = create(
       set({ playerRole: role });
     },
     updatePlayerStates: (playerStates: PlayerState[]) => set({ playerStates }),
-    setTimeline: (timeline: M8sTimeline) => {
+    setTimeline: (timeline: TimelineId) => {
       saveTimeline(timeline);
       set({ timeline });
     },

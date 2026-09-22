@@ -7,5 +7,42 @@
     "pizzaMurderer": "Baiting fan attack on teammates {{targets}}.",
     "pizzaVictim": "Took fan attack damage from teammates {{sources}}.",
     "enhancedPizzaDamage": "Didn't move far enought from the fan attack."
+  },
+  "options": {
+    "lineWolfStartPosition": {
+      "description": "Force the line AOE starts from:",
+      "labels": {
+        "north": "North",
+        "south": "South"
+      }
+    },
+    "lineWolfDirection": {
+      "description": "Force the line AOE rotates in:",
+      "labels": {
+        "clockwise": "Clockwise",
+        "counterclockwise": "Counter-clockwise"
+      }
+    },
+    "towerPositioningPattern": {
+      "description": "Force the tower positioning pattern:",
+      "labels": {
+        "cross": "Cardinal",
+        "corner": "Diagonal"
+      }
+    },
+    "aoeAssignmentPattern": {
+      "description": "Force the AOE assignment pattern:",
+      "labels": {
+        "dpsFirst": "DPS first",
+        "thFirst": "Tank/Healer first"
+      }
+    },
+    "tetherAssignment": {
+      "description": "Force the fan AOE baited by:",
+      "labels": {
+        "dps": "DPS",
+        "th": "Tank/Healer"
+      }
+    }
   }
 }

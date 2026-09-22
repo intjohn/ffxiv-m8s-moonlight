@@ -10,7 +10,7 @@ import DetailConfig from './DetailConfig';
 import { useGameStore } from '@/store/gameStore';
 import MechanismConfig from './MechanismConfig';
 import { prefetchGameChunks } from '@/gameChunks';
-import { getTimelineName, M8S_TIMELINES, type M8sTimeline } from '@/mechanisms/m8sTimeline';
+import { getTimelineName, TIMELINES, type TimelineId } from '@/mechanisms/timelineCollection';
 import MillennialDecayHint from '../hints/MillennialDecayHint';
 
 const KEYBOARD_HINT = (
@@ -47,9 +47,11 @@ const TRAINING_HINT = (
   </>
 );
 
-function getSimulatorTitle(timeline: M8sTimeline) {
+function getSimulatorTitle(timeline: TimelineId) {
   return `M8S「${getTimelineName(timeline)}」模擬器`;
 }
+
+const TIMELINE_IDS = Object.keys(TIMELINES) as [TimelineId, ...TimelineId[]];
 
 const StartMenu = () => {
   const inputDevice = useGameStore(state => state.inputDevice);
@@ -64,7 +66,7 @@ const StartMenu = () => {
   const setGameState = useGameStore(state => state.setGameState);
   const timeline = useGameStore(state => state.timeline);
   const setTimeline = useGameStore(state => state.setTimeline);
-  const [outgoingTimeline, setOutgoingTimeline] = useState<M8sTimeline | null>(null);
+  const [outgoingTimeline, setOutgoingTimeline] = useState<TimelineId | null>(null);
   const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('left');
   const isSlidingRef = useRef(false);
 
@@ -74,9 +76,9 @@ const StartMenu = () => {
         return;
       }
       const current = useGameStore.getState().timeline;
-      const index = M8S_TIMELINES.indexOf(current);
+      const index = TIMELINE_IDS.indexOf(current);
       const delta = direction === 'left' ? -1 : 1;
-      const next = M8S_TIMELINES[(index + delta + M8S_TIMELINES.length) % M8S_TIMELINES.length];
+      const next = TIMELINE_IDS[(index + delta + TIMELINE_IDS.length) % TIMELINE_IDS.length];
       if (next === current) {
         return;
       }
@@ -93,7 +95,7 @@ const StartMenu = () => {
     setOutgoingTimeline(null);
   }, []);
 
-  const renderHint = (hintTimeline: M8sTimeline) => {
+  const renderHint = (hintTimeline: TimelineId) => {
     if (hintTimeline === 'Moonlight') {
       return <SpreadHint spreadStrategy={strategyId} playerRole={playerRole} />;
     }

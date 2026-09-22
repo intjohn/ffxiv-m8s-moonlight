@@ -3,6 +3,8 @@ import clsx from 'clsx';
 import styles from './MechanismConfig.module.css';
 import SwitchButton from '../switchButton/SwitchButton';
 import { useGameStore } from '@/store/gameStore';
+import { useTranslation } from 'react-i18next';
+import { TIMELINE_I18N_NS, TIMELINE_OPTION_DEFS } from '@/mechanisms/timelineOptions';
 
 export type MechanismConfigProps = {
   isOpen: boolean;
@@ -10,10 +12,16 @@ export type MechanismConfigProps = {
 };
 
 const MechanismConfig = ({ isOpen, onClose }: MechanismConfigProps) => {
+  const { t } = useTranslation();
   const spreadStrategy = useGameStore(state => state.strategyId);
   const setSpreadStrategy = useGameStore(state => state.setStrategyId);
-  const forceSecondPatch = useGameStore(state => state.forceSecondPatch);
-  const setForceSecondPatch = useGameStore(state => state.setForceSecondPatch);
+  const timeline = useGameStore(state => state.timeline);
+  const timelineOptions = useGameStore(state => state.timelineOptions);
+  const setTimelineOption = useGameStore(state => state.setTimelineOption);
+  const optionNs = TIMELINE_I18N_NS[timeline];
+  const optionDefs = TIMELINE_OPTION_DEFS[timeline];
+  const selectedOptions = timelineOptions[timeline] as
+    Record<string, string | undefined> | undefined;
 
   return (
     <div className={clsx(styles.mechanismConfig, isOpen && styles.isOpen)}>
@@ -31,18 +39,23 @@ const MechanismConfig = ({ isOpen, onClose }: MechanismConfigProps) => {
           narrow
         />
       </div>
-      <div className={styles.twoColumn}>
-        <label>練習第二波分散</label>
-        <SwitchButton
-          options={[
-            { label: 'ON', value: true },
-            { label: 'OFF (隨機)', value: false },
-          ]}
-          selectedValue={forceSecondPatch}
-          onChange={setForceSecondPatch}
-          narrow
-        />
-      </div>
+      {Object.entries(optionDefs).map(([optionKey, optionDef]) => (
+        <div className={styles.twoColumn} key={optionKey}>
+          <label>{t(`options.${optionKey}.description`, { ns: optionNs })}</label>
+          <SwitchButton
+            options={[
+              { label: t('offRandom'), value: undefined },
+              ...Object.keys(optionDef.labels).map(labelKey => ({
+                label: t(`options.${optionKey}.labels.${labelKey}`, { ns: optionNs }),
+                value: labelKey,
+              })),
+            ]}
+            selectedValue={selectedOptions?.[optionKey]}
+            onChange={(value: string | undefined) => setTimelineOption(timeline, optionKey, value)}
+            narrow
+          />
+        </div>
+      ))}
     </div>
   );
 };

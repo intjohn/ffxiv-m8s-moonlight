@@ -45,7 +45,7 @@ void i18n
     },
     supportedLngs: ['en', 'zh-Hant'],
     fallbackLng: 'en',
-    ns: ['common', 'summary', 'beckonMoonlight'],
+    ns: ['common', 'summary', 'beckonMoonlight', 'millennialDecay'],
     defaultNS: 'common',
     interpolation: { escapeValue: false },
     react: { useSuspense: false },

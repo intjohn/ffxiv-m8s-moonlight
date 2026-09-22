@@ -5,6 +5,7 @@ import { Arena, ARENA_RADIUS } from '@/scene/arena';
 import { Character } from '@/character/character';
 import { eventTimer } from '@/events/eventTimer';
 import { WolfHead } from './wolfHead';
+import { MillennialDecayOptions } from '@/mechanisms/timelineOptions';
 
 export const ATTACK_INTERVAL = 1.8;
 export const TELEGRAPH_DURATION = 1;
@@ -27,6 +28,8 @@ export interface LineWolfHeadsProps {
   arena: Arena;
   scene: THREE.Scene;
   onLineAoeResolved?: (index: number, targets: Character[]) => void;
+  forceDirection?: MillennialDecayOptions['lineWolfDirection'];
+  forceStartPosition?: MillennialDecayOptions['lineWolfStartPosition'];
 }
 
 type WolfHeadData = {
@@ -56,12 +59,18 @@ export class LineWolfHeads {
   private wolfHeads: WolfHeadData[] = [];
 
   constructor(props: LineWolfHeadsProps) {
-    const { characters, arena, scene } = props;
+    const { characters, arena, scene, forceDirection, forceStartPosition } = props;
     this.characters = characters;
     this.scene = scene;
 
-    this.startAngle = Math.random() < 0.5 ? Math.PI : 0;
-    this.stepAngle = Math.random() < 0.5 ? Math.PI / WOLF_HEADS_COUNT : -Math.PI / WOLF_HEADS_COUNT;
+    const startFromNorth = forceStartPosition
+      ? forceStartPosition === 'north'
+      : Math.random() < 0.5;
+    this.startAngle = startFromNorth ? Math.PI : 0;
+
+    const rotateClockwise = forceDirection ? forceDirection === 'clockwise' : Math.random() < 0.5;
+    this.stepAngle = rotateClockwise ? -Math.PI / WOLF_HEADS_COUNT : Math.PI / WOLF_HEADS_COUNT;
+
     this.wolfHeadsRadius = arena.getFieldRadius() * 0.95;
     this.aoeLength = arena.getFieldRadius() * 2.5;
     this.aoeWidth = AOE_WIDTH;

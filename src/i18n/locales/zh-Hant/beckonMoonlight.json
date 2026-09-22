@@ -4,5 +4,14 @@
     "murderer": "在第{{wave}}波點名範圍攻擊中，波及到隊友{{targets}}.",
     "victim": "在第{{wave}}波點名範圍攻擊中，捲入隊友{{sources}}的範圍攻擊中.",
     "stack": "在第{{wave}}波分攤攻擊中，未確實分攤傷害."
+  },
+  "options": {
+    "aoeAssignmentPattern": {
+      "description": "指定點名AOE順序",
+      "labels": {
+        "dpsFirst": "先點DPS",
+        "thFirst": "先點坦補"
+      }
+    }
   }
 }

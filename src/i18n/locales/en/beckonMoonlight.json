@@ -4,5 +4,14 @@
     "murderer": "In the {{wave}}th wave of named range attacks, affected teammates {{targets}}.",
     "victim": "In the {{wave}}th wave of named range attacks, took damage from teammates {{sources}}.",
     "stack": "In the {{wave}}th wave of shared damage, failed to share damage correctly."
+  },
+  "options": {
+    "aoeAssignmentPattern": {
+      "description": "Force the AOE assignment pattern:",
+      "labels": {
+        "dpsFirst": "DPS first",
+        "thFirst": "Tank/Healer first"
+      }
+    }
   }
 }

@@ -17,6 +17,7 @@ import { MillennialDecayEventSystem } from './millennialDecayEvents';
 import { MillennialDecayStrategy } from './strategies';
 import { FaultManager } from '@/faults/faultManager';
 import { FaultMonitor } from './faultMonitor';
+import { MillennialDecayOptions } from '@/mechanisms/timelineOptions';
 
 const LINE_WOLF_ATTACK_ANIMATION_DELAY =
   LINE_WOLF_TELEGRAPH_DURATION + LINE_WOLF_TELEGRAPH_HIDE_DURATION;
@@ -47,9 +48,13 @@ export class MillennialDecayTimeline implements Timeline {
     private characters: Character[],
     private arena: Arena,
     private strategy: MillennialDecayStrategy,
-    private faultManager?: FaultManager,
+    faultManager?: FaultManager,
+    options?: MillennialDecayOptions,
   ) {
-    const dpsFirst = Math.random() < 0.5;
+    const dpsFirst = options?.aoeAssignmentPattern
+      ? options.aoeAssignmentPattern === 'dpsFirst'
+      : Math.random() < 0.5;
+
     const npcCharacters: Character[] = [];
     let player: Character | null = null;
 
@@ -66,13 +71,8 @@ export class MillennialDecayTimeline implements Timeline {
     this.timelineEvents = new MillennialDecayEventSystem();
     this.npcStrategy = new NpcStrategy(npcCharacters, this.timelineEvents, this.strategy);
 
-    if (this.faultManager && player) {
-      this.faultMonitor = new FaultMonitor(
-        this.timelineEvents,
-        strategy,
-        player,
-        this.faultManager,
-      );
+    if (faultManager && player) {
+      this.faultMonitor = new FaultMonitor(this.timelineEvents, strategy, player, faultManager);
     }
 
     this.knockBack = new KnockBackFromBoss({
@@ -100,19 +100,26 @@ export class MillennialDecayTimeline implements Timeline {
       onLineAoeResolved: (index, targets) => {
         this.timelineEvents.emit('lineAoeResolved', { index, targets });
       },
+      forceDirection: options?.lineWolfDirection,
+      forceStartPosition: options?.lineWolfStartPosition,
     });
+
+    const tetherPatch1Group = options?.tetherAssignment
+      ? (options.tetherAssignment === 'dps') === dpsFirst
+      : Math.random() < 0.5;
 
     this.pizzaTowers = new PizzaTowers({
       characters: this.characters,
       arena: this.arena,
       scene: this.scene,
-      tetherTargets: Math.random() < 0.5 ? this.patch1AoeTargets : this.patch2AoeTargets,
+      tetherTargets: tetherPatch1Group ? this.patch1AoeTargets : this.patch2AoeTargets,
       onTowerResolved: (index, stepped, towerPosition) => {
         this.timelineEvents.emit('pizzaTowerResolved', { index, stepped, towerPosition });
       },
       onPizzaBurst: (tetheredTarget, damageTargets, isEnhanced) => {
         this.timelineEvents.emit('pizzaDamaged', { tetheredTarget, damageTargets, isEnhanced });
       },
+      forceTowerPosition: options?.towerPositioningPattern,
     });
   }
 

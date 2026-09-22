@@ -20,3 +20,7 @@ export const TIMELINES = {
 export type TimelineId = keyof typeof TIMELINES;
 
 export const timelineIdSchema = z.enum(Object.keys(TIMELINES) as [TimelineId, ...TimelineId[]]);
+
+export function getTimelineName(timelineId: TimelineId) {
+  return TIMELINES[timelineId].displayName;
+}

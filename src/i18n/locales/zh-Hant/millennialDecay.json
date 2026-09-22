@@ -7,5 +7,42 @@
     "pizzaMurderer": "引導扇形攻擊到隊友{{targets}}.",
     "pizzaVictim": "被隊友{{sources}}的扇形攻擊擊中.",
     "enhancedPizzaDamage": "引導扇形攻擊時沒有足夠遠離."
+  },
+  "options": {
+    "lineWolfStartPosition": {
+      "description": "指定直線AOE起始位置",
+      "labels": {
+        "north": "北",
+        "south": "南"
+      }
+    },
+    "lineWolfDirection": {
+      "description": "指定直線AOE旋轉方向",
+      "labels": {
+        "clockwise": "順時針",
+        "counterclockwise": "逆時針"
+      }
+    },
+    "towerPositioningPattern": {
+      "description": "指定採塔分佈位置",
+      "labels": {
+        "cross": "十字",
+        "corner": "X字"
+      }
+    },
+    "aoeAssignmentPattern": {
+      "description": "指定點名AOE順序",
+      "labels": {
+        "dpsFirst": "先點DPS",
+        "thFirst": "先點坦補"
+      }
+    },
+    "tetherAssignment": {
+      "description": "指定扇形AOE牽線點名",
+      "labels": {
+        "dps": "DPS",
+        "th": "坦補"
+      }
+    }
   }
 }

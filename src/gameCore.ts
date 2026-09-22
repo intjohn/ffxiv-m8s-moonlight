@@ -195,16 +195,12 @@ export class Game {
     this.controlEnabled = true;
     this.inputManager.enable();
 
-    this.timeline = createTimeline(
-      this.scene,
-      this.allCharacters,
-      this.arena,
-      useGameStore.getState().timeline,
-      {
-        strategyId: useGameStore.getState().strategyId,
-        faultManager: faultManager,
-      },
-    );
+    const { timeline, strategyId, timelineOptions } = useGameStore.getState();
+    this.timeline = createTimeline(this.scene, this.allCharacters, this.arena, timeline, {
+      strategyId,
+      faultManager: faultManager,
+      timelineOptions: timelineOptions[timeline],
+    });
 
     useGameStore.getState().setGameState('playing');
     this.runCountdown();
