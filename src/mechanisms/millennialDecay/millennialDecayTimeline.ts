@@ -173,6 +173,7 @@ export class MillennialDecayTimeline implements Timeline {
 
     // Trigger patch 2 AOE
     this.delay(() => {
+      this.stage = 'patch2Aoe';
       this.pick4Aoe.trigger();
     }, patch2AoeFireDelay);
 
