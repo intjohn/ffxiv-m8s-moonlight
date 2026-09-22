@@ -20,7 +20,7 @@ export const BUFF_STATE_METADATA = {
     type: 'refuseMove',
     durationSec: 6,
     value: 0,
-    label: '不動',
+    label: '防擊退',
     svgFilename: 'hand.svg',
   },
 } as const satisfies Record<string, BuffState>;

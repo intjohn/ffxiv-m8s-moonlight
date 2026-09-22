@@ -30,7 +30,7 @@ const GAMEPAD_ACTION_LABEL_MAP = {
   ability2: 'Ability 2',
   jump: 'Jump',
   sprint: 'Sprint',
-  armLength: 'Arm Length',
+  armLength: 'ArmLength',
 } as const satisfies Record<GamepadButtonAction, string>;
 
 type CrossBarButtonMetadata = {
