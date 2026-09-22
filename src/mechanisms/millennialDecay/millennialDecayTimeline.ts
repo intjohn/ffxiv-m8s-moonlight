@@ -81,7 +81,7 @@ export class MillennialDecayTimeline implements Timeline {
       arena: this.arena,
     });
 
-    this.pick4Aoe = new Pick4Aoe(this.characters, {
+    this.pick4Aoe = new Pick4Aoe(this.characters, this.scene, {
       onDamage: (source, targets) => {
         this.timelineEvents.emit(
           this.stage === 'patch1Aoe' ? 'patch1AoeDamaged' : 'patch2AoeDamaged',
