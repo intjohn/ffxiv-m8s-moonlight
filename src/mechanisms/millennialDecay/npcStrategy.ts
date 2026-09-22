@@ -225,15 +225,11 @@ export class NpcStrategy {
     for (const npc of this.npcs) {
       if (npc.character.getIsDown()) continue;
 
-      if (npc.character.isKnockingBack()) {
-        npc.character.update(dt);
-        continue;
+      if (!npc.character.isKnockingBack() && npc.target) {
+        if (npc.character.moveToward(npc.target, NPC_MOVE_SPEED)) npc.target = null;
       }
 
-      if (npc.target) {
-        if (npc.character.moveToward(npc.target, NPC_MOVE_SPEED)) npc.target = null;
-        npc.character.update(dt);
-      }
+      npc.character.update(dt);
     }
   }
 }
