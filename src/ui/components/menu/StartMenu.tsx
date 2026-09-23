@@ -10,7 +10,7 @@ import DetailConfig from './DetailConfig';
 import { useGameStore } from '@/store/gameStore';
 import MechanismConfig from './MechanismConfig';
 import { prefetchGameChunks } from '@/gameChunks';
-import { getTimelineName, TIMELINES, type TimelineId } from '@/mechanisms/timelineCollection';
+import { getTimelineName, getTimelineIdList, type TimelineId } from '@/mechanisms/timelineRegistry';
 import MillennialDecayHint from '../hints/MillennialDecayHint';
 
 const KEYBOARD_HINT = (
@@ -51,7 +51,7 @@ function getSimulatorTitle(timeline: TimelineId) {
   return `M8S「${getTimelineName(timeline)}」模擬器`;
 }
 
-const TIMELINE_IDS = Object.keys(TIMELINES) as [TimelineId, ...TimelineId[]];
+const TIMELINE_IDS = getTimelineIdList() as [TimelineId, ...TimelineId[]];
 
 const StartMenu = () => {
   const inputDevice = useGameStore(state => state.inputDevice);

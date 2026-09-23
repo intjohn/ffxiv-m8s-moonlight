@@ -8,7 +8,7 @@ import { ShuttleOctahedron } from '@/effects/shuttleOctahedron/shuttleOctahedron
 import { WaveTether } from '@/effects/waveTether/waveTether';
 import { PillarExplosion } from '@/effects/pillarExplosion/pillarExplosion';
 import { logicTicker } from '@/ticker/ticker';
-import { MillennialDecayOptions } from '@/mechanisms/timelineOptions';
+import { type MillennialDecayOptions } from './options';
 import { playSfx } from '@/audio/audioManager';
 
 const WOLF_HEAD_COLOR = 0xbcf5aa;

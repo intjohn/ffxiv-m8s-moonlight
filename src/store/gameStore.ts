@@ -8,9 +8,13 @@ import { clampTiltCamera, loadTiltCamera, saveTiltCamera } from '@/camera/tiltCa
 import { loadDisableCameraPivot, saveDisableCameraPivot } from '@/controls/cameraPivot';
 import { type BuffStateName } from '@/skills/buffState';
 import { loadAudioVolume, saveAudioVolume } from '@/audio/audioVolume';
-import { type TimelineId, timelineIdSchema } from '@/mechanisms/timelineCollection';
 import { type StrategyId, strategyIdSchema } from '@/mechanisms/strategyCollection';
-import { type TimelineOptions, timelineOptionsSchema } from '@/mechanisms/timelineOptions';
+import {
+  type TimelineId,
+  type TimelineOptions,
+  timelineIdSchema,
+  timelineOptionsSchema,
+} from '@/mechanisms/timelineRegistry';
 
 const GAME_MODE_STORAGE_KEY = 'gameMode';
 const PLAYER_ROLE_STORAGE_KEY = 'playerRole';

@@ -14,10 +14,11 @@ import { PizzaTowers } from './pizzaTowers';
 import { eventTimer } from '@/events/eventTimer';
 import { NpcStrategy } from './npcStrategy';
 import { MillennialDecayEventSystem } from './millennialDecayEvents';
-import { MillennialDecayStrategy } from './strategies';
+import { MILLENNIAL_DECAY_STRATEGY_IDS, type MillennialDecayStrategy } from './strategies';
 import { FaultManager } from '@/faults/faultManager';
 import { FaultMonitor } from './faultMonitor';
-import { MillennialDecayOptions } from '@/mechanisms/timelineOptions';
+import { millennialDecayOptionDefs, type MillennialDecayOptions } from './options';
+import { defineTimeline } from '@/mechanisms/defineTimeline';
 
 const LINE_WOLF_ATTACK_ANIMATION_DELAY =
   LINE_WOLF_TELEGRAPH_DURATION + LINE_WOLF_TELEGRAPH_HIDE_DURATION;
@@ -244,3 +245,21 @@ export class MillennialDecayTimeline implements Timeline {
     this.npcStrategy.stop();
   }
 }
+
+export const millennialDecay = defineTimeline({
+  id: 'MDecay',
+  displayName: '千年風化',
+  i18nNs: 'millennialDecay',
+  strategies: MILLENNIAL_DECAY_STRATEGY_IDS,
+  optionDefs: millennialDecayOptionDefs,
+  create(scene, characters, arena, { strategyId, faultManager, timelineOptions }) {
+    return new MillennialDecayTimeline(
+      scene,
+      characters,
+      arena,
+      strategyId ?? 'Game8',
+      faultManager,
+      timelineOptions,
+    );
+  },
+});

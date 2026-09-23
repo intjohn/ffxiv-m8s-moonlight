@@ -36,10 +36,12 @@ import { PinkAoe } from './pinkAoe.ts';
 import { Stack4Aoe } from './stack4Aoe.ts';
 import { Timeline } from '@/types/timeline.ts';
 import { BeckonMoonlightEventSystem } from './beckonMoonlightEvents.ts';
-import type { NpcStrategyAI } from './npcStrategy.ts';
+import { NpcStrategyAI } from './npcStrategy.ts';
 import { FaultMonitor } from './faults.ts';
 import { canvasTicker, logicTicker } from '@/ticker/ticker.ts';
-import { type BeckonMoonlightOptions } from '@/mechanisms/timelineOptions';
+import { type StrategyId } from '@/mechanisms/strategyCollection';
+import { defineTimeline } from '@/mechanisms/defineTimeline';
+import { beckonMoonlightOptionDefs, type BeckonMoonlightOptions } from './options.ts';
 
 export type MechanicPhase =
   | 'countdown'
@@ -91,6 +93,7 @@ export class BeckonMoonlightMechanic implements Timeline {
   private stackAoe: Stack4Aoe;
   private completeResolver: (() => void) | null = null;
   private timelineEvents: BeckonMoonlightEventSystem;
+  private readonly npcStrategy: NpcStrategyAI;
   private faultMonitor: FaultMonitor | null = null;
   private cleanupLogicUpdate: (() => void) | null = null;
   private cleanupAnimation: (() => void) | null = null;
@@ -98,9 +101,11 @@ export class BeckonMoonlightMechanic implements Timeline {
   constructor(
     scene: THREE.Scene,
     characters: Character[],
-    private readonly npcStrategy: NpcStrategyAI,
+    strategyId: StrategyId = 'Game8',
     private readonly timelineOptions?: BeckonMoonlightOptions,
   ) {
+    const npcs = characters.filter(character => !character.getIsPlayer());
+    this.npcStrategy = new NpcStrategyAI(npcs, strategyId);
     this.scene = scene;
     this.state = this.createInitialState();
     this.pinkAoe = new PinkAoe();
@@ -468,3 +473,14 @@ export class BeckonMoonlightMechanic implements Timeline {
     this.characters = [];
   }
 }
+
+export const beckonMoonlight = defineTimeline({
+  id: 'Moonlight',
+  displayName: '幻狼招來',
+  i18nNs: 'beckonMoonlight',
+  strategies: ['Game8', 'MMW'],
+  optionDefs: beckonMoonlightOptionDefs,
+  create(scene, characters, _arena, { strategyId, timelineOptions }) {
+    return new BeckonMoonlightMechanic(scene, characters, strategyId, timelineOptions);
+  },
+});

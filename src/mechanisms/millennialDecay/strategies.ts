@@ -1,7 +1,8 @@
 import { PartyRoleName } from '@/party/partyRole';
-import { TIMELINES } from '../timelineCollection';
 
-export type MillennialDecayStrategy = (typeof TIMELINES.MDecay.strategies)[number];
+export const MILLENNIAL_DECAY_STRATEGY_IDS = ['Game8', 'MMW'] as const;
+
+export type MillennialDecayStrategy = (typeof MILLENNIAL_DECAY_STRATEGY_IDS)[number];
 
 export type RoleStrategy = {
   startsInWest: boolean;

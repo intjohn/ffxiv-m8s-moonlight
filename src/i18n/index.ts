@@ -1,16 +1,31 @@
 import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
-import enCommon from './locales/en/common.json';
-import zhHantCommon from './locales/zh-Hant/common.json';
-import enSummary from './locales/en/summary.json';
-import zhHantSummary from './locales/zh-Hant/summary.json';
-import enBeckonMoonlight from './locales/en/beckonMoonlight.json';
-import zhHantBeckonMoonlight from './locales/zh-Hant/beckonMoonlight.json';
-import enMillennialDecay from './locales/en/millennialDecay.json';
-import zhHantMillennialDecay from './locales/zh-Hant/millennialDecay.json';
+import type { Resource } from 'i18next';
 
 const TRADITIONAL_CHINESE_PREFIXES = ['zh-hant', 'zh-tw', 'zh-hk', 'zh-mo'] as const;
+
+const localeModules = import.meta.glob<Record<string, unknown>>('./locales/*/*.json', {
+  eager: true,
+  import: 'default',
+});
+
+function loadLocaleResources() {
+  const resources: Record<string, Record<string, Record<string, unknown>>> = {};
+  const namespaces = new Set<string>();
+
+  for (const [path, content] of Object.entries(localeModules)) {
+    const match = path.match(/^\.\/locales\/([^/]+)\/([^/]+)\.json$/);
+    if (!match) continue;
+    const [, language, namespace] = match;
+    (resources[language] ??= {})[namespace] = content;
+    namespaces.add(namespace);
+  }
+
+  return { resources: resources as Resource, namespaces: [...namespaces] };
+}
+
+const { resources, namespaces } = loadLocaleResources();
 
 function isTraditionalChinese(lng: string): boolean {
   const normalized = lng.toLowerCase();
@@ -29,23 +44,10 @@ void i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: {
-      en: {
-        common: enCommon,
-        summary: enSummary,
-        beckonMoonlight: enBeckonMoonlight,
-        millennialDecay: enMillennialDecay,
-      },
-      'zh-Hant': {
-        common: zhHantCommon,
-        summary: zhHantSummary,
-        beckonMoonlight: zhHantBeckonMoonlight,
-        millennialDecay: zhHantMillennialDecay,
-      },
-    },
+    resources,
     supportedLngs: ['en', 'zh-Hant'],
     fallbackLng: 'en',
-    ns: ['common', 'summary', 'beckonMoonlight', 'millennialDecay'],
+    ns: namespaces,
     defaultNS: 'common',
     interpolation: { escapeValue: false },
     react: { useSuspense: false },

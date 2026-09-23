@@ -4,7 +4,7 @@ import styles from './MechanismConfig.module.css';
 import SwitchButton from '../switchButton/SwitchButton';
 import { useGameStore } from '@/store/gameStore';
 import { useTranslation } from 'react-i18next';
-import { TIMELINE_I18N_NS, TIMELINE_OPTION_DEFS } from '@/mechanisms/timelineOptions';
+import { getTimelineI18nNs, getTimelineOptionDefs } from '@/mechanisms/timelineRegistry';
 
 export type MechanismConfigProps = {
   isOpen: boolean;
@@ -18,8 +18,8 @@ const MechanismConfig = ({ isOpen, onClose }: MechanismConfigProps) => {
   const timeline = useGameStore(state => state.timeline);
   const timelineOptions = useGameStore(state => state.timelineOptions);
   const setTimelineOption = useGameStore(state => state.setTimelineOption);
-  const optionNs = TIMELINE_I18N_NS[timeline];
-  const optionDefs = TIMELINE_OPTION_DEFS[timeline];
+  const optionNs = getTimelineI18nNs(timeline);
+  const optionDefs = getTimelineOptionDefs(timeline);
   const selectedOptions = timelineOptions[timeline] as
     Record<string, string | undefined> | undefined;
 

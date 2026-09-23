@@ -39,7 +39,7 @@ import { logicTicker, canvasTicker } from './ticker/ticker.ts';
 import { materialManager } from './utils/materialManager.ts';
 import { faultManager } from './faults/faultManager.ts';
 import { Timeline } from './types/timeline.ts';
-import { createTimeline } from './mechanisms/timelineFactory.ts';
+import { createTimeline } from './mechanisms/timelineRegistry.ts';
 
 const DEFAULT_ROLE_POSITIONS: Record<PartyRoleName, { x: number; z: number; rotation: number }> = {
   MT: { x: -1.5, z: 0, rotation: Math.PI / 2 },

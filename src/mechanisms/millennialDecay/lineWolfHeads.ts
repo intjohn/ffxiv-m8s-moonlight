@@ -5,7 +5,7 @@ import { Arena, ARENA_RADIUS } from '@/scene/arena';
 import { Character } from '@/character/character';
 import { eventTimer } from '@/events/eventTimer';
 import { WolfHead } from './wolfHead';
-import { MillennialDecayOptions } from '@/mechanisms/timelineOptions';
+import { type MillennialDecayOptions } from './options';
 import { playSfx } from '@/audio/audioManager';
 
 export const ATTACK_INTERVAL = 1.8;
