@@ -31,12 +31,16 @@ const gamepadButtonBindSlotSchemaV1 = z.enum([
   'ability2',
 ]);
 
-const keyboardBindSlotSchema = z.enum([...keyboardBindSlotSchemaV1.options, 'sprint', 'armLength']);
-const gamepadButtonBindSlotSchema = z.enum([
-  ...gamepadButtonBindSlotSchemaV1.options,
-  'sprint',
+const keyboardBindSlotSchemaV2 = z.enum([...keyboardBindSlotSchemaV1.options, 'sprint']);
+const gamepadButtonBindSlotSchemaV2 = z.enum([...gamepadButtonBindSlotSchemaV1.options, 'sprint']);
+
+const keyboardBindSlotSchema = z.enum([
+  ...keyboardBindSlotSchemaV2.options,
+  ...gamepadButtonBindSlotSchemaV2.options,
   'armLength',
 ]);
+const gamepadButtonBindSlotSchema = z.enum([...gamepadButtonBindSlotSchemaV2.options, 'armLength']);
+
 const gamepadToggleBindSlotSchema = z.enum(['southPawSticks']);
 
 export type KeyboardBindSlot = z.infer<typeof keyboardBindSlotSchema>;
@@ -172,11 +176,16 @@ export type GamepadToggleBindCode = z.infer<typeof gamepadToggleBindCodeSchema>;
 /* Bind data schemas */
 
 const keyboardBindPrototypeSchemaV1 = z.record(keyboardBindSlotSchemaV1, keyboardBindCodeSchema);
+const keyboardBindPrototypeSchemaV2 = z.record(keyboardBindSlotSchemaV2, keyboardBindCodeSchema);
 
 const keyboardBindPrototypeSchema = z.record(keyboardBindSlotSchema, keyboardBindCodeSchema);
 
 const gamepadButtonBindPrototypeSchemaV1 = z.record(
   gamepadButtonBindSlotSchemaV1,
+  gamepadButtonBindCodeSchema,
+);
+const gamepadButtonBindPrototypeSchemaV2 = z.record(
+  gamepadButtonBindSlotSchemaV2,
   gamepadButtonBindCodeSchema,
 );
 
@@ -288,7 +297,8 @@ function keyboardCodeToCopy(code: KeyboardBindCode): KeyboardBindCode {
 }
 
 function migrateKeyboardBind(
-  bind: z.infer<typeof keyboardBindPrototypeSchemaV1>,
+  bind:
+    z.infer<typeof keyboardBindPrototypeSchemaV1> | z.infer<typeof keyboardBindPrototypeSchemaV2>,
 ): z.infer<typeof keyboardBindPrototypeSchema> {
   return migrateBind(bind, DEFAULT_KEYBOARD_BIND, keyboardCodeToString, keyboardCodeToCopy);
 }
@@ -302,7 +312,9 @@ function gamepadButtonCodeToCopy(code: GamepadButtonBindCode): GamepadButtonBind
 }
 
 function migrateGamepadButtonBind(
-  bind: z.infer<typeof gamepadButtonBindPrototypeSchemaV1>,
+  bind:
+    | z.infer<typeof gamepadButtonBindPrototypeSchemaV1>
+    | z.infer<typeof gamepadButtonBindPrototypeSchemaV2>,
 ): z.infer<typeof gamepadButtonBindPrototypeSchema> {
   return migrateBind(
     bind,
@@ -317,8 +329,11 @@ function migrateGamepadButtonBind(
 const keyBindConfigSchema = z
   .object({
     keyboard: z.preprocess(data => {
-      const v2 = keyboardBindPrototypeSchema.safeParse(data);
-      if (v2.success) return v2.data;
+      const v3 = keyboardBindPrototypeSchema.safeParse(data);
+      if (v3.success) return v3.data;
+
+      const v2 = keyboardBindPrototypeSchemaV2.safeParse(data);
+      if (v2.success) return migrateKeyboardBind(v2.data);
 
       const v1 = keyboardBindPrototypeSchemaV1.safeParse(data);
       if (v1.success) return migrateKeyboardBind(v1.data);
@@ -328,8 +343,11 @@ const keyBindConfigSchema = z
     }, keyboardBindPrototypeSchema),
     gamepad: z.object({
       button: z.preprocess(data => {
-        const v2 = gamepadButtonBindPrototypeSchema.safeParse(data);
-        if (v2.success) return v2.data;
+        const v3 = gamepadButtonBindPrototypeSchema.safeParse(data);
+        if (v3.success) return v3.data;
+
+        const v2 = gamepadButtonBindPrototypeSchemaV2.safeParse(data);
+        if (v2.success) return migrateGamepadButtonBind(v2.data);
 
         const v1 = gamepadButtonBindPrototypeSchemaV1.safeParse(data);
         if (v1.success) return migrateGamepadButtonBind(v1.data);

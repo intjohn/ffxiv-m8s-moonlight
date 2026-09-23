@@ -17,9 +17,7 @@ const TIMELINE_DEFS = {
 
 export type TimelineId = keyof typeof TIMELINE_DEFS;
 
-export const timelineIdSchema = z.enum(
-  Object.keys(TIMELINE_DEFS) as [TimelineId, ...TimelineId[]],
-);
+export const timelineIdSchema = z.enum(Object.keys(TIMELINE_DEFS) as [TimelineId, ...TimelineId[]]);
 
 export function getTimelineIdList(): [TimelineId, ...TimelineId[]] {
   return Object.keys(TIMELINE_DEFS) as [TimelineId, ...TimelineId[]];
@@ -39,15 +37,16 @@ export function getTimelineI18nNs(timelineId: TimelineId) {
 
 export const timelineOptionsSchema = z.object(
   Object.fromEntries(
-    Object.entries(
-      TIMELINE_DEFS
-    ).map(([timelineId, timeline]) => [timelineId, zObjectFromOptionDefs(timeline.optionDefs).optional()]),
+    Object.entries(TIMELINE_DEFS).map(([timelineId, timeline]) => [
+      timelineId,
+      zObjectFromOptionDefs(timeline.optionDefs).optional(),
+    ]),
   ) as {
     [Item in TimelineId]: z.ZodOptional<
-      ReturnType<typeof zObjectFromOptionDefs<typeof TIMELINE_DEFS[Item]['optionDefs']>>
+      ReturnType<typeof zObjectFromOptionDefs<(typeof TIMELINE_DEFS)[Item]['optionDefs']>>
     >;
   },
-)
+);
 
 export type TimelineOptions = z.infer<typeof timelineOptionsSchema>;
 
