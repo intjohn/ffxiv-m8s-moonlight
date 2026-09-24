@@ -175,19 +175,7 @@ export type GamepadToggleBindCode = z.infer<typeof gamepadToggleBindCodeSchema>;
 
 /* Bind data schemas */
 
-const keyboardBindPrototypeSchemaV1 = z.record(keyboardBindSlotSchemaV1, keyboardBindCodeSchema);
-const keyboardBindPrototypeSchemaV2 = z.record(keyboardBindSlotSchemaV2, keyboardBindCodeSchema);
-
 const keyboardBindPrototypeSchema = z.record(keyboardBindSlotSchema, keyboardBindCodeSchema);
-
-const gamepadButtonBindPrototypeSchemaV1 = z.record(
-  gamepadButtonBindSlotSchemaV1,
-  gamepadButtonBindCodeSchema,
-);
-const gamepadButtonBindPrototypeSchemaV2 = z.record(
-  gamepadButtonBindSlotSchemaV2,
-  gamepadButtonBindCodeSchema,
-);
 
 const gamepadButtonBindPrototypeSchema = z.record(
   gamepadButtonBindSlotSchema,
@@ -235,57 +223,71 @@ const DEFAULT_GAMEPAD_TOGGLE_BIND = {
 
 /* Migration functions */
 
-function migrateBind<TOldSlot extends string, TNewSlot extends string, TCode>(
-  oldBind: Record<TOldSlot, TCode>,
-  defaultBind: Record<TNewSlot, TCode>,
+function fillBind<TSlot extends string, TCode>(
+  partialBind: Partial<Record<TSlot, TCode>>,
+  defaultBind: Record<TSlot, TCode>,
   codeToString: (code: TCode) => string,
   cloneCode: (code: TCode) => TCode,
-): Record<TNewSlot, TCode> {
+): Record<TSlot, TCode> {
   const used = new Set<string>();
   const candidates: Map<string, TCode> = new Map();
-  const newBind = {} as Record<TNewSlot, TCode>;
-  const newSlots: TNewSlot[] = [];
+  const newBind = {} as Record<TSlot, TCode>;
+  const newSlots: TSlot[] = [];
 
-  for (const newSlot in defaultBind) {
-    const oldCode = oldBind[newSlot as unknown as TOldSlot];
-    if (oldCode) {
+  for (const slot in defaultBind) {
+    const code = partialBind[slot as TSlot];
+    if (code) {
       // Copy the old code to new binding
-      newBind[newSlot as TNewSlot] = cloneCode(oldCode);
-      const oldCodeString = codeToString(oldCode);
-      used.add(oldCodeString);
-      if (candidates.has(oldCodeString)) {
-        candidates.delete(oldCodeString);
+      newBind[slot as TSlot] = cloneCode(code);
+      const codeString = codeToString(code);
+      used.add(codeString);
+      if (candidates.has(codeString)) {
+        candidates.delete(codeString);
       }
-      const defaultCandidate = defaultBind[newSlot as TNewSlot];
-      const defaultCandidateString = codeToString(defaultCandidate);
-      if (!used.has(defaultCandidateString)) {
-        candidates.set(defaultCandidateString, defaultCandidate);
+      const defaultCode = defaultBind[slot as TSlot];
+      const defaultCodeString = codeToString(defaultCode);
+      if (!used.has(defaultCodeString)) {
+        candidates.set(defaultCodeString, defaultCode);
       }
     } else {
       // Save the new slot for later
-      newSlots.push(newSlot as TNewSlot);
-      const defaultCandidate = defaultBind[newSlot as TNewSlot];
-      const defaultCandidateString = codeToString(defaultCandidate);
-      if (!used.has(defaultCandidateString)) {
-        candidates.set(defaultCandidateString, defaultCandidate);
+      newSlots.push(slot as TSlot);
+      const defaultCode = defaultBind[slot as TSlot];
+      const defaultCodeString = codeToString(defaultCode);
+      if (!used.has(defaultCodeString)) {
+        candidates.set(defaultCodeString, defaultCode);
       }
     }
   }
 
-  for (const newSlot of newSlots) {
-    const defaultCandidate = defaultBind[newSlot as TNewSlot];
-    const defaultCandidateString = codeToString(defaultCandidate);
-    if (candidates.has(defaultCandidateString)) {
-      newBind[newSlot as TNewSlot] = defaultCandidate;
-      candidates.delete(defaultCandidateString);
+  for (const slot of newSlots) {
+    const defaultCode = defaultBind[slot as TSlot];
+    const defaultCodeString = codeToString(defaultCode);
+    if (candidates.has(defaultCodeString)) {
+      newBind[slot as TSlot] = defaultCode;
+      candidates.delete(defaultCodeString);
     } else {
       const [anotherCandidateString, anotherCandidate] = candidates.entries().next().value!;
-      newBind[newSlot as TNewSlot] = anotherCandidate;
+      newBind[slot as TSlot] = anotherCandidate;
       candidates.delete(anotherCandidateString);
     }
   }
 
   return newBind;
+}
+
+function fillKeyboardBind(
+  partialBind: Partial<Record<KeyboardBindSlot, KeyboardBindCode>>,
+  defaultBind: Record<KeyboardBindSlot, KeyboardBindCode>,
+): Record<KeyboardBindSlot, KeyboardBindCode> {
+  return fillBind(partialBind, defaultBind, keyboardCodeToString, keyboardCodeToCopy);
+}
+
+function fillGamepadButtonBind(
+  partialBind: Partial<Record<GamepadButtonBindSlot, GamepadButtonBindCode>>,
+  defaultBind: Record<GamepadButtonBindSlot, GamepadButtonBindCode>,
+): Record<GamepadButtonBindSlot, GamepadButtonBindCode> {
+  return fillBind(partialBind, defaultBind, gamepadButtonCodeToString, gamepadButtonCodeToCopy);
 }
 
 function keyboardCodeToString(code: KeyboardBindCode): string {
@@ -296,13 +298,6 @@ function keyboardCodeToCopy(code: KeyboardBindCode): KeyboardBindCode {
   return { modifier: code.modifier, key: code.key };
 }
 
-function migrateKeyboardBind(
-  bind:
-    z.infer<typeof keyboardBindPrototypeSchemaV1> | z.infer<typeof keyboardBindPrototypeSchemaV2>,
-): z.infer<typeof keyboardBindPrototypeSchema> {
-  return migrateBind(bind, DEFAULT_KEYBOARD_BIND, keyboardCodeToString, keyboardCodeToCopy);
-}
-
 function gamepadButtonCodeToString(code: GamepadButtonBindCode): string {
   return `${code.key}+${code.trigger}`;
 }
@@ -311,49 +306,42 @@ function gamepadButtonCodeToCopy(code: GamepadButtonBindCode): GamepadButtonBind
   return { key: code.key, trigger: code.trigger };
 }
 
-function migrateGamepadButtonBind(
-  bind:
-    | z.infer<typeof gamepadButtonBindPrototypeSchemaV1>
-    | z.infer<typeof gamepadButtonBindPrototypeSchemaV2>,
-): z.infer<typeof gamepadButtonBindPrototypeSchema> {
-  return migrateBind(
-    bind,
-    DEFAULT_GAMEPAD_BUTTON_BIND,
-    gamepadButtonCodeToString,
-    gamepadButtonCodeToCopy,
-  );
+function readPartialBind<TSlot extends string, TCode>(
+  data: unknown,
+  defaultBind: Record<TSlot, TCode>,
+  schema: z.ZodType<TCode>,
+  fillBind: (
+    partialBind: Partial<Record<TSlot, TCode>>,
+    defaultBind: Record<TSlot, TCode>,
+  ) => Record<TSlot, TCode>,
+): Record<TSlot, TCode> {
+  if (typeof data !== 'object' || data === null) return defaultBind;
+
+  const result: Partial<Record<TSlot, TCode>> = {};
+  for (const slot in defaultBind) {
+    const parsed = schema.safeParse((data as Record<TSlot, unknown>)[slot]);
+    if (!parsed.success) continue;
+    result[slot as TSlot] = parsed.data;
+  }
+
+  return fillBind(result, defaultBind);
 }
 
 /* Bind config schema */
 
-const keyBindConfigSchema = z
+export const keyBindConfigSchema = z
   .object({
     keyboard: z.preprocess(data => {
-      const v3 = keyboardBindPrototypeSchema.safeParse(data);
-      if (v3.success) return v3.data;
-
-      const v2 = keyboardBindPrototypeSchemaV2.safeParse(data);
-      if (v2.success) return migrateKeyboardBind(v2.data);
-
-      const v1 = keyboardBindPrototypeSchemaV1.safeParse(data);
-      if (v1.success) return migrateKeyboardBind(v1.data);
-
-      console.error('Invalid keyboard bind', data);
-      return DEFAULT_KEYBOARD_BIND;
+      return readPartialBind(data, DEFAULT_KEYBOARD_BIND, keyboardBindCodeSchema, fillKeyboardBind);
     }, keyboardBindPrototypeSchema),
     gamepad: z.object({
       button: z.preprocess(data => {
-        const v3 = gamepadButtonBindPrototypeSchema.safeParse(data);
-        if (v3.success) return v3.data;
-
-        const v2 = gamepadButtonBindPrototypeSchemaV2.safeParse(data);
-        if (v2.success) return migrateGamepadButtonBind(v2.data);
-
-        const v1 = gamepadButtonBindPrototypeSchemaV1.safeParse(data);
-        if (v1.success) return migrateGamepadButtonBind(v1.data);
-
-        console.error('Invalid gamepad button bind', data);
-        return DEFAULT_GAMEPAD_BUTTON_BIND;
+        return readPartialBind(
+          data,
+          DEFAULT_GAMEPAD_BUTTON_BIND,
+          gamepadButtonBindCodeSchema,
+          fillGamepadButtonBind,
+        );
       }, gamepadButtonBindPrototypeSchema),
       toggle: gamepadToggleBindPrototypeSchema.catch(DEFAULT_GAMEPAD_TOGGLE_BIND),
     }),
