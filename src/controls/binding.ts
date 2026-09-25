@@ -5,46 +5,8 @@ import { type GamepadButtonName } from './gamepad';
 
 /* Bind slots */
 
-const keyboardBindSlotSchemaV1 = z.enum([
-  'up',
-  'down',
-  'left',
-  'right',
-  'upLeft',
-  'upRight',
-  'jump',
-  'skill1',
-  'skill2',
-  'skill3',
-  'skill4',
-  'ability1',
-  'ability2',
-]);
-
-const gamepadButtonBindSlotSchemaV1 = z.enum([
-  'jump',
-  'skill1',
-  'skill2',
-  'skill3',
-  'skill4',
-  'ability1',
-  'ability2',
-]);
-
-const keyboardBindSlotSchemaV2 = z.enum([...keyboardBindSlotSchemaV1.options, 'sprint']);
-const gamepadButtonBindSlotSchemaV2 = z.enum([...gamepadButtonBindSlotSchemaV1.options, 'sprint']);
-
-const keyboardBindSlotSchema = z.enum([
-  ...keyboardBindSlotSchemaV2.options,
-  ...gamepadButtonBindSlotSchemaV2.options,
-  'armLength',
-]);
-const gamepadButtonBindSlotSchema = z.enum([...gamepadButtonBindSlotSchemaV2.options, 'armLength']);
-
 const gamepadToggleBindSlotSchema = z.enum(['southPawSticks']);
 
-export type KeyboardBindSlot = z.infer<typeof keyboardBindSlotSchema>;
-export type GamepadButtonBindSlot = z.infer<typeof gamepadButtonBindSlotSchema>;
 export type GamepadToggleBindSlot = z.infer<typeof gamepadToggleBindSlotSchema>;
 
 /* Bind codes */
@@ -138,17 +100,23 @@ export type KeyboardBindCode = z.infer<typeof keyboardBindCodeSchema>;
 
 /* Gamepad button bind codes */
 
-const gamepadButtonBindCodeKeys = [
-  'A',
-  'B',
-  'X',
-  'Y',
-  'DUp',
-  'DDown',
-  'DLeft',
-  'DRight',
-] as const satisfies readonly GamepadButtonName[];
-export const gamepadButtonBindCodeKeySchema = z.enum(gamepadButtonBindCodeKeys);
+const GAMEPAD_BUTTON_BIND_CODE_KEY_LABEL_MAP = {
+  A: 'A',
+  B: 'B',
+  X: 'X',
+  Y: 'Y',
+  DUp: 'D↑',
+  DDown: 'D↓',
+  DLeft: 'D←',
+  DRight: 'D→',
+} as const satisfies Partial<Record<GamepadButtonName, string>>;
+
+export const gamepadButtonBindCodeKeySchema = z.enum(
+  Object.keys(GAMEPAD_BUTTON_BIND_CODE_KEY_LABEL_MAP) as [
+    keyof typeof GAMEPAD_BUTTON_BIND_CODE_KEY_LABEL_MAP,
+    ...(keyof typeof GAMEPAD_BUTTON_BIND_CODE_KEY_LABEL_MAP)[],
+  ],
+);
 
 export const gamepadButtonBindCodeSchema = z.object({
   key: gamepadButtonBindCodeKeySchema,
@@ -160,32 +128,9 @@ const gamepadToggleBindCodeSchema = z.boolean();
 export type GamepadButtonBindCode = z.infer<typeof gamepadButtonBindCodeSchema>;
 export type GamepadButtonBindCodeKey = z.infer<typeof gamepadButtonBindCodeKeySchema>;
 
-const GAMEPAD_BUTTON_BIND_CODE_KEY_LABEL_MAP = {
-  A: 'A',
-  B: 'B',
-  X: 'X',
-  Y: 'Y',
-  DUp: 'D↑',
-  DDown: 'D↓',
-  DLeft: 'D←',
-  DRight: 'D→',
-} as const satisfies Record<GamepadButtonBindCodeKey, string>;
-
 export type GamepadToggleBindCode = z.infer<typeof gamepadToggleBindCodeSchema>;
 
 /* Bind data schemas */
-
-const keyboardBindPrototypeSchema = z.record(keyboardBindSlotSchema, keyboardBindCodeSchema);
-
-const gamepadButtonBindPrototypeSchema = z.record(
-  gamepadButtonBindSlotSchema,
-  gamepadButtonBindCodeSchema,
-);
-
-const gamepadToggleBindPrototypeSchema = z.record(
-  gamepadToggleBindSlotSchema,
-  gamepadToggleBindCodeSchema,
-);
 
 const DEFAULT_KEYBOARD_BIND = {
   up: { modifier: '', key: 'KeyW' },
@@ -203,7 +148,17 @@ const DEFAULT_KEYBOARD_BIND = {
   ability2: { modifier: '', key: 'Digit6' },
   sprint: { modifier: '', key: 'Digit7' },
   armLength: { modifier: '', key: 'Digit8' },
-} as const satisfies z.infer<typeof keyboardBindPrototypeSchema>;
+} as const satisfies Record<string, KeyboardBindCode>;
+
+export const keyboardBindSlotSchema = z.enum(
+  Object.keys(DEFAULT_KEYBOARD_BIND) as [
+    keyof typeof DEFAULT_KEYBOARD_BIND,
+    ...(keyof typeof DEFAULT_KEYBOARD_BIND)[],
+  ],
+);
+export type KeyboardBindSlot = z.infer<typeof keyboardBindSlotSchema>;
+
+const keyboardBindPrototypeSchema = z.record(keyboardBindSlotSchema, keyboardBindCodeSchema);
 
 const DEFAULT_GAMEPAD_BUTTON_BIND = {
   skill1: { key: 'X', trigger: '' },
@@ -215,7 +170,25 @@ const DEFAULT_GAMEPAD_BUTTON_BIND = {
   jump: { key: 'A', trigger: '' },
   sprint: { key: 'DRight', trigger: '' },
   armLength: { key: 'A', trigger: 'LT' },
-} as const satisfies z.infer<typeof gamepadButtonBindPrototypeSchema>;
+} as const satisfies Record<string, GamepadButtonBindCode>;
+
+export const gamepadButtonBindSlotSchema = z.enum(
+  Object.keys(DEFAULT_GAMEPAD_BUTTON_BIND) as [
+    keyof typeof DEFAULT_GAMEPAD_BUTTON_BIND,
+    ...(keyof typeof DEFAULT_GAMEPAD_BUTTON_BIND)[],
+  ],
+);
+export type GamepadButtonBindSlot = z.infer<typeof gamepadButtonBindSlotSchema>;
+
+const gamepadButtonBindPrototypeSchema = z.record(
+  gamepadButtonBindSlotSchema,
+  gamepadButtonBindCodeSchema,
+);
+
+const gamepadToggleBindPrototypeSchema = z.record(
+  gamepadToggleBindSlotSchema,
+  gamepadToggleBindCodeSchema,
+);
 
 const DEFAULT_GAMEPAD_TOGGLE_BIND = {
   southPawSticks: false,
