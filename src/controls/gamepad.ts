@@ -1,27 +1,3 @@
-import { z } from 'zod';
-
-export const gamepadButtonNameSchema = z.enum([
-  'A',
-  'B',
-  'X',
-  'Y',
-  'LB',
-  'RB',
-  'LT',
-  'RT',
-  'Minus',
-  'Plus',
-  'LS',
-  'RS',
-  'DUp',
-  'DDown',
-  'DLeft',
-  'DRight',
-  'Home',
-]);
-
-export type GamepadButtonName = z.infer<typeof gamepadButtonNameSchema>;
-
 export const GAMEPAD_BUTTON_NAME_ID_MAP = {
   A: 0,
   B: 1,
@@ -40,4 +16,6 @@ export const GAMEPAD_BUTTON_NAME_ID_MAP = {
   DLeft: 14,
   DRight: 15,
   Home: 16,
-} as const satisfies Record<GamepadButtonName, number>;
+} as const;
+
+export type GamepadButtonName = keyof typeof GAMEPAD_BUTTON_NAME_ID_MAP;
