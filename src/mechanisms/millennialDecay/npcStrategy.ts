@@ -64,10 +64,9 @@ function getRoundingTarget(
         (isLineAttackClockwise ? -LEADING_WAY_ANGLE_OFFSET : LEADING_WAY_ANGLE_OFFSET);
     }
   } else {
-    // const isTailing = (startsInWest === isLineAttackClockwise) !== spreadsToNorth;
     const narrowDistance = AOE_WIDTH * 0.5 + 0.1;
     const safeAngle = startsInWest ? lineAoeWestSafeAngle : lineAoeEastSafeAngle;
-    if (lineAoeIndex < COUNT_LINES_BEFORE_AOE_BURST) {
+    if (lineAoeIndex < COUNT_LINES_BEFORE_AOE_BURST - 1) {
       distance =
         narrowDistance +
         ((COUNT_LINES_BEFORE_AOE_BURST - lineAoeIndex) *
