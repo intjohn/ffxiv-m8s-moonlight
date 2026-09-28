@@ -9,6 +9,6 @@ root.render(
   <>
     <Game />
     <Analytics />
-    <SpeedInsights />
+    <SpeedInsights sampleRate={0.1} />
   </>,
 );
