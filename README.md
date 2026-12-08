@@ -1,8 +1,14 @@
 # Beckon Moonlight Rhythm Raid
 
-M8S Beckon Moonlight mechanic simulator with parallel rhythm gameplay.
+M8S Beckon Moonlight and Millennial Decay mechanism simulator.
 
-## Run
+<img src="assets/screenshot.png" alt="screenshot" width="500" />
+
+## Try it out
+
+Open https://beckon-moonlight-simulator.vercel.app/
+
+## Local Run
 
 ```bash
 pnpm install
@@ -11,7 +17,7 @@ pnpm dev
 
 Open http://localhost:3000
 
-## Controls
+## Basic Controls
 
 | Input           | Action                      |
 | --------------- | --------------------------- |
@@ -19,25 +25,13 @@ Open http://localhost:3000
 | A/D             | Rotate (or strafe with RMB) |
 | Q/E             | Strafe                      |
 | Mouse drag      | Camera / player rotation    |
-| SPACE (default) | Rhythm hit                  |
+| SPACE (default) | Jump                        |
 
-Rhythm key is configurable at start (SPACE, 1, or left mouse).
+Controls are configurable in settings.
 
-## Mechanic
+## Features
 
-- 4 boss clones spawn at cardinals with random order and sword side
-- Pink spread marks on DPS or tanks/healers; stack mark on one other player
-- After resolution: heal, then sequential half-room cleaves
-- Second mark patch during 2nd cleave; resolves after 4th cleave
-- 10,000 HP; dead zone at arena edge is instant death
-
-## Todos
-
-- Refactor: destroy
-
-- Refactor: controller base
-- Refactor: action set
-- Refactor: separate character logic/canvas update
-
-- Enhance: waymark
-- Enhance: character and boss
+- Bots simulating party members
+- Supporting strategies from Game8 and MMW
+- Faults summary
+- Combo scoring
